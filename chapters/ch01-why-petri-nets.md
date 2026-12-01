@@ -1,8 +1,10 @@
-# Why Petri Nets?
+# A Model You Can Check
 
-**Learning objective**: Understand what Petri nets offer over flowcharts, state machines, and ad-hoc modeling.
+**Learning objective**: Describe a system in plain language, get a model a machine can run and check, and learn how far each check reaches: consistent and re-runnable, not correct.
 
-You already know how to model systems. You've drawn flowcharts on whiteboards, sketched state machines in design docs, and built ad-hoc abstractions in code. These tools work for small systems. This chapter is about where they break, and what Petri nets offer instead.
+A system usually gets described three ways at once: in prose, in a diagram on a whiteboard, and in the code that implements it. Only the code runs, and nothing checks it against the other two, so nobody can say whether they agree. This book follows a different path. We describe the system in plain language, get back a model that a machine can execute, and run checks on it, where each check states how far it reaches. What a passing check supports is that the model is consistent with the property tested and that anyone can re-run the test. It does not support the claim that the model is the right one for the system we had in mind.
+
+In pflow the description goes to an assistant that writes the model, and an engine, not the assistant, computes what the model does ([Chapter 18: From Description to Checked Model](ch18-code-generation.md)); the editor ([Chapter 17: The Visual Editor — pflow.xyz](ch17-visual-editor.md)) lets you draw or change the same model by hand.
 
 ## The Problem with Informal Models
 
@@ -18,17 +20,17 @@ Informal models fail in predictable ways:
 
 **Ad-hoc models can't be analyzed.** When the workflow lives in code — scattered across handlers, middleware, and database triggers — there's no way to ask "can this system deadlock?" or "is this queue bounded?" You find out in production.
 
-The root problem is the same in each case: the model doesn't capture the structure of the system it represents. Concurrency, resources and state are left implicit, and you can't analyze what you haven't modeled.
+The root problem is the same in each case: the model doesn't capture the structure of the system it represents. Concurrency, resources and state are left implicit, and you can't analyze what you haven't modeled. The form of model this book uses, the Petri net, writes all three down.
 
 ## A Brief History
 
-In 1962, Carl Adam Petri submitted his doctoral dissertation, *Kommunikation mit Automaten* (Communication with Automata), to the Technical University of Darmstadt. He was 36 years old, and he had been thinking about the problem for over a decade — his first sketches of what would become Petri nets date to 1939, when he was thirteen.
+In 1962, Carl Adam Petri submitted his doctoral dissertation, *Kommunikation mit Automaten* (Communication with Automata), to the Technical University of Darmstadt. The notation is older than the thesis. Petri and Reisig date the graphics to August 1939, when Petri was thirteen, and say he invented them to describe chemical processes ([Petri and Reisig, Scholarpedia, 2008](https://doi.org/10.4249/scholarpedia.6477)); the dissertation described the algebraic side of the idea for distributed systems.
 
 Petri's insight was simple to state: concurrent systems need a model where multiple things can be true at the same time. State machines force you to enumerate every combination of conditions as a single global state. Petri's nets decompose the state into independent pieces — *places* — each holding its own local truth. The interactions between these pieces are explicit in the structure of the net.
 
-The formalism found its first serious applications in hardware design, where concurrency is unavoidable. By the 1980s they were in wide use for manufacturing systems and communication protocols, and workflow modeling took them up in the 1990s. Business process notations such as BPMN describe their execution in terms of tokens moving through a diagram, and a common way to analyze such a diagram formally is to translate it into a Petri net, even though most practitioners never see that net.
+The formalism found its first serious applications in hardware design, where concurrency is unavoidable. By the 1980s they were in wide use for manufacturing systems and communication protocols, and workflow modeling took them up in the 1990s. Business process notations such as BPMN describe their execution in terms of tokens moving through a diagram (the [BPMN 2.0 specification](https://www.omg.org/spec/BPMN/2.0/), OMG 2011, introduces a token for exactly this purpose in its execution semantics), and formal analyses of such diagrams often go by way of a translation into a Petri net, even though most practitioners never see that net.
 
-Petri spent his career at the GMD (German National Research Centre for Computer Science) in Bonn, refining the theory and advocating for precise models of concurrent systems. He died in 2010. The formalism he created — places, transitions, and the flow of tokens between them — is still the base that colored, timed and stochastic Petri nets extend, and it is the base this book builds on.
+Petri worked at the University of Bonn and then at the GMD (German National Research Centre for Computer Science), refining the theory and advocating for precise models of concurrent systems. He died in 2010. The formalism he created — places, transitions, and the flow of tokens between them — is still the base that colored, timed and stochastic Petri nets extend, and it is the base this book builds on.
 
 ## Places, Transitions, Arcs, Tokens
 
@@ -42,9 +44,9 @@ A Petri net has exactly four kinds of things:
 
 **Arcs** are arrows connecting places to transitions and transitions to places. An arc from a place to a transition means "this transition needs a token from this place." An arc from a transition to a place means "this transition produces a token in this place." Arcs define the flow — who needs what, and who produces what.
 
-That is the whole vocabulary of an ordinary Petri net. A traffic light, a biochemical pathway and a poker game are all built from these four elements, and so is anything else that decomposes into parts with local state and shared resources, the scope the Preface sets.
+That is the whole vocabulary of an ordinary Petri net. A traffic light, a biochemical pathway and a poker game are all built from these four elements, and so is anything else that decomposes into parts with local state and shared resources, the scope [the Preface](preface.md) sets.
 
-One distinction is worth fixing now, because the rest of the book leans on it. Places, transitions and arcs are **structure** — they are what a model *is*. Tokens are **state** — the marking is what a model is *doing* right now, and it changes on every firing while the structure does not. Structure is what composes: leave some places open as a boundary and two nets can be glued along them, which is the operation every compositional notation in the Preface agrees on. The alphabet this book builds with is therefore three structural terms plus one more that arrives in Chapter 4: the **guard**, a condition on when a transition may fire. Place, transition, arc, guard — four primitives, and no fifth. Everything else, from `balances` to `brew` to the tic-tac-toe move `X00`, is what a domain sounds like once it has been written in them. The guard is not on the same footing as the other three, though. The incidence matrix of Chapter 2 records places, transitions and arcs; a guard is a predicate on the marking that the matrix does not see, so a property that depends on a guard is checked by exploring states rather than by linear algebra, and a guarded net leaves the structure that makes composition well behaved. [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) states exactly where that line falls.
+One distinction is worth fixing now, because the rest of the book leans on it. Places, transitions and arcs are **structure** — they are what a model *is*. Tokens are **state** — the marking is what a model is *doing* right now, and it changes on every firing while the structure does not. Structure is what composes: leave some places open as a boundary and two nets can be glued along them, which is the operation every compositional notation in the Preface agrees on. The alphabet this book builds with is therefore three structural terms plus one more that arrives in [Chapter 4: The Token Language](ch04-token-language.md): the **guard**, a condition on when a transition may fire. Place, transition, arc, guard — four primitives, and no fifth. Everything else, from `balances` to `brew` to the tic-tac-toe move `X00`, is what a domain sounds like once it has been written in them. The guard is not on the same footing as the other three, though. The incidence matrix of [Chapter 2: The Mathematics of Flow](ch02-mathematics-of-flow.md) records places, transitions and arcs; a guard is a predicate on the marking that the matrix does not see, so a property that depends on a guard is checked by exploring states rather than by linear algebra, and a guarded net leaves the structure that makes composition well behaved. [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) states exactly where that line falls.
 
 ### The Firing Rule
 
@@ -56,7 +58,7 @@ This single rule gives you sequencing (token moves from A to B), concurrency (tw
 
 ### Weighted Arcs
 
-Sometimes a transition needs more than one token from a place, or produces more than one. A number on an arc — its **weight** — specifies how many tokens are consumed or produced. An arc with weight 3 from a place to a transition means "this transition needs 3 tokens from this place to fire." The firing rule generalizes accordingly: a transition is enabled when each input place holds at least its arc's weight, and firing removes that many tokens and adds each output arc's weight to its place. The rule above is the case where every weight is 1; Chapter 2 gives the formal version.
+Sometimes a transition needs more than one token from a place, or produces more than one. A number on an arc — its **weight** — specifies how many tokens are consumed or produced. An arc with weight 3 from a place to a transition means "this transition needs 3 tokens from this place to fire." The firing rule generalizes accordingly: a transition is enabled when each input place holds at least its arc's weight, and firing removes that many tokens and adds each output arc's weight to its place. The rule above is the case where every weight is 1; [Chapter 2](ch02-mathematics-of-flow.md) gives the formal version.
 
 ## Your First Net: A Traffic Stoplight
 
@@ -79,7 +81,7 @@ The same net is in go-pflow as [`examples/stoplight/petri_net.go`](https://githu
 
 For one light, a state machine would work as well. The net's advantage shows in three properties that follow from its structure:
 
-**Conservation.** Each transition takes one token from one place and puts one token into the next, so no firing changes the sum $M(\text{Green}) + M(\text{Yellow}) + M(\text{Red})$. It starts at 1 and stays at 1: exactly one light is on in every reachable marking. That follows from the arcs alone, with no runtime check. Chapter 2 restates the argument in matrix form, as a P-invariant $w$ with $w^T C = 0$ and $w = [1, 1, 1]$.
+**Conservation.** Each transition takes one token from one place and puts one token into the next, so no firing changes the sum $M(\text{Green}) + M(\text{Yellow}) + M(\text{Red})$. It starts at 1 and stays at 1: exactly one light is on in every reachable marking. That follows from the arcs alone, with no runtime check. [Chapter 2](ch02-mathematics-of-flow.md) restates the argument in matrix form, as a P-invariant $y$ with $y^T C = 0$ and $y = [1, 1, 1]$.
 
 **Impossible states are unreachable.** A hand-written state machine for this light keeps the color in a variable, and a bug can set it to something outside the three valid values. In the net you can write down a marking with tokens in both `Green` and `Red`, but its token sum is 2, so the conservation law rules it out of every run that starts from the initial marking. The bad state is excluded by a property you can check rather than by a convention you have to keep.
 
@@ -102,23 +104,15 @@ initial marking:  Red_A = 1, Red_B = 1, Intersection_Free = 1
 
 The token in `Intersection_Free` is consumed when one light turns green and returned when it turns red. Every transition moves that one token between `Intersection_Free` and a `Green` place, so the token count of `Intersection_Free`, `Green_A` and `Green_B` together stays at its initial value of 1, and the two lights are never green together. As with the single light, this is derived from the arcs by hand. The same net, with `idle`/`busy` in place of `Red`/`Green` and `sem` in place of `Intersection_Free`, is the `mutexNet` fixture in go-pflow's [`verify/verify_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/verify/verify_test.go): `TestMutualExclusionProvedStructurally` requires the verifier to prove "at most one of `busy1`, `busy2`" from the semaphore invariant rather than by enumerating states, and `TestMutualExclusionRefutedWithCounterexample` removes the semaphore arcs from one client and requires a replayable firing sequence that makes both busy (the tests are cited, not re-run for this chapter).
 
-This pattern — a shared resource place controlling access — models mutexes, semaphores, limited capacity, and turn-taking. It returns as turn control in [Chapter 6: Game Mechanics — Tic-Tac-Toe](ch06-game-mechanics.md).
+This pattern — a shared resource place controlling access — models mutexes, semaphores, limited capacity, and turn-taking. It returns in [Chapter 6: Game Mechanics — Tic-Tac-Toe](ch06-game-mechanics.md) as a pair of turn places that together hold one token.
 
-## Small Models, Not Large Language Models
+## Small Models, and Who Writes Them
 
-Say "model" in a meeting today and most people hear "large language model": billions of parameters, opaque weights, probabilistic outputs. Petri nets are a different kind of model, small and executable, and inspectable all the way down.
+Say "model" in a meeting today and most people hear "large language model". The models in this book are a different kind of thing: small, executable, and readable all the way down. A coffee shop with five ingredients and five recipes is ten places and five transitions ([Chapter 5](ch05-resource-modeling.md)). The tutorial Texas Hold'em model of [Chapter 10](ch10-complex-state-machines.md), a simplified five-player table with all four betting rounds, has 18 places and 32 transitions. A Sudoku solver is larger but still finite and fully visible.
 
-A coffee shop with five ingredients and five recipes is ten places and five transitions ([Chapter 5](ch05-resource-modeling.md)). The tutorial Texas Hold'em model of [Chapter 10](ch10-complex-state-machines.md), a simplified five-player table with all four betting rounds, has 18 places and 32 transitions. A Sudoku solver is larger but still finite and fully visible.
+Size matters because it is what lets someone other than the author check the model. Its structure is on the page, so we can read the places, transitions and arcs as they stand, and two models compose by connecting shared places. It runs on its own, since tokens flow, so a claim about its behavior can be tested by running it. And the run can be repeated: the same firing sequence from the same marking gives the same markings every time. The one open point, which of several enabled transitions fires, is for the simulator to settle, and [Chapter 2: The Mathematics of Flow](ch02-mathematics-of-flow.md) says how a seeded simulator settles it.
 
-Small models offer properties that large models do not:
-
-| Property | Large Language Models | Petri Nets |
-|----------|---------------------|------------|
-| Inspectable | Not in practice | Yes — read the topology |
-| Composable | Awkward | Native — connect shared places |
-| Provable properties | Limited | Yes — invariants from the structure; reachability and deadlock by exploring states |
-| Executable | Via code generation | Directly — tokens flow |
-| Deterministic | Not in general | Yes, given the same firing sequence |
+Who writes the model is a separate question from what the model is. We can draw it, a script can generate it, or a large language model can write it from a plain-language description, which is the path [Chapter 18: From Description to Checked Model](ch18-code-generation.md) describes. The language model is one way to produce the net, and the net is what makes its output checkable: an engine computes the checks from the arcs and the marking, so a generated model is a draft that anyone can run and test rather than an answer to be trusted. What those tests cannot say is whether the net describes the process its author had in mind, and that limit holds for a hand-drawn net as much as for a generated one.
 
 A Petri net model lets you answer questions before writing implementation code:
 
@@ -130,19 +124,23 @@ A Petri net model lets you answer questions before writing implementation code:
 
 These are questions about the model's state space, so they can be asked before the implementation exists. They are answered in two different ways. Invariants come from the incidence matrix by linear algebra and hold for any initial marking. Reachability, boundedness and deadlock are decided by exploring the reachable markings ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)), which finishes for a bounded net of modest size and otherwise stops at a configurable state limit (10,000 states by default) and marks the result truncated; an unbounded net is caught instead by a finite witness, a firing sequence that strictly grows the marking (the Karp–Miller criterion; [`reachability/coverability.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/coverability.go)).
 
-Exploring states is a decision procedure only in principle. Reachability for ordinary nets is decidable but Ackermann-complete in the worst case, so for a net of real size the state limit, not the theory, is what ends the search. An inhibitor arc or a data guard removes even the in-principle guarantee (Chapter 4).
+Exploring states is a decision procedure only in principle. Reachability for ordinary nets is decidable but Ackermann-complete in the worst case, so for a net of real size the state limit, not the theory, is what ends the search. An inhibitor arc removes even the in-principle guarantee ([Chapter 4: The Token Language](ch04-token-language.md)). A guard puts a property out of the matrix's reach as well, though we make no claim here about what it does to decidability.
+
+Each of these answers has a stated reach. An invariant holds in every marking reachable under the arcs as written, from any initial marking. An exploration covers the markings it visited and says when it stopped at the state limit. Neither says that the arcs describe the system we meant. A passing check shows that the model is consistent with the property tested and that anyone can re-run the test, which is a weaker thing than the model being right.
 
 ### Models as Specification
 
 Here's the workflow this book advocates:
 
-1. **Sketch the net** — places for states and resources, transitions for events
+1. **Sketch the net** — places for states and resources, transitions for events, drawn by hand or drafted by an assistant from a description
 2. **Simulate** — run the ODE solver to see if tokens flow the way you expect
 3. **Analyze** — check invariants, reachability, boundedness
 4. **Generate code** — derive the implementation from the validated model
 
-The model becomes the specification and the code a derived artifact, regenerated when the model changes. When model and implementation disagree, the model wins, because it is the artifact whose properties you checked. In most software the code is the model, and the specification, if there is one, drifts out of date.
+The model becomes the specification and the code a derived artifact, regenerated when the model changes. When model and implementation disagree, the model wins, because it is the artifact whose properties you checked and whose checks anyone can re-run. In most software the code is the model, and the specification, if there is one, drifts out of date.
 
-The rest of this book shows what this looks like in practice, from a coffee shop inventory system to a kernel-checked theorem and a zero-knowledge proof of a game move, all built from the same four primitives: places, transitions, arcs, and guards.
+A model of this kind is also a document, and a document can be hashed: the same document sealed under the same rules gets the same content ID, so two people can confirm they hold the same model before they compare results ([Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md)).
+
+The rest of the book writes models in these four terms, from a coffee shop inventory to chemistry, and then reads the same net several other ways: as an event log, as a proof, and as a document with a content ID.
 
 > **Try it live:** Draw the traffic light in the browser editor at [pflow.xyz](https://pflow.xyz/) ([Chapter 17: The Visual Editor — pflow.xyz](ch17-visual-editor.md)): three places, three transitions, one token in `Green`. The editor fills enabled transitions green; click one to fire it and watch the token move.
