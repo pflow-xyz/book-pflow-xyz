@@ -30,13 +30,42 @@ Content draws from sibling projects in this workspace:
 | blog.stackdump.com | `~/Workspace/blog-stackdump-com/content/posts/` | ~45 blog posts; `metamodel.md` is the canonical Metamodel statement |
 | go-pflow | `~/Workspace/go-pflow/` | 60+ docs, 18 examples, research paper outline |
 | pflow-polyglot | `~/Workspace/pflow-polyglot/` | One model, five forms, golden trace (`FORMS.md`) |
-| sim-pflow-xyz | `~/Workspace/sim-pflow-xyz/` | Business-operations instance (*The Model Is the App*); Chapter 18's subject; `services/*.json` holds the example models several chapters cite (private repo: cite tools and routes, not file links) |
+| sim-pflow-xyz | `~/Workspace/sim-pflow-xyz/` | Business-operations instance (*The Model Is the App*). **Retired**: sim.pflow.xyz answers 301 to pflow.xyz and its API answers 410 (observed 2026-11-30). Private repo: describe it in the past tense and cite tools and routes, not file links. The live tool surface is `https://pflow.xyz/mcp` (list at `https://pflow.xyz/llms.txt`) |
+| stackdump/beatscript | github.com/stackdump/beatscript (public; code MIT, programs and docs CC0) | The BeatScript language, grammar (`crates/djlive/grammar.ebnf`), `docs/BEATSCRIPT.md`, the nets-all-the-way-down design and its phase-1 proof. Chapters 21 and 22. The Blocks crate was on unmerged branches when Chapter 22 was written: describe it as in progress and link nothing on a branch |
+| val (the factory) | private | Chapter 23 describes it as the author's own account, *a description, not a receipt*. Name no tool, file, host, run, figure or private repository. Repoint to receipts only if val is open-sourced |
 
 **Editorial rule (2026-08-23):** the book serves the Metamodel narrative
 (model is a value; four primitives; declare then derive). Mathematical
 connections that do not serve it are cut rather than kept for their own
 sake — the comonad/coKleisli and tense-logic material went this way. ZK is
 presented as a derived artifact, not a headline.
+
+**Refocus (2026-12):** the book now serves two products on one foundation —
+pflow, for people who want to model, and bitwrap/BeatScript, for people who
+want to play and compose — and the Metamodel claim is the bridge between them.
+The foundation is the categorical bedrock (structure that cannot be otherwise,
+Appendix E), the text/net duality (a language and a net are two presentations
+of one thing, Chapters 4, 11 and 21), deterministic content IDs (Chapter 15),
+the factory that builds both (Chapter 23), and the generated-view pattern of
+grammar, cut and drift test (Chapter 22). House rules that follow:
+
+- Pitch pflow as a path from a plain-language description to a checked,
+  re-runnable model; "Petri net" is the engine, so keep it out of headline copy
+  (titles, learning objectives, descriptions) and use it freely in bodies.
+- Consistent, not right: every check says how far it reaches. Never promise a
+  fidelity verdict or correctness.
+- Say what a machine checked and what is only stated. Work that is unmerged,
+  designed but not built, or private is labelled as such and never linked as
+  if stable.
+- Public, reuse-permitted sources only; nothing from an employer; never name
+  or link the retired private generator repository, and never treat
+  sim.pflow.xyz as live.
+- Every chapter carries exactly one `**Learning objective**:` line;
+  `seo-postprocess.py` turns it into the page description.
+- A chapter number in prose must match the sidebar number, which is the
+  position in `SUMMARY.md`; filenames carry the same number. When chapters
+  move, add `redirects.json` entries (no chains) and update the two tests that
+  pin file names.
 
 ## Building & Publishing
 

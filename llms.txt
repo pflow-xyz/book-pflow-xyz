@@ -127,7 +127,7 @@ and Part IV for the tooling. The full text in one file is at
   Tsit5 and other methods, tolerances, presets in go-pflow's `solver`
 - [Token Language Grammar](https://book.pflow.xyz/appendix-b-token-grammar.html):
   S-expression DSL lexer and grammar
-- [JSON Schema Reference](https://book.pflow.xyz/appendix-c-json-schema.html):
+- [Model Format Reference](https://book.pflow.xyz/appendix-c-json-schema.html):
   go-pflow's metamodel JSON — places, transitions, arcs, constraints, views,
   parameters, simulation
 - [Glossary](https://book.pflow.xyz/appendix-d-glossary.html): definitions
