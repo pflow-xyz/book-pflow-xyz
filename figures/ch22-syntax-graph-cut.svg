@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 424" width="780" height="424" role="img" aria-labelledby="t d" font-family="'Helvetica Neue', Arial, sans-serif">
+  <title id="t">Nine grammar productions, their unit edges, and the cut</title>
+  <desc id="d">Nine productions of the BeatScript grammar drawn as nodes, with an arrow X to Y wherever X has an alternative that is just Y. Each node carries the cut's decision. Pieces: part, pattern, call. Folded into the parent (inline): parts, pitem, term, atom, arg. Raw: pargs. Three neighbours outside the nine are single fields: choose, degrees, arith. Edges: parts to pitem, pitem to part, pargs to pitem, pattern to term, term to atom, atom to call, atom to choose, atom to degrees, arg to call, arg to degrees, arg to arith.</desc>
+  <defs>
+    <marker id="head" markerWidth="9" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <path d="M0,0 L9,3.5 L0,7 Z" fill="#444"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="780" height="424" fill="#fbfbf8"/>
+
+  <!-- legend: the four decisions of the cut -->
+  <text x="548" y="30" font-size="13" font-weight="bold" fill="#333">The cut: one decision per production</text>
+  <rect x="548" y="42" width="30" height="18" rx="4" fill="#cfe3fa" stroke="#1d4f91" stroke-width="3"/>
+  <text x="590" y="55" font-size="13" fill="#333"><tspan font-weight="bold">piece</tspan>: a block of its own</text>
+  <rect x="548" y="70" width="30" height="18" rx="4" fill="#f3f3ee" stroke="#77776e" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="590" y="83" font-size="13" fill="#333"><tspan font-weight="bold">inline</tspan>: folded into its parent</text>
+  <rect x="548" y="98" width="30" height="18" rx="9" fill="#fff0bf" stroke="#9a6b00" stroke-width="1.8"/>
+  <text x="590" y="111" font-size="13" fill="#333"><tspan font-weight="bold">field</tspan>: one editable value</text>
+  <rect x="548" y="126" width="30" height="18" rx="0" fill="#d9d9d9" stroke="#444" stroke-width="1.8"/>
+  <text x="590" y="139" font-size="13" fill="#333"><tspan font-weight="bold">raw</tspan>: kept as text, as written</text>
+
+  <!-- edges (unit edges): X -> Y when X has an alternative that is just Y -->
+  <g stroke="#444" stroke-width="1.7" fill="none">
+    <line x1="145" y1="60" x2="195" y2="60" marker-end="url(#head)"/>
+    <line x1="305" y1="60" x2="355" y2="60" marker-end="url(#head)"/>
+    <line x1="250" y1="122" x2="250" y2="83" marker-end="url(#head)"/>
+    <line x1="145" y1="275" x2="195" y2="275" marker-end="url(#head)"/>
+    <line x1="305" y1="275" x2="355" y2="275" marker-end="url(#head)"/>
+    <line x1="465" y1="275" x2="515" y2="275" marker-end="url(#head)"/>
+    <line x1="410" y1="252" x2="410" y2="220" marker-end="url(#head)"/>
+    <line x1="410" y1="298" x2="410" y2="330" marker-end="url(#head)"/>
+    <line x1="570" y1="327" x2="570" y2="298" marker-end="url(#head)"/>
+    <line x1="515" y1="350" x2="458" y2="350" marker-end="url(#head)"/>
+    <line x1="625" y1="350" x2="664" y2="350" marker-end="url(#head)"/>
+  </g>
+
+  <!-- the nine, top block: deck-line parts -->
+  <g text-anchor="middle">
+    <rect x="35" y="37" width="110" height="46" rx="4" fill="#f3f3ee" stroke="#77776e" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text x="90" y="57" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#333">parts</text>
+    <text x="90" y="74" font-size="13" fill="#444">inline</text>
+
+    <rect x="195" y="37" width="110" height="46" rx="4" fill="#f3f3ee" stroke="#77776e" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text x="250" y="57" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#333">pitem</text>
+    <text x="250" y="74" font-size="13" fill="#444">inline</text>
+
+    <rect x="355" y="37" width="110" height="46" rx="4" fill="#cfe3fa" stroke="#1d4f91" stroke-width="3"/>
+    <text x="410" y="57" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#0b2a4f">part</text>
+    <text x="410" y="74" font-size="13" fill="#0b2a4f">piece</text>
+
+    <rect x="195" y="122" width="110" height="46" rx="0" fill="#d9d9d9" stroke="#444" stroke-width="1.8"/>
+    <text x="250" y="142" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#222">pargs</text>
+    <text x="250" y="159" font-size="13" fill="#222">raw</text>
+  </g>
+  <text x="318" y="150" font-size="13" fill="#555">stack(...) and then(...) stay text</text>
+
+  <!-- the nine, bottom block: patterns, calls and arguments -->
+  <g text-anchor="middle">
+    <rect x="35" y="252" width="110" height="46" rx="4" fill="#cfe3fa" stroke="#1d4f91" stroke-width="3"/>
+    <text x="90" y="272" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#0b2a4f">pattern</text>
+    <text x="90" y="289" font-size="13" fill="#0b2a4f">piece</text>
+
+    <rect x="195" y="252" width="110" height="46" rx="4" fill="#f3f3ee" stroke="#77776e" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text x="250" y="272" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#333">term</text>
+    <text x="250" y="289" font-size="13" fill="#444">inline</text>
+
+    <rect x="355" y="252" width="110" height="46" rx="4" fill="#f3f3ee" stroke="#77776e" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text x="410" y="272" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#333">atom</text>
+    <text x="410" y="289" font-size="13" fill="#444">inline</text>
+
+    <rect x="515" y="252" width="110" height="46" rx="4" fill="#cfe3fa" stroke="#1d4f91" stroke-width="3"/>
+    <text x="570" y="272" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#0b2a4f">call</text>
+    <text x="570" y="289" font-size="13" fill="#0b2a4f">piece</text>
+
+    <rect x="515" y="327" width="110" height="46" rx="4" fill="#f3f3ee" stroke="#77776e" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text x="570" y="347" font-family="Menlo, Consolas, monospace" font-size="15" font-weight="bold" fill="#333">arg</text>
+    <text x="570" y="364" font-size="13" fill="#444">inline</text>
+  </g>
+
+  <!-- neighbours outside the nine: each one field -->
+  <g text-anchor="middle">
+    <rect x="362" y="180" width="96" height="40" rx="20" fill="#fff0bf" stroke="#9a6b00" stroke-width="1.8"/>
+    <text x="410" y="197" font-family="Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#4a3200">choose</text>
+    <text x="410" y="212" font-size="13" fill="#4a3200">field</text>
+
+    <rect x="362" y="330" width="96" height="40" rx="20" fill="#fff0bf" stroke="#9a6b00" stroke-width="1.8"/>
+    <text x="410" y="347" font-family="Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#4a3200">degrees</text>
+    <text x="410" y="362" font-size="13" fill="#4a3200">field</text>
+
+    <rect x="664" y="330" width="96" height="40" rx="20" fill="#fff0bf" stroke="#9a6b00" stroke-width="1.8"/>
+    <text x="712" y="347" font-family="Menlo, Consolas, monospace" font-size="14" font-weight="bold" fill="#4a3200">arith</text>
+    <text x="712" y="362" font-size="13" fill="#4a3200">field</text>
+  </g>
+
+  <text x="20" y="396" font-size="13" fill="#555">Arrow X to Y: X has an alternative that is just Y.</text>
+  <text x="20" y="414" font-size="13" fill="#555">choose, degrees and arith lie outside the nine; arith stands for the whole arithmetic tower.</text>
+</svg>
