@@ -1,157 +1,81 @@
-# Epilogue: What the Abstraction Sits On
+# What the Abstraction Sits On
 
-**Learning objective**: Name the layered architecture this book actually built, see the six applications through the lens of net types, and identify the open problems worth pursuing.
+**Learning objective**: Say what pflow and BeatScript stand on in common: structure that cannot be otherwise, a text and a net for one object, and a name computed from it.
 
-The [preface](preface.md#what-this-book-claims-and-what-it-does-not) limited this book's claim to composition: among notations for systems built from parts, the open Petri net is one structure that all of them can carry without loss. Chapter 13 placed that structure in a larger architecture, where the Petri net is one layer of a stack rather than its foundation. The result there that reaches furthest — that tic-tac-toe's opening ranking can be read off graph connectivity, with no training data and no use of firing semantics, once the modeler has said which transitions are moves and which are goals — sits underneath the formalism the book is named for. This chapter starts from that result.
+The [preface](preface.md#what-this-book-claims-and-what-it-does-not) limited this book's claim to composition: among notations for systems built from parts, the open net is one structure that all of them can carry without loss. That leaves a question the chapters since have answered one piece at a time, which is what the book's two products, so unlike on the surface, have underneath.
 
-## The Four-Layer Stack
+## Two Products on One Foundation
 
-The book built a stack, one layer at a time, without naming it as such until now:
+pflow is the first. A plain-language description goes to an assistant that writes the model, an engine and not the assistant computes what the model does, and each check says how far it reaches ([Chapter 1: A Model You Can Check](ch01-why-petri-nets.md), [Chapter 18: From Description to Checked Model](ch18-code-generation.md)). A model is small enough to read, so the cost is the checking and not the authoring, and the net is what makes the checking possible. The live tools are the stateless ones at [pflow.xyz/mcp](https://pflow.xyz/mcp.html); sim.pflow.xyz, the hosted service earlier editions described, is retired.
 
-```
-Layer 4: Derived Artifacts    (Chapters 12, 14, 17-20)
-         Editor, generated app, Go and JS runtimes, Lean
-         theorems, ZK circuit — each computed from the model
-         or reading it, none restating it by hand.
+BeatScript is the second: a small, total, deterministic language in which bitwrap writes a whole track as text, and whose pattern lines compile to nets ([Chapter 21: BeatScript — A Language on the Same Nets](ch21-beatscript-language-on-nets.md)). Where a pflow model is a sealed document, a BeatScript program is a canonical text, and its content ID names that text ([Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md)). One is for someone who wants to model and the other for someone who wants to play. Underneath both are a structure that cannot be otherwise, a text and a net that describe one object, and a name computed from the object.
 
-Layer 3: ODE Dynamics         (Chapters 3, 5-10)
-         Mass-action kinetics couples topology to state.
-         Rate formula: v[t] = k[t] × ∏ M[inputs[t]]
+## Structure and Check
 
-Layer 2: Petri Net Semantics  (Chapters 1-2, 4)
-         Firing rules, conservation laws, P-invariants.
-         Tokens consumed and produced atomically.
+[Appendix E](appendix-e-categorical-foundations.md) is the canonical statement of the structure. A net generates a free symmetric monoidal category (Meseguer and Montanari, Sassone), and two open nets compose by gluing along shared places or by fusing transitions. What survives depends on the link: fusing transitions keeps the safety properties of each part (checked on one bundle, not proved in general), gluing places keeps a conservation law only when the two sides' invariants agree on the shared places, and liveness survives neither ([the appendix says why](appendix-e-categorical-foundations.md#composition-preserves-safety-not-liveness)). Arcs that test a place without moving a token lie outside the free structure altogether ([where it stops](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries)). Most of the appendix is a reading; what a machine checked is one Lean theorem about invariants under gluing, generated Lean proofs of single models and tests of the composition code.
 
-Layer 1: Graph Theory          (Chapter 13)
-         Bipartite directed graph. Degree centrality.
-         Connectivity determines what matters.
-```
+The engineering sentence the book draws from it is short. A law of the structure becomes a rule of the canonical form, so the constraint cannot be otherwise, where a check is something that can be skipped. BeatScript's formatter is the plainest case, because it normalises exactly the axioms of its own composition ([The Same Shapes in BeatScript](appendix-e-categorical-foundations.md#the-same-shapes-in-beatscript)). Its content ID pins are the same idea in a weaker form, a failing test that a person can bless where a type would leave the other program unwritable.
 
-Each layer adds something the layer below cannot express:
+Part II drew the line on small nets. Chapter 6 is the cleanest case. Its first net held the turn in one place, `Next`, which only O's moves read, so X could move twice, and the example's driver alternated turns in Go, a check that any other program firing the net could skip. The tournament net holds the turn as a complement pair, `x_turn + o_turn + win_x + win_o = 1`, so no marking puts one player to move twice. Each chapter's wiring held something, and its check reached only so far.
 
-- **Graph theory** tells you what connects to what. It cannot tell you what happens when you act — there are no tokens, no state, no dynamics.
-- **Petri net semantics** add state and atomicity. Transitions consume and produce. Conservation laws constrain the state space. But the formalism alone doesn't tell you what happens *first*, or how fast.
-- **ODE dynamics** add time. Mass-action kinetics couple topology-derived rates to the current marking. You get trajectories, equilibria, predictions. But the trajectories are only as trustworthy as the implementation that computed them.
-- **Derived artifacts** add everything a user actually touches, and none of it restates the model by hand. The generated application, the kernel-checked theorems and the circuit's per-net inputs are computed from the model document; the editor and the two runtimes read it. The ZK circuit illustrates the point without being the point: the circuit construction is fixed, and the topology arrays it reads are generated from each transition's pre- and post-places (Chapters 12 and 13), so once the model is data the circuit follows. It is one derived artifact among several, and the book treats it that way.
+| Chapter | What the wiring holds | How far the check reaches |
+|---|---|---|
+| [5: Coffee shop](ch05-resource-modeling.md) | Each ingredient's stock and used places sum to a constant, read off the arcs | True of every firing sequence. The book's own ODE run stopped early with negative stocks and the sum still passed |
+| [6: Tic-tac-toe](ch06-game-mechanics.md) | The two turn places hold one token between them | An exhaustive search of 7,270 markings of the tournament net, and the invariants a tool returns for it. The first net's `Next` did not enforce alternation |
+| [7: Sudoku](ch07-constraint-satisfaction.md) | The rules as input arcs, so a rule-breaking move cannot fire. go-pflow's collector, wired as one conjunction, never fires (read from its generator, not run) | A search of all 10,899 reachable markings of the 4×4 arcs net finds one marking with a token in `solved`. A deleted rule arc is caught by the line sums and missed by the search, and the net's ODE behaviour is untested |
+| [8: Knapsack](ch08-optimization.md) | A relaxation that cannot read item values: it settles at 35.71 against the integer optimum 38 | The one-at-a-time exclusion pass is what carries to any net. The result is consistent and re-runnable, and it is not the optimum |
+| [9: Enzyme kinetics](ch09-enzyme-kinetics.md) | A reaction as places and transitions yields its rate equations and two conservation laws with no one typing them. Michaelis–Menten approximates it at quasi-steady state | The engine's trajectory and an independent RK4 run agree, on one net with one set of rates |
+| [10: Hold'em](ch10-complex-state-machines.md) | Phase order and turn order in the arcs, each a sum equal to one. Chips, guards and roles are not in the net | A net rebuilt from the chapter's own listing, since the original model is private and what the chapter says of it is stated by the author. The rebuilt net is unbounded until a complement place is added |
 
-Parts I–III introduced the bottom three layers out of order. Petri net semantics and ODE dynamics came first; graph theory came last, in Chapter 13, when the rate auto-derivation showed that pure connectivity carries more information than expected. The classic tic-tac-toe heuristic (center > corner > edge) falls out of counting connections, with no game theory and no training.
+## Text and Net
 
-The Petri net is therefore the modeling layer, the place where graph structure acquires semantics, rather than the whole story.
+A language and a net are two presentations of one object, and the book uses "duality" loosely for that: a grammar, a canonical text and a name on one side and places, transitions and a marking on the other, with maps both ways. We claim no formal duality, and [Chapter 21](ch21-beatscript-language-on-nets.md#text-and-net-two-faces-of-one-object) says so once. Text compiles to nets. The DSL, the builder and the struct tags of [Chapter 4: The Token Language](ch04-token-language.md) are three spellings that build the same kind of syntax tree and share one interpreter, and BeatScript's compile step gives the same net CIDs and the same program CID for the same text. A net has a language in turn. The traces it can fire are its words, and a log is a finite sample of them, from which [Chapter 11: Process Mining](ch11-process-mining.md) recovers a net. The two products run the arrow in opposite directions: a pflow model is a net-shaped document from which views are derived, and a BeatScript program is a text from which nets are derived.
 
-## Six Applications, Four Types
+Chapter 21's table says how far each map is built. A program's notes are nets and a program as a whole is not; "nets all the way down" is a design with a phase-1 proof on public `main`, which the offline render uses. A block editor, a third presentation, is in progress and not yet in the public main branch, and it is held to one requirement: reading a program into blocks and writing it back gives the same canonical text and CID ([Chapter 22](ch22-grammar-syntax-graph-cut.md)).
 
-Chapter 4 introduced the five-type net taxonomy before the reader had examples to anchor it. After six worked applications in Part II, it can be checked against them:
+## Symmetry Made Canonical
 
-| Chapter | Application | Net Type | Defining Property |
-|---------|------------|----------|-------------------|
-| 5 | Coffee Shop | ResourceNet | Conservation — ingredients are neither created nor destroyed |
-| 6 | Tic-Tac-Toe | GameNet | Turn control + conservation — the move layer's board-size sum |
-| 7 | Sudoku | ClassificationNet | Constraint collectors into `solved` — as built, they can never fire |
-| 8 | Knapsack | ComputationNet | Continuous relaxation — a relaxed value and per-item sensitivity, not the optimum |
-| 9 | Enzyme Kinetics | ComputationNet | Native domain — mass-action kinetics *is* the chemistry |
-| 10 | Texas Hold'em | GameNet | Phase workflow + seat turn control; dealer role declared, not enforced |
+Order that carries no meaning has to be fixed before two implementations can be compared, and three of the book's formats fix it by sorting. pflow-polyglot's golden trace prints each marking with its place names in lexicographic order, because a Go map, a Rust set and a Python set share no listing order. URDNA2015, the canonicalisation under a model's CID, sorts the N-Quads of its JSON-LD ([Chapter 15](ch15-identity-content-ids.md#how-pflow-seals-a-model)). BeatScript's canonical form sorts the operands of `stack` by their canonical text, which its reference calls the braiding made canonical. The swap map of a symmetric monoidal structure says that order carries no meaning, and a sort is how a text format says it. We offer that as a rhyme and not a theorem. Only the BeatScript case is one we checked, with the public `check` tool on 30 November 2026: `stack(riff, wash)` and `stack(wash, riff)` over the same two sections gave one program CID.
 
-In each row the defining property is a property of the wiring. The coffee shop conserves ingredients because every gram a recipe takes from a stock place is deposited in a matching `used` place (Chapter 5). A GameNet alternates turns because a turn-control place gates player transitions through mutual exclusion. The Sudoku row shows the same thing from the failing side: each collector is wired as one conjunction over sixteen history places, so the wiring alone guarantees it never fires (Chapter 7). Read this way, the taxonomy describes structural invariants that the topology either has or lacks, which is Chapter 13's observation seen from another angle.
+The verifiable fact behind such a name is the document that gets hashed. A program's CID is the SHA-256 digest, under a CIDv1 header, of a small JSON object that holds the canonical text, `{"format":2,"text":"…","type":"beatscript"}`, printed with sorted keys and no whitespace. Chapter 15's listing recomputes it, and run again for this chapter it matched the CID the site reported for all sixteen example programs listed that day, which is a statement about a recipe and sixteen texts. The same chapter says what the name does not promise: it names a spelling and not a sound, and no CID today covers a filter sweep ([What the Name Does Not Promise](ch15-identity-content-ids.md#what-the-name-does-not-promise)).
 
-## What the Book Argued
+## One Grammar, Many Views
 
-Alongside the composition claim set out in the preface, three claims run from Chapter 1 to Chapter 20. They are argued from the worked examples rather than proved in general:
+BeatScript's grammar is one file, `grammar.ebnf`. Its own header says the Grammar page, the grammar block of the language reference and the cheat sheet are generated from it, and that a test holds it to the parser both ways: every example is a sentence of the grammar, and every sentence is a program the parser reads ([Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md)). We read the header and the test and did not run it. A block editor is one more view, with one decision that cannot be computed, where the block boundaries fall, which is the cut. Everything else is derived: a slot accepts a piece when the slot's nonterminal derives the piece's, and a drift test regenerates the tables from the grammar and fails when the cut leaves a gap. That arrangement is structural only while a build runs the test, and Chapter 22 says we did not examine how the project's build runs it, for a crate that is not yet in the public main branch.
 
-**Small models beat black boxes.** Every application in this book is inspectable. You can look at the tic-tac-toe topology and count win lines, read the stoichiometry matrix and see the differential equations, and read the generated code and the constraint system it compiles to. A trained model keeps its knowledge in weights that cannot be read this way. The cost is that a Petri net model needs a human to design the topology; the benefit is that the topology is the explanation.
+## Where the Same Primitives Already Run
 
-**One format, multiple tools.** The JSON-LD model format (Chapter 16) is read by the visual editor (Chapter 17), the Go library (Chapter 19) and the ZK compiler (Chapter 12); sim.pflow.xyz runs models in go-pflow's `metamodel` JSON (Chapter 18). Dual implementation (Chapter 20) checks that independent implementations agree, and `pflow-polyglot` extends the check to one coffee-machine net written thirty-nine times in ten languages against one golden trace, [`parity/trace.golden`](https://github.com/stackdump/pflow-polyglot/blob/main/parity/trace.golden). `make parity` fails the build when any of its twenty Go, Rust, Python and JavaScript programs diverges, and `make parity-native` holds the Ruby, Julia, Haskell, Bash and Lean programs to the same file, skipping any language whose toolchain is missing. The two Solidity programs are in neither gate. For the other thirty-seven, the agreement is a test that runs.
-
-**Topology is primary, rates are secondary.** Change the rate constants and the system's quantitative behavior shifts; change the topology and it becomes a different system. The book observed this across its six applications rather than proving it, and Chapters 6 and 13 give it its sharpest form: a ranking read from incidence counts that the ODE reproduces. Chapter 6 also marks its limit. A forced block whose margin is thin can flip with the detector rates, so "secondary" means secondary for the ranking, not irrelevant.
-
-## What the Book Didn't Solve
-
-Chapter 13's rate auto-derivation, and the composition machinery of Chapter 4, leave several questions open.
-
-**Multi-hop connectivity.** The rate auto-derivation counts direct connections: candidate → unique output → target input. For tic-tac-toe, where every win is one hop from a placed piece, that is sufficient. The book has not applied it to games whose value lies several moves deep, such as chess or Go; a one-hop count is expected to miss most of what matters there, but that expectation is untested. The question is whether multi-hop reachability analysis — T-invariants, unfoldings, or iterative message-passing over the bipartite graph — can extend the one-hop algorithm to deeper games. It is a graph theory question rather than a Petri net question.
-
-**Weighted targets.** The algorithm treats every target connection as weight 1. A checkmate path and a pawn capture score the same. The fix seems straightforward — assign importance weights to targets — but the principled question is where those weights come from. Can topology derive them recursively? Or does heterogeneous objective weighting require domain knowledge that the graph alone cannot supply?
-
-**Dynamic rates.** Chapter 13's topology-derived rates are computed once, from the full graph, yet a corner's strategic value changes mid-game when it completes a fork threat. Chapter 6 handles this for tic-tac-toe in two ways: its dynamic evaluation recomputes the incidence degree against only the win transitions still reachable from the current board, and its derived evaluation net, which declares the opponent's forced replies as transitions, makes no value-losing move against any opponent line in an exhaustive referee check (`experiments/ode-minimax`, in sim.pflow.xyz's source, which is not public). Both are specific to one game. Whether the general rate derivation can be made state-dependent in the same way, recomputing connectivity over the *reachable* subgraph of any net, is open.
-
-**Composition is structurally solved; proof composition mostly is not.** Composition is implemented, and for Chapter 4's Orders/Inventory bundle, flattening the composite and recomputing its P-invariants recovers both component laws. That does not hold in general. Gluing a three-into-one netting transition onto a settlement cycle leaves the cycle's all-ones invariant invalid in the composite ([pflow-jl netting experiment](https://github.com/pflow-xyz/pflow-jl/blob/main/docs/netting-experiment.md)): a component's invariant extended by zeros need not be an invariant of the whole, although every invariant of the whole restricts to one of each part. What does lift is kernel-checked. If each component's invariant agrees with the other's on the shared places, together they define an invariant of the composite — the Lean theorem [`invariant_lift`](https://github.com/pflow-xyz/book-pflow-xyz/blob/main/proofs/PflowProofs/InvariantLift.lean). Liveness need not lift: composition refines rather than extends, which preserves safety and not liveness (Appendix E). Beyond that one theorem, a composed system is still proved — in Lean or in circuit — as one flattened net rather than as a composition of component proofs. Assume-guarantee reasoning suggests the rest is tractable, since composition need only check the boundaries, though for shared places that check has real work to do (Appendix E). It is a derived-artifact problem rather than a modeling one.
-
-## What the ODE Was Actually Computing
-
-Chapter 13's rate auto-derivation counts, for each candidate move, how many target transitions consume the places that move alone produces: 4 for the center, 3 for a corner, 2 for an edge. On Chapter 6's version of the tic-tac-toe net (30 places and 34 transitions, against the 33 and 35 of the variant Chapter 13 counts), go-pflow's example records empty-board ODE scores of 0.487, 0.359 and 0.248 (not re-run); an earlier version of the net gave 1.27, 0.95 and 0.63. Both sets are within a few percent of 4 : 3 : 2, and in the same order. Chapter 13's poker net reads the count the other way round. Each hand category's value place fills at rate $k$ from a catalytic source and empties through $n$ drain transitions, so its equation is $\dot{x} = k(1 - n x)$ and its equilibrium is exactly $1/n$: one drain for a straight flush, thirty-two for high card. That value is derived in closed form. The test `test_integer_reduction_holdem` in pflow-rs's [`crates/pflow/src/lib.rs`](https://github.com/pflow-xyz/pflow-rs/blob/main/crates/pflow/src/lib.rs) builds the same nine-category net, runs it to equilibrium with Tsit5, and asserts the strict ordering from high card to straight flush, with the straight flush within 0.5 of 32 times high card; it was not re-run for this edition. Counting and simulating agree because both read the same arcs — exactly where the equation can be solved by hand, and approximately but order-preserving on the tic-tac-toe boards Chapter 6 tested, where it cannot.
-
-## Where the Alphabet Has Travelled
-
-Games are where the book validated its techniques. A stronger test of portability than a list of domains the techniques *could* apply to is the list where the same four primitives already run, sharing no code at the domain level. On `sim.pflow.xyz`, a help desk is built from three components — arrivals, service and a hazard — attached to one shared queue place, and the result is validated and simulated as one model (a test in sim's private source composes it this way; not re-run here). Chapter 4's ERC-20 schema declares its conservation law, `sum(balances) == totalSupply`, as part of the model rather than leaving it to an audit. In `beats.bitwrap.io`, drum patterns are token rings and song structure is a linear net that mutes and unmutes tracks; the sequencer plays a note when a transition fires on a hit. The deployment tooling for this ecosystem (private) declares each app as a manifest of a handful of fields and a marking, and derives the services entry, vhost, certificate and uptime check from it. And `pflow-polyglot` writes one `model.json` thirty-nine times against one golden trace.
-
-The recipe is the same in each case: declare the structure, derive the rest.
-
-## The Structure Underneath
-
-The four-layer stack describes the book's architecture. Underneath it is one structure that explains *why* firing composes — why transitions chain and run side by side without interfering — and, read one level up, why two models glued at a shared place need no glue code and which properties of the parts survive into the whole.
-
-That structure is the **symmetric monoidal category** (SMC).
-
-### Transitions as Morphisms
-
-A Petri net transition consumes tokens from input places and produces tokens into output places. In categorical terms, this is a morphism — a map from domain to codomain. A transition $t$ with inputs $\{p_1, p_2\}$ and outputs $\{q_1, q_2, q_3\}$ is:
-
-$$t : p_1 \otimes p_2 \to q_1 \otimes q_2 \otimes q_3$$
-
-The $\otimes$ is the monoidal product — it means "these things exist side by side." Two tokens in separate places aren't combined or merged; they coexist independently. This is how Petri nets express concurrency: $p_1 \otimes p_2$ means both places are marked, and both tokens are available simultaneously.
-
-The objects are multisets of places — markings, elements of the free commutative monoid $\mathbb{N}^P$ generated by the places — and the transitions are the generating morphisms. Every morphism is built from them by sequential and parallel composition.
-
-### Two Kinds of Composition
-
-Every category has composition of morphisms. A monoidal category adds a second operation: the monoidal product. Inside a single net these are the two ways transitions combine, and that is the level this section works at: the objects are markings and the morphisms are firings. Whole nets compose one level up, in the category of open nets, where a net is itself a morphism between boundary multisets of places ([Appendix E](appendix-e-categorical-foundations.md#net-types-as-sub-smcs)). There $\otimes$ is still how two unlinked nets sit side by side. Nets that share something are glued instead. Gluing along a shared place is the subject of the preface's claim; fusing transitions with an EventLink is the second kind of composition the preface names. Both return under *Typed composition refines* below.
-
-**Sequential composition** ($f \mathbin{;} g$): the output places of transition $f$ become the input places of transition $g$. Tokens flow through. This is ordinary morphism composition — the Texas Hold'em phase sequence (Chapter 10), the workflow cursor in a WorkflowNet (Chapter 4).
-
-**Parallel composition** ($f \otimes g$): two transitions sit side by side with no shared places. They fire independently. This is the monoidal product — the nine hand categories of Chapter 13's poker analysis net, each with its own source, value and drain places, sharing none with the others.
-
-The **symmetry** is the swap map $\sigma : A \otimes B \to B \otimes A$. It says we can reorder the components of a parallel composition without changing the behavior. In Petri net terms: the order in which we list the places carries no meaning. That is why `pflow-polyglot`'s golden trace prints each marking as place names sorted lexicographically: a listing order means nothing, so it has to be fixed before a Go map, a Rust set and a Python set can be compared at all.
-
-### Why This Explains the Book
-
-The formal result, due to Sassone (1995) and Meseguer-Montanari (1990), is that a Petri net generates a free symmetric monoidal category whose objects are multisets of places and whose morphisms are equivalence classes of transition firings. "Free" means nothing extra is imposed — the only equations are the ones forced by the SMC axioms.
-
-Three results from earlier chapters can be read through it:
-
-- **Event sourcing works** (Chapter 10) because sequential composition is associative: $(f \mathbin{;} g) \mathbin{;} h = f \mathbin{;} (g \mathbin{;} h)$. The fold over events doesn't depend on how you chunk the replay.
-
-- **The poker ODE decouples** (Chapter 13) because the analysis net is a parallel composition. Each hand category's equation $\dot{x}_H = k(1 - n_H x_H)$ involves only its own value place, since the categories share no place for information to pass through.
-
-- **Typed composition refines** (Chapter 4). Adding an unlinked schema to a CompositeNet adds a new tensor factor at the level of open nets, and the monoidal product guarantees it can't affect existing schemas — that much is monotonic. Adding a *link* is not: it identifies transitions or places, which is a quotient rather than a product, and quotients remove behavior. What the structure buys is refinement — every composite trace projects to a valid component trace — which preserves safety properties and not liveness.
-
-### What the Category Doesn't See
-
-The SMC encoding captures process structure — which compositions are valid, which transitions are independent. It has no privileged present: every marking is just another object. But every engine in this book reads one particular marking on every step, and that marking has a tense structure the category does not see.
-
-Chapter 6 showed it on a net small enough to see whole. History places are **past** — write-once, monotone, the boolean case of tropical $(\max,+)$ accumulation. The board and turn places are **present** — the marking the step is about. The move transitions and their guards are **future** — recomputed from the marking on every step, never stored. Appendix E states the split formally.
-
-That is a scope boundary of the SMC framework rather than a deficiency: the category tells you what can compose, and the tenses tell you where you are in the composition. What matters for this book is that all three are *data in the same document* — the event log, the marking, the guards — so the question "do two implementations agree about where we are?" is answered by a trace diff, not an argument.
-
-### Where Declare-Then-Derive Already Runs
-
-Step back and look at what is running. In every row the left column is a document in the four-primitive vocabulary, and everything in the right column is computed from it:
+In each row the left column is a document and the right column is computed from it. The rows were not designed together; each answered a specific problem, as the chapters did.
 
 | Domain | Declared artifact | Derived from it |
 |--------|-------------------|-----------------|
-| Business simulation | `sim.pflow.xyz` model (JSON-LD) | Analysis suite and the running application |
-| Ecosystem devops (private) | App manifest (YAML) | Services entry, nginx vhost, certificate, uptime synthetic |
-| Agent workflows (private) | Journey frontmatter (a Petri net) | The prompts themselves — the document is the runtime |
+| Model (pflow) | JSON-LD document | The editor's drawing, the solvers' input and a content ID, which Go and the browser compute alike on shared fixtures (Chapters [15](ch15-identity-content-ids.md), [16](ch16-declarative-infrastructure.md) and [20](ch20-dual-implementation.md)) |
 | Multi-language parity | `pflow-polyglot/model.json` | Five generated programs and the reachable-state golden, `parity/reachability.golden` |
 | Formal proof | The same `model.json` | Kernel-checked Lean theorems ([`lean/proof.lean`](https://github.com/stackdump/pflow-polyglot/blob/main/lean/proof.lean), generated) |
-| Content addressing | `index.md` frontmatter | Searchable facets and a CID-addressed URL |
+| Language (BeatScript) | `grammar.ebnf` | The Grammar page, the reference's grammar block and the cheat sheet, held to the parser by a test ([Chapter 22](ch22-grammar-syntax-graph-cut.md)) |
+| Program (BeatScript) | Canonical text | Deck nets and a program CID ([Chapter 21](ch21-beatscript-language-on-nets.md)) |
+| Ecosystem devops (private) | App manifest (YAML) | Services entry, nginx vhost, certificate, uptime synthetic |
+| Agent workflows (private) | Journey frontmatter (a Petri net) | The prompts themselves — the document is the runtime |
+| The factory, val (stated by the author, source not public) | Dependencies and release policy as data | Generated land commands and release script, and a land, human, wait or reject decision computed by a pure function ([Chapter 23](ch23-the-factory.md)) |
 
-These rows were not designed together; each answered a specific problem, as the chapters did. They cohere because they share the alphabet: a place is a place in a help desk, a drum machine and a fleet of web services, and composing by shared place works the same way in each. Appendix E gives the categorical account of why that composition is well behaved, and of where it stops.
+A reader can re-run the first five rows. The last is a description and not a receipt: val is not yet public, so you cannot run it and nothing you can run vouches for it. What reaches the public record is two scripts in the BeatScript repository and one revert and reapplication in its history, and the deploy script says of its own rollback that it puts back the previous service entry and binary and leaves the checkout at the new pin. We do not claim that val's lifecycles are nets; [Chapter 23](ch23-the-factory.md#where-the-factory-is-a-net) offers one reading, unbuilt and unchecked. That the vocabulary travels is shown only by where it has been written down, and only the public rows can be re-run.
 
-## The Premise, Revisited
+## Agreement, and Where It Stops
 
-Chapter 1 opened with a complaint: informal models fail because they don't capture the structure of the systems they represent. Concurrency is an afterthought. Resources are invisible. State is implicit.
+One format with many tools counts only where something compares them. A model's name is sealed by six implementations in four languages, each tested against golden CIDs recorded from the Go reference, and on one document shape, a null before a value in a list, the six split four to two by a reading of their sources, because two ports still follow the older contract ([Chapter 20: Dual Implementation and Verification](ch20-dual-implementation.md)). pflow-polyglot implements one ten-place net thirty-nine times in ten languages and holds each program to one six-line golden trace: `make parity` fails the build when any of its twenty Go, Rust, Python and JavaScript programs diverges, `make parity-native` holds the Ruby, Julia, Haskell, Bash and Lean programs to the same file, and the two Solidity programs are in neither gate.
 
-Petri nets fix this by making structure explicit. Places hold state. Transitions change it. Arcs constrain what can flow where. Conservation laws fall out of the topology. The model is the specification.
+Both comparisons have limits that Chapter 20 states. Solver trajectories recorded as bit-exact came out a unit in the last place off for seven of ten fixtures on an arm64 Mac while the same tests built for amd64 and run under Rosetta passed all ten, so "bit" is a claim about a toolchain. And agreement shows that independent implementations read the specification the same way, not that the reading is right. The preface's composition claim has a record of the same kind in [the composition-views evidence](appendix-e-categorical-foundations.md#the-composition-views-evidence), which says what it does not reach.
 
-The deeper lesson is that what made all of this possible is not specific to Petri nets: **the model is a value, not a program.** A net is a document: four primitives — place, transition, arc, guard — and a marking. It can be hashed, diffed, composed by matching edges, and handed to a stranger in another language who can check it without trusting us. The derived artifacts of Part IV, the invariants of Part I and the domains above all depend on that. In the systems this book modeled, topology determined more about behavior than parameter tuning did, and it could be *read* only because it was written down as data.
+## A Model Is a Value
 
-The preface called the practice built on that lesson Metamodel. Its alphabet is small and fixed, and local composition rules build specific systems from it whose structure can be checked. The palette is small on purpose, and its smallness is what lets it travel.
+Chapter 1 opened with a complaint: informal models fail because they do not capture the structure of the systems they represent. A net writes that structure down, with places that hold state, transitions that change it and arcs that constrain what can flow where, and its conservation laws fall out of the topology. The model becomes the one document the rest is computed from. Whether the document says what its author meant is a separate question, and no engine in this book reaches it ([Chapter 18](ch18-code-generation.md)).
+
+The deeper lesson is that what made all of this possible is not specific to Petri nets: **the model is a value, not a program.** A net is a document: four primitives — place, transition, arc, guard — and a marking. It can be hashed, diffed, composed by matching edges, and handed to a stranger in another language who can check it without trusting us. "Hashed" means a deterministic content ID: the same document gives the same name in Go and in the browser, and a BeatScript program's canonical text gives its name the same way. The derived artifacts of the later parts, the invariants of Part I and the domains above all depend on that. In the systems this book modeled, topology determined more about behavior than parameter tuning did, and it could be *read* only because it was written down as data.
+
+The preface called the practice built on that lesson Metamodel. Its alphabet is small and fixed, and local composition rules build specific systems from it whose structure can be checked.
+
+## What Is Still Open
+
+Composition is implemented, and Appendix E says what it keeps and what it loses, but a composed system is still proved as one flattened net, apart from the one lemma that lifts an invariant across a glue ([`invariant_lift`](https://github.com/pflow-xyz/book-pflow-xyz/blob/main/proofs/PflowProofs/InvariantLift.lean)). Whether assume-guarantee reasoning, checking each part and then only the boundaries, can carry more of a proof is open, and for shared places the boundary check has real work to do.
+
+The engineering mirror is weaker than the structure it mirrors, and the book has not closed the gap. A content ID pin is a failing test that a person can bless. The drift test holds the cut to the grammar only if a build runs it. A whole BeatScript program is not yet a net, and the factory's gates are an account we cannot check. Which of these constraints can move from a test that someone must run to a structure that leaves the other program unwritable, and which will stay checks, we cannot yet say.
