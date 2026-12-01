@@ -1,5 +1,5 @@
 # Petri Nets as a Universal Abstraction
-## A Practitioner's Guide to Modeling with pflow, and a Second Language on the Same Nets
+## A Practitioner's Guide to Modeling with pflow
 
 This is the master table of contents. It is generated from `chapters/SUMMARY.md`, each chapter's `**Learning objective**:` line and its second-level headings, so it cannot disagree with the chapters (`REFOCUS-2026-12.md` says what changed and why). Chapter numbers are the positions in `SUMMARY.md` and match the file names.
 
