@@ -6,7 +6,7 @@
 > checks the model, each check saying how far it reaches. Music you can play
 > (bitwrap and BeatScript): a whole track written as canonical text that
 > compiles to nets and has a content ID. Both rest on one foundation:
-> structure that cannot be otherwise (open Petri nets as free symmetric
+> structure that cannot be otherwise (open nets as free symmetric
 > monoidal structure, composed by gluing along shared places), a language and a
 > net as two presentations of one thing, content IDs computed from content, and
 > views generated from one source. The claim is about composition, not

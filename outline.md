@@ -1,7 +1,7 @@
 # Petri Nets as a Universal Abstraction
 ## A Practitioner's Guide to Modeling with pflow
 
-This is the master table of contents. It is generated from `chapters/SUMMARY.md`, each chapter's `**Learning objective**:` line and its second-level headings, so it cannot disagree with the chapters (`REFOCUS-2026-12.md` says what changed and why). Chapter numbers are the positions in `SUMMARY.md` and match the file names.
+This is the master table of contents. `genindex.py` generates it from `chapters/SUMMARY.md`, each chapter's `**Learning objective**:` line and its second-level headings, and the build's test fails when it departs from a chapter's objective. Chapter numbers are the positions in `SUMMARY.md` and match the file names; `REFOCUS-2026-12.md` says what changed in the December 2026 refocus and why.
 
 ---
 

@@ -1,7 +1,7 @@
 # Sudoku with the rules written as ordinary input arcs; the puzzle is only a marking.
 # Exhaustive search over every firing sequence. Standard library only.
 # python3 check.py           the 4x4 sample: counts, rule sums, search
-# python3 check.py mutants   also delete each single row/column/block arc in turn (a few minutes: 2 min 19 s and 3 min 47 s wall, 101 s and 174 s CPU, in two runs of ours)
+# python3 check.py mutants   also delete each single row/column/block arc in turn (from about one minute to four, depending on the machine and its load: 2 min 19 s and 3 min 47 s wall, 101 s and 174 s CPU, in two runs of ours)
 # python3 check.py 9x9       the 30-clue 9x9 sample puzzle of go-pflow v0.36.0: counts and rule sums only, no search
 def rules(n, bs):
     """The net: places and transitions. No puzzle appears here."""

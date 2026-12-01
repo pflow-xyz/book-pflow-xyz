@@ -49,7 +49,7 @@ The rule is also a conservation law. For a row and a digit, the free token plus 
 
 - Counts and sums: 145 places, 65 transitions, 401 arcs. Each of the 48 sums is 1 at the start and is unchanged by every transition.
 - Search: every firing sequence from the sample marking reaches 10,899 distinct markings. 80 of them are dead ends, where nothing is enabled and `solved` is empty, and exactly one has a token in `solved`; its grid is the solution above.
-- Deleted arcs (`python3 check.py mutants`, a few minutes: 2 min 19 s and 3 min 47 s of wall-clock time, 101 s and 174 s of CPU, in two runs of ours with other work on the machine): for each of the 144 ways to delete one row, column or block arc from one of the 48 write transitions of the 12 open cells, the sums fail in all 144, while the search still finds exactly one valid solved marking in all 144.
+- Deleted arcs (`python3 check.py mutants`, from about one minute to four depending on the machine and its load: 2 min 19 s and 3 min 47 s of wall-clock time, 101 s and 174 s of CPU, in two runs of ours with other work on the machine): for each of the 144 ways to delete one row, column or block arc from one of the 48 write transitions of the 12 open cells, the sums fail in all 144, while the search still finds exactly one valid solved marking in all 144.
 
 A dead end is a partial filling in which an earlier legal choice left some cell with no digit it may take. The net forbids bad moves without choosing good ones: reaching `solved` is a search, and what the arcs add is that a wrong turn ends in a dead end and never in a filled but invalid grid.
 

@@ -30,7 +30,7 @@ Content draws from sibling projects in this workspace:
 | go-pflow | `~/Workspace/go-pflow/` | 60+ docs, 18 examples, research paper outline |
 | pflow-polyglot | `~/Workspace/pflow-polyglot/` | One model, five forms, golden trace (`FORMS.md`) |
 | sim (hosted service) | private source | **Retired**: sim.pflow.xyz answers 301 to pflow.xyz and its API answers 410 (observed 2026-11-30). Describe it in the past tense and cite tools and routes, never files. The live tool surface is `https://pflow.xyz/mcp` (list at `https://pflow.xyz/llms.txt`) |
-| stackdump/beatscript | github.com/stackdump/beatscript (public; code MIT, programs and docs CC0) | The BeatScript language, grammar (`crates/djlive/grammar.ebnf`), `docs/BEATSCRIPT.md`, the nets-all-the-way-down design and its phase-1 proof. Chapters 21 and 22. The Blocks crate was on unmerged branches when Chapter 22 was written: describe it as in progress and link nothing on a branch |
+| stackdump/beatscript | github.com/stackdump/beatscript (public; code MIT, programs and docs CC0) | The BeatScript language, grammar (`crates/djlive/grammar.ebnf`), `docs/BEATSCRIPT.md`, the nets-all-the-way-down design and its phase-1 proof. Chapters 21 and 22. The Blocks crate (`crates/beatscript-blocks`) has been in the public main branch since 30 November 2026 (merge commit ca63979); Chapter 22 cites it by that commit, never by branch. Label what is still direction (a declared cut file, scoring of cuts) and what the public CI did not run when it was read |
 | val (the factory) | private | Chapter 23 describes it as the author's own account, *a description, not a receipt*. Name no tool, file, host, run, figure or private repository. Repoint to receipts only if val is open-sourced |
 
 **Editorial rule (2026-08-23):** the book serves the Metamodel narrative
@@ -62,6 +62,10 @@ grammar, cut and drift test (Chapter 22). House rules that follow:
 - Every numbered chapter carries exactly one `**Learning objective**:` line;
   `seo-postprocess.py` turns it into the page description (the preface and
   appendices use their opening sentences or an override in that script).
+  `genindex.py` (`make index`) copies it into `outline.md` and the chapter
+  entries of `llms.txt`, and `TestIndexesCarryObjectives` fails when either
+  departs from a chapter; `TestInternalLinksResolve` does the same for links
+  and anchors.
 - A chapter number in prose must match the sidebar number, which is the
   position in `SUMMARY.md`; filenames carry the same number. When chapters
   move, add `redirects.json` entries (no chains) and update the two tests that

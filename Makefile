@@ -1,4 +1,4 @@
-.PHONY: build build-web book epub pdf run serve test clean
+.PHONY: build build-web book epub pdf run serve test clean index
 
 # Chapter source files in SUMMARY.md order (for Pandoc)
 CHAPTERS = chapters/preface.md \
@@ -94,6 +94,10 @@ serve:
 toolchain:
 	@for t in mdbook mdbook-katex pandoc xelatex go; do \
 	  printf '%-14s' $$t; command -v $$t >/dev/null && ([ $$t = go ] && go version || $$t --version 2>&1 | head -1) || echo MISSING; done
+
+# Regenerate outline.md and the chapter entries of llms.txt from the chapters' learning objectives.
+index:
+	python3 genindex.py
 
 test:
 	mdbook test 2>/dev/null || true

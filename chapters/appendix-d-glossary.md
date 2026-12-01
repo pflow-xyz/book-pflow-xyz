@@ -10,7 +10,7 @@
 : A graph whose nodes divide into two disjoint sets, with edges only between sets, never within. Petri nets are bipartite: places connect to transitions, transitions connect to places, but places never connect directly to places.
 
 **bitwrap**
-: The music side of the ecosystem: apps for people who want to play and not produce, whose tracks come from seeded randomness, Euclidean rhythms, music-theory rules and hand-weighted Markov chains, so that, the site states, the same genre and seed give the same track. A track's arrangement is a net. BeatScript is its language and djrust its engine. bitwrap.io states CC BY 4.0 for its DJ sets, and the CC0 of BeatScript programs is not extended to them (Chapter 21).
+: The music side of the ecosystem: apps for people who want to play and not produce, whose tracks come from seeded randomness, Euclidean rhythms, music-theory rules and hand-weighted Markov chains, so that, the site states, the same genre and seed give the same track. By its own description a track's arrangement is a net. BeatScript is its language and djrust its engine. bitwrap.io states CC BY 4.0 for its DJ sets, and the CC0 of BeatScript programs is not extended to them (Chapter 21).
 
 **Blocks**
 : BeatScript's block editor: pieces on a canvas that snap together, as a view of a program's text and not a second language; reading into blocks and writing out is held to the same canonical text and CID by a round-trip test over 77 programs. Its crate has been in the public main branch since 30 November 2026, and beatscript.app served the Code and Blocks toggle when we looked; a declared cut configuration and scoring of cuts are still only a direction. Chapter 22 describes it from its source, its tests and a run.
@@ -40,13 +40,13 @@
 : Replacing discrete token counts with continuous concentrations and firing rules with differential equations. The Petri net becomes a system of ODEs via mass-action kinetics, enabling simulation with numerical solvers (Chapter 3).
 
 **Core–observer boundary**
-: Two distinct boundaries that older material treated as one. The *algebraic* boundary ($\rho$) lies inside $C$ and separates transitions the tropical eigenvalue can handle from those it cannot; it does not affect composition, and Chapter 12 measured no price for it in a generated circuit (a hand-written circuit with a block per transition shape would pay). The *contextual* boundary (read/inhibitor arcs) lies outside $C$ and breaks free composition; it does not affect $\rho$. Canonical statement in Appendix E.
+: Two distinct boundaries that older material treated as one. The *algebraic* boundary ($\rho$) lies inside $C$ and separates transitions the tropical eigenvalue can handle from those it cannot; it does not affect composition. Whether it costs anything in a circuit is not measured here (Chapter 12 reads the generator's code and notes one scratch run, not kept). The *contextual* boundary (read/inhibitor arcs) lies outside $C$ and breaks free composition; it does not affect $\rho$. Canonical statement in Appendix E.
 
 **Cospan**
 : Two maps into a common apex, $A \to N \leftarrow B$. For an open net the apex $N$ is the net and $A$ and $B$ are the boundaries of places left open on either side; two cospans compose by gluing their apexes along the boundary they share (Baez and Master 2020; see *Open net* and *Pushout*; Appendix E).
 
 **Cut (of a syntax graph)**
-: How each production of a grammar appears in a block editor: a *piece* (a block of its own), a *field* (one editable value), *inline* (no block of its own; its parts become the parent's slots) or *raw* (a grey block that keeps its text as written). The cut is the one table a person decides; which piece fits which slot is computed from the grammar (Chapter 22). BeatScript's lives in the Blocks crate, in the public main branch since 30 November 2026.
+: How each production of a grammar appears in a block editor: a *piece* (a block of its own), a *field* (one editable value), *inline* (no block of its own; its parts become the parent's slots) or *raw* (a grey block that keeps its text as written). The cut is the table a person decides; which piece fits which slot is computed from the grammar, while the slot labels and piece kinds are kept by hand (Chapter 22). BeatScript's lives in the Blocks crate, in the public main branch since 30 November 2026.
 
 **Deadlock**
 : A marking where no transition is enabled. The system is stuck — no further computation is possible. go-pflow's `reachability` analyzer reports every such marking it explores as `DeadMarkings`; its narrower `Deadlocks` list is a heuristic for "stuck, not finished" that skips a marking which drained to empty ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)).
@@ -160,7 +160,7 @@
 : A category whose objects can be placed side by side with a product $\otimes$, with a unit object, and in which neither the grouping nor the order of that placing matters. A net generates a free one: its objects are markings (multisets of places), each transition is a generating morphism from its input places to its output places, and two transitions that share no place compose side by side. *Free* means that the only equalities are those the axioms force (Meseguer and Montanari 1990; Sassone 1995; Appendix E).
 
 **Syntax graph**
-: A grammar read as a graph: each production is a node, and a unit edge runs from a production to another when the first has an alternative made of the second alone. The block editor's tables are computed from it, with the cut as the one decision a person makes (Chapter 22). See *Unit edge*, *Derives* and *Cut*.
+: A grammar read as a graph: each production is a node, and a unit edge runs from a production to another when the first has an alternative made of the second alone. The block editor's tables are computed from it, with the cut, the slot labels and the piece kinds left to a person; the drift test covers the piece kinds and not the labels (Chapter 22). See *Unit edge*, *Derives* and *Cut*.
 
 **Token**
 : A marker in a place. Tokens represent the presence of a resource, the truth of a condition, or a unit of something being processed. In the discrete model, tokens are non-negative integers. In the continuous relaxation, they become non-negative real numbers.
