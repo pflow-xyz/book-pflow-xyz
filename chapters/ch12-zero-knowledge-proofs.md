@@ -1,10 +1,10 @@
-# Zero-Knowledge Proofs
+# A Firing, Proved — Zero-Knowledge Proofs
 
-**Learning objective**: Prove a state transition is valid without revealing the state.
+**Learning objective**: Turn one firing of a net into a statement a third party can check without seeing the marking, and say what it leaves visible and does not establish.
 
 Every Petri net model in this book has been transparent — all token counts visible to all participants. The coffee shop owner sees inventory levels. Both tic-tac-toe players see the board. The hospital monitor sees patient states. But some applications require privacy. A voter should prove they cast a valid ballot without revealing their choice. A financial institution should verify a transfer is valid without exposing account balances. A player should prove their move is legal without revealing their strategy.
 
-Zero-knowledge proofs make this possible, and a Petri net is a natural input to them: it is already a formal specification of valid state transitions, and a ZK circuit turns that specification into a cryptographic proof system. The prover demonstrates they followed the rules; the verifier confirms it without seeing the state.
+A net is already a formal specification of valid state transitions, so a proof system can be pointed at it directly. The circuit's per-net inputs are generated from the net, which makes a proof one more thing derived from a model, beside a simulation or an invariant check. go-pflow's own account of what a model can be asked puts it last: a cryptographic rung, whether a third party can verify an execution without trusting the party that ran it, after well-formedness, invariants, behavior, dynamics and comparison with logs ([`docs/MODEL-CORRECTNESS.md`](https://github.com/pflow-xyz/go-pflow/blob/main/docs/MODEL-CORRECTNESS.md)). We write the circuit out by hand first so that each constraint can be read, and then show it generated.
 
 ## The Statement Being Proven
 
@@ -17,9 +17,11 @@ More precisely:
 1. The **pre-state root** (a hash) matches a specific private marking
 2. The **post-state root** matches a specific private marking
 3. The chosen **transition was enabled** — all input places had sufficient tokens
-4. The **marking change is correct** — post = pre + delta, where delta comes from the net topology
+4. The **marking change follows the net** — post = pre + delta, where delta comes from the net topology
 
 The verifier sees only the two state roots and the transition ID. The token counts are not inputs to verification; whether they stay hidden depends on what else is public, which [What ZK Doesn't Hide](#what-zk-doesnt-hide) takes up.
+
+What the statement certifies is consistency with the net as declared: this firing, from a marking that matches this root, is one the net allows. Whether the net is the right model of the game or the ledger is outside what these proofs check.
 
 ### Public vs. Private
 
@@ -35,9 +37,9 @@ The state roots are commitments. They bind the prover to a specific marking with
 
 ## State Commitment via MiMC Hashing
 
-The hash function matters. Inside a ZK circuit, every operation becomes arithmetic constraints on a finite field. SHA-256 is built from bitwise operations, each of which must be decomposed into bits, and is commonly quoted at roughly 25,000 constraints per compression (a literature figure, not measured here). **MiMC** (Minimal Multiplicative Complexity) is designed for arithmetic circuits: it operates over the same finite field the circuit uses. gnark's BN254 MiMC absorbs one field element at a time, running 110 rounds of $x \mapsto x^5$ on each, and each round costs three multiplications ([`encryptPow5`](https://github.com/Consensys/gnark/blob/v0.14.0/std/internal/mimc/encrypt.go) in gnark v0.14.0, the version the circuit code below pins; 110 rounds is `mimcNbRounds` in gnark-crypto's `bn254/fr/mimc`). That is 330 constraints per element, so hashing a marking of $N$ places costs $330N$ (derived from the code, not measured).
+The hash function matters. Inside a ZK circuit, every operation becomes arithmetic constraints on a finite field. SHA-256 is built from bitwise operations, each of which must be decomposed into bits, and is commonly quoted at roughly 25,000 constraints per compression (a literature figure, not measured here). **MiMC** (Minimal Multiplicative Complexity) is designed for arithmetic circuits: it operates over the same finite field the circuit uses. gnark's BN254 MiMC absorbs one field element at a time, running 110 rounds of $x \mapsto x^5$ on each, and each round costs three multiplications ([`encryptPow5`](https://github.com/Consensys/gnark/blob/v0.14.0/std/internal/mimc/encrypt.go) in gnark v0.14.0, the version the circuit code below pins; 110 rounds is `mimcNbRounds` in gnark-crypto's `bn254/fr/mimc`). That is 330 constraints per element, so hashing a marking of $N$ places costs $330N$. The figure is derived from the code. As a check we compiled a scratch circuit that hashes $N$ values and asserts the result equals a public root: under gnark v0.14.0 it has 1,321 constraints for $N = 4$ and 10,891 for $N = 33$, which is $330N$ plus one, presumably the equality assertion.
 
-The hash used throughout this chapter is from the ZK tic-tac-toe circuit code, `zk-tictactoe/petri_circuits.go` (not public):
+The hash used throughout this chapter is `petriMimcHash` in the circuit template of go-pflow's [`zkcompile/petrigen`](https://github.com/pflow-xyz/go-pflow/blob/main/zkcompile/petrigen/templates.go) package:
 
 ```go
 func petriMimcHash(api frontend.API, values []frontend.Variable) frontend.Variable {
@@ -57,7 +59,7 @@ Inverting MiMC is believed to be infeasible, so the root binds the prover to one
 
 ## The Circuit in Five Steps
 
-The gnark circuit for a Petri net transition proof has five steps. Each adds constraints that the prover must satisfy. The excerpts below are from `PetriTransitionCircuit` in the same file; go-pflow's `petrigen` emits the same `Define` from a template ([`zkcompile/petrigen/templates.go`](https://github.com/pflow-xyz/go-pflow/blob/main/zkcompile/petrigen/templates.go)), adding a guard block when the model has guards.
+The gnark circuit for a Petri net transition proof has five steps. Each adds constraints that the prover must satisfy. The excerpts below are from `PetriTransitionCircuit.Define` in the same template, which `petrigen` emits for every model, adding a guard block when the model has guards. A hand-built tic-tac-toe circuit had the same five steps, by the author's account; its source is not public, so the template is what we read.
 
 ### Step 1: Hash the Pre-Marking
 
@@ -111,7 +113,7 @@ for p := 0; p < NumPlaces; p++ {
 }
 ```
 
-This ensures the marking changed exactly as the topology dictates, with no token appearing or vanishing anywhere else. Each listed place moves by exactly one token, so every arc has weight 1 (the `ArcDef` comment in `petri_state.go` says as much for tic-tac-toe). The ERC-20 circuit later in the chapter replaces the 1 with an amount.
+This ensures the marking changed exactly as the topology dictates, with no token appearing or vanishing anywhere else. Each listed place moves by exactly one token, so every arc has weight 1, and the generator reads no arc weights, as the closing section shows. The ERC-20 circuit later in the chapter replaces the 1 with an amount.
 
 ### Step 5: Assert Enabledness
 
@@ -129,82 +131,69 @@ for p := 0; p < NumPlaces; p++ {
         }
     }
     diff := api.Sub(c.PreMarking[p], isInput)
-    api.ToBinary(diff, 8) // 8 bits is enough for small token counts
+    api.ToBinary(diff, 8) // pre[p] - isInput must be non-negative
 }
 ```
 
-`isInput` is 1 when place `p` is an input of the selected transition and 0 otherwise. `ToBinary` decomposes `pre[p] - isInput` into 8 bits. If an input place were empty, the difference would wrap to a huge field element, the decomposition would fail, and no proof could be generated. This is the standard gnark pattern for range checks: decompose into bits to prove non-negativity. Because the check runs on every place, it also bounds every pre-marking count below 256, matching the `uint8` marking type in `zk-tictactoe/petri_state.go`.
+`isInput` is 1 when place `p` is an input of the selected transition and 0 otherwise. `ToBinary` decomposes `pre[p] - isInput` into 8 bits. If an input place were empty, the difference would wrap to a huge field element, the decomposition would fail, and no proof could be generated. This is the standard gnark pattern for range checks: decompose into bits to prove non-negativity. Because the check runs on every place, it also bounds every pre-marking count to at most 256, in line with the `uint8` marking type that the generated `petri_state.go` declares.
 
 ## Topology as Circuit Constants
 
-The central property of this approach is that **the Petri net topology is baked into the circuit as constants**. For the tic-tac-toe net below, an excerpt of `petri_state.go`:
+The central property of this approach is that **the Petri net topology is baked into the circuit as constants**. For the order workflow built in the closing section, this is the `Topology` that the generator wrote into `petri_state.go` when we ran it (formatted with `gofmt`):
 
 ```go
 var Topology = [NumTransitions]ArcDef{
-    // X plays: consume cell + x_turn, produce x_piece + o_turn
-    TXPlay00: {[]int{P00, PlaceXTurn}, []int{X00, PlaceOTurn}},
-    // ...
-    // X wins: consume 3 x_pieces + game_active, produce win_x + return pieces
-    TXWinRow0: {[]int{X00, X01, X02, PlaceGameActive}, []int{PlaceWinX, X00, X01, X02}},
-    // ...
+    Approve: {Inputs: []int{0}, Outputs: []int{1}},
+    Ship:    {Inputs: []int{1}, Outputs: []int{2}},
+    Cancel:  {Inputs: []int{0}, Outputs: []int{3}},
 }
 ```
 
 This means:
 
-1. The circuit contains no application-specific logic. The same `Define()` method works for any net whose arcs have weight 1 and which has no guards.
+1. The circuit contains no application-specific logic. The same `Define()` method works for any net whose arcs have weight 1; guards add a generated block of their own ([Chapter 14](ch14-on-chain-verification.md)).
 2. Topology changes require recompilation. Adding a place or transition means a new trusted setup.
 3. The circuit is auditable. Anyone can inspect the topology to check that it matches the claimed rules.
 
+The circuit encodes net semantics: hash the marking, compute the delta from topology, assert the change, check enabledness. The application's rules live in the net, and a proof certifies that one firing followed them.
+
 ## Groth16 Proofs
 
-The proving system is Groth16, implemented by gnark. It needs a trusted setup for each circuit, and in return its proofs are three curve points (two in G1, one in G2) and its verification time does not grow with the size of the circuit. For BN254, gnark can also write the verifier as a Solidity contract (`VerifyingKey.ExportSolidity` in `backend/groth16/bn254`).
+The proving system is Groth16, implemented by gnark. It needs a trusted setup for each circuit, and in return its proofs are three curve points (two in G1, one in G2) and its verification time does not grow with the size of the circuit, apart from a term linear in the number of public inputs. For BN254, gnark can also write the verifier as a Solidity contract (`VerifyingKey.ExportSolidity` in `backend/groth16/bn254`).
 
-| Property | Groth16 | PLONK | STARKs |
-|----------|---------|-------|--------|
-| **Proof size** | ~128 B | ~400 B | ~50 KB |
-| **Verification** | ~2ms | ~5ms | ~50ms |
-| **Trusted setup** | Per-circuit | Universal | None |
-| **Quantum-safe** | No | No | Yes |
+The proof size follows from its shape: on BN254 a compressed G1 point is 32 bytes and a G2 point 64, so $2 \times 32 + 64 = 128$. gnark's own serialization is a little larger. In a scratch run, `WriteTo` wrote 164 bytes for a proof of the order workflow of the closing section: the 128 for the three points plus 36 for the commitment fields that gnark's proof type also carries, a length prefix and one more point (read from gnark v0.14.0's `marshal.go`). Verification off-chain is typically a matter of milliseconds, a literature figure we did not benchmark. PLONK-style systems trade the per-circuit setup for a universal one at the price of larger proofs, and hash-based systems such as STARKs need no setup and larger proofs still; we measured neither here, and the rest of the book uses Groth16 only.
 
-The figures are typical orders of magnitude for each system, not measurements of the circuits in this chapter. The Groth16 proof size follows from its shape: on BN254 a compressed G1 point is 32 bytes and a G2 point 64, so $2 \times 32 + 64 = 128$.
-
-For applications with small, fixed circuits and many proofs, such as games or token transfers, those two properties usually outweigh the cost of a per-circuit setup.
+For applications with small, fixed circuits and many proofs, such as games or token transfers, small proofs and cheap verification usually outweigh the cost of a per-circuit setup.
 
 ## ZK Tic-Tac-Toe: A Complete Example
 
-The ZK build of tic-tac-toe uses a variant of the [Chapter 6](ch06-game-mechanics.md) model with 33 places and 35 transitions (Chapter 6's model has 30 and 34; the ZK variant uses separate `x_turn`/`o_turn` places and a `game_active` flag). It uses two circuits, both encoding the full Petri net:
+The ZK build of tic-tac-toe uses the third of the three nets that [Chapter 6](ch06-game-mechanics.md) names, a variant with 33 places and 35 transitions. Chapter 6's first net has 30 places and 34 transitions and keeps the turn in one `Next` place; its tournament net, with 34 and 35, and this variant keep it in separate `x_turn`/`o_turn` places beside a `game_active` flag. The variant's source is not public; the 33 by 35 counts also appear in the author's post [Earned Compression](https://blog.stackdump.com/posts/earned-compression). It uses two circuits, both encoding the full Petri net:
 
 **PetriTransitionCircuit** proves a move is legal. It's the general circuit described above — works for any transition in the net. Used for every move.
 
-**PetriWinCircuit** proves a player has won. The win condition is already in the Petri net topology (win-detection transitions from Chapter 6 fire when three cells align). The circuit checks that the `win_x` or `win_o` place has a token (comments trimmed):
+**PetriReadCircuit** proves that a named place holds a token, which is how a win is proved with the generated circuits. The win condition is already in the Petri net topology (win-detection transitions from Chapter 6 fire when three cells align), so the circuit only has to show that the `win_x` or `win_o` place has a token. The generated circuit takes the place as a public `TargetPlace` (comments trimmed):
 
 ```go
-func (c *PetriWinCircuit) Define(api frontend.API) error {
+func (c *PetriReadCircuit) Define(api frontend.API) error {
     root := petriMimcHash(api, c.Marking[:])
     api.AssertIsEqual(root, c.StateRoot)
 
-    winTokens := frontend.Variable(0)
+    tokens := frontend.Variable(0)
     for p := 0; p < NumPlaces; p++ {
-        isWinnerPlace := api.IsZero(api.Sub(c.Winner, p))
-        winTokens = api.Add(winTokens, api.Mul(c.Marking[p], isWinnerPlace))
+        isTarget := api.IsZero(api.Sub(c.TargetPlace, p))
+        tokens = api.Add(tokens, api.Mul(c.Marking[p], isTarget))
     }
-    api.ToBinary(api.Sub(winTokens, 1), 8)
-
-    isXWin := api.IsZero(api.Sub(c.Winner, PlaceWinX))
-    isOWin := api.IsZero(api.Sub(c.Winner, PlaceWinO))
-    validWinner := api.Add(isXWin, isOWin)
-    api.AssertIsEqual(validWinner, 1)
+    api.ToBinary(api.Sub(tokens, 1), 8)
 
     return nil
 }
 ```
 
-The last four lines restrict `Winner` to `win_x` (place 29) or `win_o` (place 30). Without them a prover could name any marked place, an occupied cell for instance, as the winner.
+The generated circuit leaves one thing to the application: restricting `TargetPlace` to `win_x` or `win_o`. Without a restriction a prover could name any marked place, an occupied cell for instance, as the winner. The hand-built tic-tac-toe circuit added four lines for this (stated by the author; its source is not public), and a verifier of any application built on the generated circuit has to check the public `TargetPlace` itself.
 
-Because the game logic lives in the net topology, the transition circuit knows nothing about tic-tac-toe, and the win circuit knows only the indices of the two win places. Change the topology constants (and those indices) and you get ZK proofs for a different game.
+Because the game logic lives in the net topology, the transition circuit knows nothing about tic-tac-toe, and the read circuit knows only which place index it is asked about. Change the topology constants and you get ZK proofs for a different game.
 
-The tests in `zk-tictactoe/petri_circuits_test.go` check both circuits against gnark's test prover. `TestPetriTransitionCircuit_FullGameXWins` plays X to a left-column win (cells 0, 1, 3, 4, 6, alternating X and O) and asserts that a proof succeeds for every move and for the `x_win_col0` firing; `TestPetriWinCircuit_XWins` and `TestPetriWinCircuit_OWins` assert that the win proof succeeds for each player. Two tests assert failure: `TestPetriTransitionCircuit_WrongTurn` builds a witness that fires an X move on O's turn, and `TestPetriWinCircuit_NoWinnerFails` claims a win for X after two moves. Neither circuit has been re-run for this chapter.
+The hand-built circuits had tests for a full game won by X, for a witness that fires an X move on O's turn, and for a win claimed after two moves. Those tests are not public and were not re-run for this chapter, so they are stated, not checked. The public, generated tests are described in the closing section.
 
 ### Constraint Counts
 
@@ -219,7 +208,7 @@ No test logs the constraint count of this circuit (the compile tests call `front
 | Marking assertion | 33 | one `AssertIsEqual` per place |
 | Enabledness | 33 eight-bit decompositions | one `ToBinary(·, 8)` per place |
 
-The two hashes dominate, so the total exceeds 21,780. Proving and verification times have not been benchmarked for this chapter. The circuit compiles once, and proofs are generated per move.
+The two hashes dominate, so the total exceeds 21,780. Only the hash rows have been checked against a compile, by the scratch circuit above, which hashes 33 values in 10,891 constraints. Proving and verification times have not been benchmarked for this chapter. The circuit compiles once, and proofs are generated per move.
 
 ### The Game Protocol
 
@@ -247,29 +236,9 @@ The same circuit structure handles token transfers. An ERC-20 transfer is a Petr
 - `balances[to]` is an output place (tokens produced)
 - The guard `balances[from] >= amount` is the enabledness check
 
-The companion `zk-erc20/petri_circuits.go` applies the circuit to a two-account ERC-20 net with 5 places (`totalSupply`, two balances, two allowances) and 10 transitions (transfer, approve, transferFrom, mint and burn, one of each per account; `zk-erc20/petri_state.go`). Two things change. `Amount` becomes a public input and weights every arc, so a transfer of 100 debits 100 and credits 100:
+The author built a companion circuit for a two-account ERC-20 net with 5 places (`totalSupply`, two balances, two allowances) and 10 transitions. Its source is not public, so this paragraph is stated, not checked. Two things change from the circuit above. `Amount` becomes a public input that weights every arc, so a transfer of 100 debits 100 and credits 100, and the enabledness check subtracts the amount consumed rather than 1 and decomposes the difference into 64 bits instead of 8. Approve transitions are the exception: they set an allowance to `Amount` and skip the enabledness check. The 64-bit check itself is public: go-pflow's generator emits `api.ToBinary(..., 64)` for a guard of the form `balance >= amount` (`generateGuardCode` in [`zkcompile/petrigen/generator.go`](https://github.com/pflow-xyz/go-pflow/blob/main/zkcompile/petrigen/generator.go)), its integration test for a guarded model builds and passes, and [Chapter 14](ch14-on-chain-verification.md) follows the guard compiler.
 
-```go
-for _, p := range arc.Inputs {
-    delta := api.Mul(isThis, c.Amount)
-    expectedPost[p] = api.Sub(expectedPost[p], delta)
-}
-for _, p := range arc.Outputs {
-    delta := api.Mul(isThis, c.Amount)
-    expectedPost[p] = api.Add(expectedPost[p], delta)
-}
-```
-
-And the enabledness check subtracts the amount consumed rather than 1, decomposed into 64 bits instead of 8:
-
-```go
-diff := api.Sub(c.PreMarking[p], consumed)
-api.ToBinary(diff, 64) // 64 bits for token amounts up to ~1.8 * 10^19
-```
-
-Approve transitions are the exception: they set an allowance to `Amount` rather than adding to it, and skip the enabledness check. The same file adds an `ERC20InvariantCircuit` that proves `balance_0 + balance_1 = totalSupply` against a state root.
-
-A note on what that guard is. In a model that states it explicitly, as the DSL of [Chapter 4](ch04-token-language.md) does, it is a *read* of `balances[from]` — a contextual arc, not a column of the incidence matrix — and contextual arcs are exactly the thing that stops a net from generating the free symmetric monoidal category of [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries). Inside the circuit that distinction disappears: a proof certifies one firing, one firing has only interleaving semantics, and under interleaving semantics a read arc and a consume-then-restore self-loop are the same thing. So encoding the guard as a range check on a witnessed balance, as `zk-erc20` does, is exact rather than an approximation. The boundary the circuit *cannot* erase is the other one — a transition with more inputs than outputs still costs a non-uniform constraint block, because that is a fact about $C$ and the circuit is compiled from $C$.
+A note on what that guard is. In a model that states it explicitly, as the DSL of [Chapter 4](ch04-token-language.md) does, it is a *read* of `balances[from]` — a contextual arc, not a column of the incidence matrix — and contextual arcs are exactly the thing that stops a net from generating the free symmetric monoidal category of [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries). Inside the circuit that distinction disappears: a proof certifies one firing, one firing has only interleaving semantics, and under interleaving semantics a read arc and a consume-then-restore self-loop are the same thing. So encoding the guard as a range check on a witnessed balance, as the ERC-20 circuit does, is exact rather than an approximation. The boundary the circuit *cannot* erase is the other one — a transition with more inputs than outputs still costs a non-uniform constraint block, because that is a fact about $C$ and the circuit is compiled from $C$.
 
 A flat hash over every balance does not scale to many accounts, because every proof would hash the whole marking. [Chapter 14](ch14-on-chain-verification.md) replaces it with a Merkle tree, so that a proof touches only the accounts involved and only the root is published on-chain.
 
@@ -280,7 +249,7 @@ A flat hash over every balance does not scale to many accounts, because every pr
 | **Workflow** | Process stages | State change | Required approvals |
 | **Voting** | Ballot states | Cast vote | Eligible, hasn't voted |
 
-Only the first two rows are built on this circuit in code. The workflow row is the same mapping on paper. bitwrap-io's vote circuit ([`prover/vote_gen.go`](https://github.com/stackdump/bitwrap-io/blob/main/prover/vote_gen.go)) is a different construction: it proves membership in a Merkle registry of voters, binds a nullifier so that nobody votes twice, and commits to the choice, rather than proving a marking change.
+Only the first two rows are built on this circuit in code. The workflow row is the same mapping on paper. The vote circuit in the stackdump/bitwrap-io repository ([`prover/vote_gen.go`](https://github.com/stackdump/bitwrap-io/blob/main/prover/vote_gen.go), generated from a schema, in a project whose README says it is no longer in active development) is a different construction: it proves membership in a Merkle registry of voters, binds a nullifier so that nobody votes twice, and commits to the choice, rather than proving a marking change.
 
 ## What ZK Doesn't Hide
 
@@ -290,15 +259,123 @@ In tic-tac-toe it can. The initial marking is a constant of the model (`InitialM
 
 An application that must hide the transition as well needs a proof that *some* valid transition fired without saying which. For the circuit in this chapter that step is small, because it already multiplexes over every transition: make `Transition` a private input instead of a public one. One constraint would have to be added, that exactly one selector `isThis` equals 1, since an out-of-range ID selects no transition and would let a prover pass off an unchanged marking as a move. This is read off the code; no such circuit has been built.
 
-## The Proof Pipeline
+## Generating the Circuit
 
-A complete proof cycle for any Petri net application:
+Writing the circuit out by hand is instructive, and not something to repeat for every model. Given a net in go-pflow's JSON model format, the [`petrigen`](https://github.com/pflow-xyz/go-pflow/tree/main/zkcompile/petrigen) package writes four Go files: the gnark circuits, a witness generator and their tests. The Solidity verifier is a separate step ([Chapter 14](ch14-on-chain-verification.md)): `SolidityExporter` in [`zkcompile/solidity.go`](https://github.com/pflow-xyz/go-pflow/blob/main/zkcompile/solidity.go) compiles a circuit, runs a Groth16 setup on BN254 and calls gnark's `ExportSolidity`.
 
-1. **Client fires transition** locally (computes new marking)
-2. **Client computes** MiMC state roots for pre and post markings
-3. **Prover** receives witness (pre/post markings + transition ID) and generates Groth16 proof
-4. **Proof returned** as 128 bytes (compressed) with public inputs
-5. **Anyone can verify** the proof, in time independent of the circuit's size
-6. **On-chain verification** through the exported Solidity verifier ([Chapter 14](ch14-on-chain-verification.md))
+| File | Purpose |
+|------|---------|
+| `petri_state.go` | Place/transition constants, topology arrays, marking operations |
+| `petri_circuits.go` | `PetriTransitionCircuit` and `PetriReadCircuit` definitions |
+| `petri_game.go` | Game state tracking and witness generation |
+| `petri_circuits_test.go` | Compilation and proof verification tests |
 
-The circuit doesn't encode tic-tac-toe, or token transfers, or workflow rules. It encodes *Petri net semantics*: hash the marking, compute the delta from topology, assert the change, check enabledness. The application logic is in the net, and the proof certifies that one firing followed it.
+The topology encoding, which places each transition consumes from and produces to, becomes the compile-time constant arrays of [Topology as Circuit Constants](#topology-as-circuit-constants), and the selector trick of the walk above (evaluate every transition and use `IsZero` to select one) is wired up automatically.
+
+Two limits follow from that encoding ([`context.go`](https://github.com/pflow-xyz/go-pflow/blob/main/zkcompile/petrigen/context.go)). Each arc moves exactly one token: the arc's weight is not read, so petrigen is only faithful on nets whose arcs all have weight 1, and nothing warns when one does not. We generated the order workflow below with one arc given weight 3, and all four files came out byte-identical to those of the weight-1 net. And a read or inhibitor arc moves no tokens, which two lists of decremented and incremented places cannot express, so petrigen refuses such a model with an error rather than prove a net that consumes from the tested place. Adding a read arc from `approved` to `cancel` to the same workflow gave `arc approved -> cancel is a "read" arc, which moves no tokens`, followed by an explanation of what the topology cannot express; go-pflow's `TestBuildContextRefusesTokenlessArcs` pins that refusal.
+
+The two limits differ in kind. After the refusal no circuit exists for a net the generator cannot encode, a constraint that cannot be otherwise. After the weight gap a circuit exists for a different net than the model, and only a reader who knows the limit will notice. Contextual arcs sit outside the incidence matrix, and [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) gives the boundary they mark.
+
+### An Order Workflow
+
+Consider a simple order processing workflow:
+
+```
+[pending] --approve--> [approved] --ship--> [shipped]
+     |
+     +----cancel----> [cancelled]
+```
+
+Define it as JSON:
+
+```json
+{
+  "name": "order-workflow",
+  "places": [
+    {"id": "pending", "initial": 1},
+    {"id": "approved"},
+    {"id": "shipped"},
+    {"id": "cancelled"}
+  ],
+  "transitions": [
+    {"id": "approve"},
+    {"id": "ship"},
+    {"id": "cancel"}
+  ],
+  "arcs": [
+    {"from": "pending", "to": "approve"},
+    {"from": "approve", "to": "approved"},
+    {"from": "approved", "to": "ship"},
+    {"from": "ship", "to": "shipped"},
+    {"from": "pending", "to": "cancel"},
+    {"from": "cancel", "to": "cancelled"}
+  ]
+}
+```
+
+Generate the circuits:
+
+```go
+gen, _ := petrigen.New(petrigen.Options{
+    PackageName:  "main",
+    OutputDir:    ".",
+    IncludeTests: true,
+})
+
+files, _ := gen.Generate(&model)
+for _, f := range files {
+    fmt.Println("Generated:", f.Name)
+}
+```
+
+Run on this model, it prints the four file names of the table, in that order, and the `Topology` shown earlier is part of the generated `petri_state.go`. This is the circuit of the hand-built walk, generated: its `Define()` method iterates over `Topology`, computing deltas and enforcing the firing rule, and nobody edits circuit code. go-pflow's [`integration_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/zkcompile/petrigen/integration_test.go) runs the pipeline end to end on the same workflow with a `deliver` step added (5 places, 4 transitions): it generates the four files in a temporary directory, builds them, and runs the generated tests, which compile both circuits and check with gnark's test harness that a proof succeeds for the first enabled transition. A second test does the same for a model with guards. We ran `go test ./zkcompile/petrigen` on go-pflow's main as of 30 November 2026, without `-short`, which skips the integration tests, and both passed.
+
+### Proving a Transition
+
+With the generated code, proving a valid state transition takes five steps. The listing below is a sketch against the generated API and gnark's Groth16 backend, with errors ignored for brevity; the generated test performs the equivalent check through gnark's test harness:
+
+```go
+// 1. Compile the circuit
+ccs, _ := frontend.Compile(ecc.BN254.ScalarField(),
+    r1cs.NewBuilder, &PetriTransitionCircuit{})
+fmt.Printf("Circuit has %d constraints\n", ccs.GetNbConstraints())
+
+// 2. Trusted setup (one-time per circuit)
+pk, vk, _ := groth16.Setup(ccs)
+
+// 3. Fire a transition locally
+game := NewPetriGame()
+witness, _ := game.FireTransition(Approve)
+
+// 4. Generate proof
+assignment := witness.ToPetriTransitionAssignment()
+w, _ := frontend.NewWitness(assignment, ecc.BN254.ScalarField())
+proof, _ := groth16.Prove(ccs, pk, w)
+
+// 5. Verify
+publicWitness, _ := w.Public()
+err := groth16.Verify(proof, vk, publicWitness)
+// err == nil: proof valid
+```
+
+The verifier sees three public inputs — `PreStateRoot`, `PostStateRoot` and `Transition` — and confirms that the state changed as the net says it should. The marking stays hidden only as far as [What ZK Doesn't Hide](#what-zk-doesnt-hide) allows: here the initial marking is a constant of the generated code and every transition is public, so a verifier can replay the whole history and learn every marking.
+
+We ran this sequence in a scratch test with gnark v0.14.0; it is not part of go-pflow's suite, and we did not time it. Step 1 reports 2,712 constraints for the order workflow, 2,640 of them the two four-element hashes ($2 \times 4 \times 330$) and 72 the rest, and the proof verifies. The count grows with the number of places, and for a net this small the two hashes dominate it.
+
+### Invalid Transitions Are Unprovable
+
+What happens if someone tries to ship an order that hasn't been approved?
+
+```go
+game := NewPetriGame()  // Initial: pending=1
+_, err := game.FireTransition(Ship)
+// err: "transition ship failed: transition ship is not enabled"
+```
+
+The `FireTransition` function checks enabledness before generating a witness. But even if someone bypasses this check and constructs a malicious witness, the circuit's bit decomposition will fail — `PreMarking[Approved]` is 0, and `0 - 1` wraps to a huge field element that can't be decomposed into 8 bits, so no proof can be generated. Soundness comes from the circuit, not from the application code. Note what the generated tests check: `TestPetriTransitionCircuit_InvalidTransition` exercises only the application-level check, and the circuit-level claim follows from the enabledness constraint (`api.ToBinary(diff, 8)` in the template). We also fed the circuit a bad witness in the scratch test, an assignment that fires `ship` at the initial marking with a post-marking of `approved = -1` and `shipped = 1` and roots hashed to match. gnark's solver refused it at the `ToBinary` call, which reported decomposing the field element $p - 1$ into 8 bits, and a hand-built witness for `approve` passed. That check is ours, not go-pflow's.
+
+### Derived, Not Edited
+
+Every file the generator writes opens with the line `// Code generated by go-pflow petrigen. DO NOT EDIT.`, the form Go's tooling recognizes for generated source (the [`go generate` documentation](https://pkg.go.dev/cmd/go) gives the pattern). The edit that matters is to the model: change an arc, regenerate, and the circuit, the witness code and the tests follow. The integration test above is a build gate of a limited kind: it regenerates, builds and tests in a temporary directory, so a generator that stopped producing compilable code fails there and not in a reader's project, but it does not compare fresh output with a stored copy and so is not the kind of drift test that [Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md#why-the-cut-is-structural) describes for a block editor still in progress, where the build fails when a generated file departs from its source. The vote circuit mentioned earlier carries a header of the same form, from a different generator.
+
+State roots have a related property. The generated `ComputeMarkingRoot` hashes the marking vector in the model's place order, so the same marking always has the same root, and the generated tests include a check that two calls agree. That is a rhyme with the content ID of a model, not the same mechanism: a content ID ([Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md#what-a-content-id-names)) names a model document, while a state root names one marking, under a hash chosen for its cost inside a circuit. What the two share is that a name computed from a canonical value can be recomputed by anyone, which lets a verifier check a root without trusting its sender, and which is also why an unsalted root of a small state space hides nothing.
