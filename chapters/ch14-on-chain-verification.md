@@ -168,7 +168,7 @@ func (c *InvariantCompiler) CompileConservation(
 }
 ```
 
-This is Chapter 2's P-invariant argument applied to differences: if $w^T M$ is the same before and after a step, then $w^T (M' - M) = 0$, and only the places the step touched contribute non-zero terms.
+This is Chapter 2's P-invariant argument applied to differences: if $y^T M$ is the same before and after a step, then $y^T (M' - M) = 0$, and only the places the step touched contribute non-zero terms.
 
 ### Non-Negativity
 

@@ -45,7 +45,7 @@ The rule is also a conservation law. For a row and a digit, the free token plus 
 
 ### What We Ran
 
-`examples/ch07-sudoku-arcs/check.py` in the book's repository is one file of standard-library Python. It builds the net from the rules and the sample puzzle's marking and fires it by the generic rule (consume from every input, produce to every output), with nothing puzzle-specific in the search. We ran it and read these results.
+[`examples/ch07-sudoku-arcs/check.py`](https://github.com/pflow-xyz/book-pflow-xyz/blob/main/examples/ch07-sudoku-arcs/check.py) in the book's repository is one file of standard-library Python. It builds the net from the rules and the sample puzzle's marking and fires it by the generic rule (consume from every input, produce to every output), with nothing puzzle-specific in the search. We ran it and read these results.
 
 - Counts and sums: 145 places, 65 transitions, 401 arcs. Each of the 48 sums is 1 at the start and is unchanged by every transition.
 - Search: every firing sequence from the sample marking reaches 10,899 distinct markings. 80 of them are dead ends, where nothing is enabled and `solved` is empty, and exactly one has a token in `solved`; its grid is the solution above.

@@ -4,7 +4,7 @@
 
 The chapters so far served someone who wants to model a system and check it. This part serves someone who wants to play: to make a beat, push it around and send it to a friend. The same text always has the same name, and bitwrap.io states that a friend hears what you heard; the book checks the name ([Chapter 15](ch15-identity-content-ids.md)) and reports two renders the author compared bit for bit (below, in [Same Song, Different Text](#same-song-different-text)). The Petri nets are still underneath. [Chapter 4: The Token Language](ch04-token-language.md) wrote a model as text and compiled it to a net; BeatScript does the same for music, with a language small enough to learn quickly and one rule that carries most of the weight, that the same text always means the same thing.
 
-The project's design notes describe more than exists: part is built and public, part is a design with a one-phase proof, and part is a direction. Everything we cite is on the public `main` of [stackdump/beatscript](https://github.com/stackdump/beatscript) or on [beatscript.app](https://beatscript.app) as of the end of November 2026, with one exception that we describe and do not cite: a block view that is in progress and not yet in the public main branch. Where we ran something for this chapter we give the answer. Where we read a test or a note and did not run it, we say so.
+The project's design notes describe more than exists: part is built and public, part is a design with a one-phase proof, and part is a direction. Everything we cite is on the public `main` of [stackdump/beatscript](https://github.com/stackdump/beatscript) or on [beatscript.app](https://beatscript.app) as of the end of November 2026. Where we ran something for this chapter we give the answer. Where we read a test or a note and did not run it, we say so.
 
 ## What bitwrap and BeatScript Are For
 
@@ -51,6 +51,8 @@ We gave the five lines to the public `check` tool. It answered `ok` with no erro
 | deck A's net | `z4EBG9jGw7gWUbiGcDcEHQtTamnQiV1W69nAD1qQrCyQ1qJvGXs` |
 | deck B's net | `z4EBG9jEWVxsNsfhztQfuiRvsdQ1sP6MNNvtWS9Pi7hHgT5BwrG` |
 
+A mistake is refused whole, and the refusal says where. We misspelt `snare` as `snarre` in the second part of deck A and gave the program to the same tool on 30 November 2026: it answered `ok: false` with one error, at line 3, column 48, saying it expected a role and found `snarre`, listing the roles it knows (`kick`, `snare`, `hihat`, `clap`, `bass`, `melody`, `harmony`, `arp`), and giving no CID. It names the place and the choices; it did not name the nearest role, which the language's reference says a refusal should. A program that does not check has no name.
+
 We also recomputed the first two with a few lines of Python, and both matched. The first follows the recipe in [Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md#how-beatscript-names-a-program), whose listing covers BeatScript 2 only. The second uses the older wrapper that the language's [reference](https://beatscript.app/docs/BEATSCRIPT.md) gives for BeatScript 1: the same canonical text without its version line, under a different format number and type name. We do not repeat the recipe. For this chapter it is enough that the program CID names the canonical text and each deck's CID names that deck's net: different names for different things, whose promises and limits [Chapter 15](ch15-identity-content-ids.md#what-the-name-does-not-promise) sets out.
 
 The published file carries three more header lines (a name, a licence, a visibility) and a comment. None enters the CID, because every header line except the version line is a comment. We also gave the public `fmt` tool a deliberately messy copy: extra spaces in the version line, `tempo   124.0`, upper-case notes (`A2`, `C3`, `E2`, `chord(Am)`), the snare and hat on a continuation line, two comments, stray blank lines, `end   at   bar   8`. It answered the same CID and the same canonical text. It keeps comments in its formatted `text` and drops them from its `canonical` field, which is what the CID is taken from.
@@ -73,9 +75,7 @@ From net to text we found two narrow maps and no general one, and we do not clai
 
 [Chapter 11: Process Mining](ch11-process-mining.md) is the book's account of the same direction for pflow nets: from a record of firings back to a net that could have produced them. There the recovery is partial and statistical. Here it can work because the renderer is deterministic, so a candidate program can be rendered and compared.
 
-A third presentation is in progress and not yet in the public main branch: a block view of the same text. The requirement it is held to is that reading a program into blocks and writing it out gives the same canonical text, so the same CID. Because it is not on `main`, we describe it and nothing more. [Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md) says what it is and where it stands.
-
-<!-- REVIEW(refocus): the Blocks crate was merged to public main (ca63979, 2026-11-30 19:44 -06:00) after the shared wording was fixed; reword here and in the status table once the lead decides -->
+A third presentation has been in the public main branch since 30 November 2026: a block view of the same text, which beatscript.app offered, when we looked, as a Code and Blocks toggle. The requirement it is held to is that reading a program into blocks and writing it out gives the same canonical text, so the same CID. Its round-trip test holds that over 77 programs, 57 of the repository's examples and 20 from the generator, and we ran it. [Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md) says what the view is, where its code is and where it stops.
 
 ## Same Song, Different Text
 
@@ -165,7 +165,8 @@ What the three do not show is as plain. BeatScript's composition has its own imp
 | The marking is the complete state | partly built for the control net, a design for the rest | `marking_at`; the note's phase 5 |
 | A performance CID; a timeline CID | the first exists as a function and nothing uses it; the second is not built | `performance_cid` in `nets.rs`; the note |
 | The whole program as one net: ducks, mixes, LFOs and sings, sections as slots, `end`, `loop`, tempo curves | design | the note's phases 2 to 5 |
-| A block view of the same text | in progress; not yet in the public main branch | [Chapter 22](ch22-grammar-syntax-graph-cut.md) |
+| A block view of the same text | built; in the public main branch since 30 November 2026; the live site served its toggle when we looked; the public workflow did not run its tests when we read it | its crate's tests, which we ran, and the live page: [Chapter 22](ch22-grammar-syntax-graph-cut.md) |
+| A declared, versioned cut for the block view, scoring of cuts, a model proposing cuts | direction, stated in the crate's documentation; not built | [Chapter 22](ch22-grammar-syntax-graph-cut.md) |
 | BeatScript as a small language above the net layer | the book's framing, with the public evidence above | this chapter |
 
 The block view in that table is the subject of [Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md), which says what the grammar supplies to it, what a person must still decide, and how far it has got.

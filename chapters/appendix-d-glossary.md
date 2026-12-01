@@ -12,8 +12,8 @@
 **bitwrap**
 : The music side of the ecosystem: apps for people who want to play and not produce, whose tracks come from seeded randomness, Euclidean rhythms, music-theory rules and hand-weighted Markov chains, so that, the site states, the same genre and seed give the same track. A track's arrangement is a net. BeatScript is its language and djrust its engine. bitwrap.io states CC BY 4.0 for its DJ sets, and the CC0 of BeatScript programs is not extended to them (Chapter 21).
 
-**Blocks (in progress)**
-: BeatScript's block editor: pieces on a canvas that snap together, as a view of a program's text and not a second language; reading into blocks and writing out is meant to give the same canonical text and CID. The editor is in progress and not yet in the public main branch; Chapter 22 describes it from its source and tests and links none of it.
+**Blocks**
+: BeatScript's block editor: pieces on a canvas that snap together, as a view of a program's text and not a second language; reading into blocks and writing out is held to the same canonical text and CID by a round-trip test over 77 programs. Its crate has been in the public main branch since 30 November 2026, and beatscript.app served the Code and Blocks toggle when we looked; a declared cut configuration and scoring of cuts are still only a direction. Chapter 22 describes it from its source, its tests and a run.
 
 **Bounded**
 : A net is bounded if every place has a finite maximum token count across all reachable markings. A net is $k$-bounded if no place ever exceeds $k$ tokens. Boundedness is a safety property of the net as written: the model cannot accumulate unbounded tokens, whatever the system it describes can do.
@@ -22,7 +22,7 @@
 : A composition of nets. In go-pflow a bundle holds subnets, the ports on each subnet's boundary and typed links between ports, and flattening validates the links and merges them into one net. The link kinds are EventLink (joins transitions), DataLink (read-only observation of a place), TokenLink (couples resources across a boundary) and GuardLink (gates a transition on a place in another net) (Chapters 4 and 19).
 
 **Canonical text**
-: The one printed form of a BeatScript program that its formatter produces: the program is parsed and printed again, with one statement a line, one space between tokens, comments and header lines dropped (the version line stays), numbers in their shortest spelling, notes in lower case with sharps, and parameters sorted by name. The program CID is taken from it, so formatting and comments never fork a program (Chapters 15 and 21).
+: The one printed form of a BeatScript program that its formatter produces: the program is parsed and printed again, with one statement a line, one space between tokens, comments and header lines dropped (the version line stays), numbers in one plain spelling (`18k` becomes `18000`), notes in lower case with sharps, and parameters sorted by name. The program CID is taken from it, so formatting and comments never fork a program (Chapters 15 and 21).
 
 **CID (content ID)**
 : A name computed from a document by a fixed recipe: the recipe turns the document into bytes, SHA-256 turns the bytes into a digest, and a short header says which hash and encoding were used. Anyone who holds the document and the recipe can recompute it. A CID names the document and not what the document does, and the recipe differs between a pflow model and a BeatScript program and is versioned, so "the same document, the same CID" holds under one recipe version (Chapter 15). See *Sealing contract version*, *Program CID* and *Net CID*.
@@ -34,19 +34,19 @@
 : An equation $y^T C = \vec{0}$ where $y$ is a vector of weights and $C$ is the incidence matrix. Conservation laws prove that weighted sums of token counts remain constant across all firings. Example: in the traffic light of Chapter 1 one token moves among Green, Yellow and Red, so Green + Yellow + Red = 1 in every reachable marking. A law read off the arcs holds whether or not anyone checks, which is the difference between a constraint and a check (Chapter 2).
 
 **Contextual arc**
-: A read arc (fires only if a place holds a token, without consuming it) or an inhibitor arc (fires only if it holds none). Neither appears in the incidence matrix, since neither changes the marking. Nets with contextual arcs do not generate the free symmetric monoidal category of ordinary nets (Montanari & Rossi, 1995); they are the categorical half of the core–observer boundary, and the natural home of guards.
+: A read arc (fires only if a place holds a token, without consuming it) or an inhibitor arc (fires only if it holds none). Neither appears in the incidence matrix, since neither changes the marking. Nets with contextual arcs do not generate the free symmetric monoidal category of ordinary nets (contextual nets are Montanari and Rossi's, 1995; that they do not generate it is Appendix E's reading); they are the categorical half of the core–observer boundary, and the natural home of guards.
 
 **Continuous relaxation**
 : Replacing discrete token counts with continuous concentrations and firing rules with differential equations. The Petri net becomes a system of ODEs via mass-action kinetics, enabling simulation with numerical solvers (Chapter 3).
 
 **Core–observer boundary**
-: Two distinct boundaries that older material treated as one. The *algebraic* boundary ($\rho$) lies inside $C$ and separates transitions the tropical eigenvalue and uniform R1CS can handle from those they cannot; it does not affect composition. The *contextual* boundary (read/inhibitor arcs) lies outside $C$ and breaks free composition; it does not affect $\rho$. Canonical statement in Appendix E.
+: Two distinct boundaries that older material treated as one. The *algebraic* boundary ($\rho$) lies inside $C$ and separates transitions the tropical eigenvalue can handle from those it cannot; it does not affect composition, and Chapter 12 measured no price for it in a generated circuit (a hand-written circuit with a block per transition shape would pay). The *contextual* boundary (read/inhibitor arcs) lies outside $C$ and breaks free composition; it does not affect $\rho$. Canonical statement in Appendix E.
 
 **Cospan**
 : Two maps into a common apex, $A \to N \leftarrow B$. For an open net the apex $N$ is the net and $A$ and $B$ are the boundaries of places left open on either side; two cospans compose by gluing their apexes along the boundary they share (Baez and Master 2020; see *Open net* and *Pushout*; Appendix E).
 
 **Cut (of a syntax graph)**
-: How each production of a grammar appears in a block editor: a *piece* (a block of its own), a *field* (one editable value), *inline* (no block of its own; its parts become the parent's slots) or *raw* (a grey block that keeps its text as written). The cut is the one table a person decides; which piece fits which slot is computed from the grammar (Chapter 22). BeatScript's lives in the Blocks crate, which is in progress.
+: How each production of a grammar appears in a block editor: a *piece* (a block of its own), a *field* (one editable value), *inline* (no block of its own; its parts become the parent's slots) or *raw* (a grey block that keeps its text as written). The cut is the one table a person decides; which piece fits which slot is computed from the grammar (Chapter 22). BeatScript's lives in the Blocks crate, in the public main branch since 30 November 2026.
 
 **Deadlock**
 : A marking where no transition is enabled. The system is stuck — no further computation is possible. go-pflow's `reachability` analyzer reports every such marking it explores as `DeadMarkings`; its narrower `Deadlocks` list is a heuristic for "stuck, not finished" that skips a marking which drained to empty ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)).
@@ -98,6 +98,9 @@
 
 **Mass-action kinetics**
 : A rate law from chemistry where the rate of a reaction is proportional to the product of reactant concentrations. As go-pflow implements it, the continuous firing rate of transition $t$ is $v(t, M) = k(t) \prod_{p \in \bullet t} M(p)$, where $k(t)$ is the rate constant: first order in every input place, whatever the arc weight. The weight $W(p, t)$ enters only the stoichiometry, so place $p$ drains at $W(p, t)$ times the flux ([`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go); Chapter 3).
+
+**MCP (Model Context Protocol)**
+: The protocol by which an assistant calls the tools a server lists. pflow.xyz serves its tools at `https://pflow.xyz/mcp` (Chapter 18).
 
 **MiMC (Minimal Multiplicative Complexity)**
 : A hash function designed for efficiency inside arithmetic circuits. Used in pflow's zero-knowledge proofs to hash Petri net markings into state roots. In gnark's BN254 implementation it costs 330 constraints per field element (110 rounds of three multiplications — derived from the code in Chapter 12, not measured).
@@ -201,7 +204,7 @@ Terms coined in this book and the blog it grew from, rather than inherited from 
 : Disagreement between a declared artifact and the world it describes — a manifest and a host, a vendored module and its upstream, two implementations of one net, a generated file and the grammar it came from. Metamodel does not prevent drift; it makes drift detectable by comparing two values: a trace against the golden trace (Chapter 20), or a regenerated file against the checked-in one (Chapters 22 and 23).
 
 **Drift test**
-: A test that regenerates a generated file from its source and fails the build when the checked-in copy differs, so that a view cannot go stale unnoticed. The one in the Blocks crate also fails when a production reachable from `statement` has no decision in the cut (Chapter 22). It is a constraint only while the build runs it; a build that never ran it would leave a check that can be skipped.
+: A test that regenerates a generated file from its source and fails the build when the checked-in copy differs, so that a view cannot go stale unnoticed. The one in the Blocks crate also fails when a production reachable from `statement` has no decision in the cut (Chapter 22). It is a constraint only while the build runs it; a build that never ran it would leave a check that can be skipped, and the public workflow did not run the Blocks crate's when we read it (Chapter 22).
 
 **Edge-matching composition**
 : Two nets compose by sharing a place, the way two tiles meet because their edges agree. No glue code is written to make them fit; the shared place *is* the interface. The chapters call this gluing along a shared place; edge-matching is the blog's name for it. Invariants carry across in a specific sense: if a P-invariant of each component agrees with the other on the shared places, together they define a P-invariant of the composite — the theorem `invariant_lift`, kernel-checked in Lean ([`proofs/PflowProofs/InvariantLift.lean`](https://github.com/pflow-xyz/book-pflow-xyz/blob/main/proofs/PflowProofs/InvariantLift.lean)). A component's invariant extended by zeros is not in general an invariant of the composite, and liveness does not carry across at all (Appendix E; Chapter 4; *A Tiling for Computation*).
@@ -210,7 +213,7 @@ Terms coined in this book and the blog it grew from, rather than inherited from 
 : A canonical firing sequence and its resulting markings, compared byte-for-byte with each implementation's output. `pflow-polyglot/parity/trace.golden` is one six-line trace for thirty-nine programs in ten languages. `make parity` runs the twenty Go, Rust, Python and JavaScript programs under Bazel and fails the build on any divergence; `make parity-native` checks the Ruby, Julia, Haskell, Bash and Lean programs against the same file, skipping any toolchain that is not installed. The two Solidity programs are in neither gate (`pflow-polyglot/README.md`; Chapter 20).
 
 **Holdout**
-: A BeatScript program kept with its expected outcomes (whether it checks, which diagnostics must appear, its canonical content ID) in a store outside every repository, which the runs that build the software are denied. It is a regression pin on the language and not a quality bar on tracks, and it catches change and not wrongness. Part of the factory of Chapter 23, a description and not a receipt.
+: A BeatScript program kept with its expected outcomes (whether it checks, which diagnostics must appear, its canonical content ID) in a store outside every repository, which the runs that build the software are denied. It pins the language against regressions; it does not rate tracks, and it catches change and not wrongness. Part of the factory of Chapter 23, a description and not a receipt.
 
 **Integer reduction**
 : In a net whose win transitions are terminal, a position's strategic value ranks like its incidence degree to those terminals, the number of arcs from its history place to downstream win transitions (4, 3 and 2 for the center, corners and edges of the 3×3 board). The ODE recovers the ranking through dynamics and the graph gives it directly. The author's manuscript calls the same technique incidence reduction (Chapters 6 and 13).

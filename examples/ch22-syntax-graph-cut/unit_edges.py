@@ -1,43 +1,62 @@
 #!/usr/bin/env python3
 """Read BeatScript's grammar as a graph, and print the numbers Chapter 22 prints.
 
-Standard library only. Run it with no arguments and it fetches the public grammar from the main branch of
-github.com/stackdump/beatscript (crates/djlive/grammar.ebnf), then reproduces:
+Standard library only. Run it with no arguments and it fetches four files from the public repository
+github.com/stackdump/beatscript, all at the merge commit that brought the block editor's crate into main
+(ca639795270d6a73f3cd1126cde6bffea332d606, 30 November 2026):
+
+  crates/djlive/grammar.ebnf                       the grammar
+  crates/beatscript-blocks/src/generated.rs        the editor's generated tables (productions, unit edges, the cut)
+  crates/beatscript-blocks/tests/snap.rs           the snapping tests
+  crates/beatscript-blocks/tests/drift.rs          the drift tests
+
+and reproduces:
 
   * the production count and the line count of the file;
   * the unit edges (a production with an alternative that is exactly one other production), how many
     productions have one, and the edge table for the nine productions the chapter follows;
   * the derivations: the reflexive transitive closure of the unit edges, the closure sizes the chapter
-    quotes for `statement`, `line` and `def_line`, the "slot takes piece" table, and the three worked cases;
-  * the one edit of the chapter's drift table that depends on the grammar alone (`pitem` gains `param`).
+    quotes for `statement`, `line` and `def_line`, the "slot takes piece" table, and the worked cases;
+  * the cut: the 114 decisions by class, the 71 productions the walk from `statement` reaches, the 38 without a
+    decision and where they lie (31 beneath a field or raw production, 5 upper-case names, 2 reached by nothing),
+    the 55 rows and 96 edges of the generated edge table, the 21 piece kinds, and whether the generated tables
+    equal the ones recomputed from the grammar;
+  * the twelve derivations that tests/snap.rs asserts, replayed against the closure computed here, and the twelve
+    productions that tests/drift.rs requires the walk to reach;
+  * the five edits of the chapter's drift table, run through a port of the generator's checks.
 
-What it does NOT reproduce, and why. The chapter's cut counts (114 decisions: 14 piece, 48 field, 15 inline,
-37 raw; the 71 productions the walk from `statement` reaches; the 38 without a decision) and the other rows
-of the drift table come from the block editor's generated tables, which are in its crate (crates/beatscript-blocks,
-src/generated.rs). That crate is in progress and not yet in the public main branch, so there is nothing for this
-script to fetch by default. If you have the file, pass it with --generated PATH and the script prints those
-numbers too, from that file. Without it the script says so and stops at the grammar.
+What it does NOT do. It is a Python port of the logic the generator and the tests use, written from reading that code.
+It is not the Rust code, and it runs none of the Rust tests. The chapter's other numbers come from running the Rust:
+`cargo test -p beatscript-blocks`; `cargo run --example dump` and then `cargo run --example coverage` (run from
+crates/beatscript-blocks) for the 1625 of 1800 statements; cut_counts.rs in this directory, which prints the cut's
+counts from the crate's own constants; and drift_rust.py in this directory, which runs the real drift test on edited
+scratch copies. Agreement here shows that the numbers follow from the files by this logic, not that the editor does
+what the chapter says it does.
 
-It is a port of the walk the editor's generator makes, written from reading that generator; it is not the
-Rust code, and it does not run the Rust tests. Agreement with the chapter shows that the numbers follow from
-the grammar file by this logic, not that the editor does what the chapter says it does.
-
-    python3 unit_edges.py
-    python3 unit_edges.py --grammar grammar.ebnf
-    python3 unit_edges.py --grammar grammar.ebnf --generated generated.rs
+    python3 unit_edges.py                    # the merge commit named above
+    python3 unit_edges.py --ref main         # the branch as it is now: a line says where a number has moved
+    python3 unit_edges.py --dir CHECKOUT     # a local checkout of the repository instead of the network
 """
-# REVIEW(refocus): the Blocks crate was merged to public main (ca63979, 2026-11-30 19:44 -06:00) after the header above was
-# written. If the book now says so, fetch crates/beatscript-blocks/src/generated.rs from main by default and reword the header.
 import argparse
 import re
 import sys
 import urllib.request
 from collections import Counter, deque
 
-GRAMMAR_URL = "https://raw.githubusercontent.com/stackdump/beatscript/main/crates/djlive/grammar.ebnf"
-# What Chapter 22 prints, as of 30 November 2026, so a run can say whether the grammar has moved since.
+MERGE = "ca639795270d6a73f3cd1126cde6bffea332d606"
+RAW = "https://raw.githubusercontent.com/stackdump/beatscript/%s/%s"
+FILES = {"grammar": "crates/djlive/grammar.ebnf",
+         "generated": "crates/beatscript-blocks/src/generated.rs",
+         "snap": "crates/beatscript-blocks/tests/snap.rs",
+         "drift": "crates/beatscript-blocks/tests/drift.rs"}
+# What Chapter 22 prints, as of the merge commit, so a run can say whether anything has moved since.
 CHAPTER = {"lines": 278, "productions": 152, "unit edges": 96, "productions with a unit edge": 55,
-           "productions without one": 97, "statement derives": 29, "line derives": 30, "def_line derives": 31}
+           "productions without one": 97, "statement derives": 29, "line derives": 30, "def_line derives": 31,
+           "decisions": 114, "piece": 14, "field": 48, "inline": 15, "raw": 37, "reached from statement": 71,
+           "productions without a decision": 38, "of those, beneath a field or raw": 31, "of those, with an upper-case name": 5,
+           "of those, reached by no production": 2, "rows in UNIT_EDGES": 55,
+           "edges in UNIT_EDGES": 96, "piece kinds": 21, "piece kinds with no production": 3,
+           "derivations asserted in tests/snap.rs": 12, "productions required by tests/drift.rs": 12}
 NINE = ["parts", "pitem", "pargs", "part", "pattern", "term", "atom", "call", "arg"]
 
 
@@ -179,10 +198,10 @@ def path(edges, a, b):
 def say(label, value):
     want = CHAPTER.get(label)
     note = "" if want is None else ("   (chapter: %s)" % want if want != value else "   (as in the chapter)")
-    print("  %-34s %s%s" % (label, value, note))
+    print("  %-40s %s%s" % (label, value, note))
 
 
-# ---- the generated file of the editor's crate (only with --generated)
+# ---- the generated file of the editor's crate
 def tables(gen):
     def block(name):
         return re.search(r"pub const %s:[^=]*=\s*&\[(.*?)\n\];" % name, gen, re.S).group(1)
@@ -190,6 +209,12 @@ def tables(gen):
     unit = {a: re.findall(r'"([^"]+)"', b) for a, b in re.findall(r'\("([^"]+)", &\[([^\]]*)\]\),', block("UNIT_EDGES"))}
     cov = dict(re.findall(r'\("([^"]+)", "([^"]+)"\),', block("COVERAGE")))
     return nts, unit, cov
+
+
+def kinds(gen):
+    """The piece kinds and the production each stands for ("" for none), from PieceKind::nonterminal."""
+    body = gen.split("pub fn nonterminal", 1)[1].split("pub fn category", 1)[0]
+    return re.findall(r'PieceKind::(\w+) => "([^"]*)",', body)
 
 
 def refs_of(n, out):
@@ -222,6 +247,21 @@ def reached(rules, cov):
     return seen
 
 
+def beneath(rules, cov):
+    """Every production that some `field` or `raw` production refers to, directly or through others."""
+    refs = {}
+    for n, node in rules.items():
+        refs[n] = []
+        refs_of(node, refs[n])
+    under, todo = set(), [n for n, c in cov.items() if c in ("field", "raw") and n in rules]
+    while todo:
+        for y in refs[todo.pop()]:
+            if y in rules and y not in under:
+                under.add(y)
+                todo.append(y)
+    return under
+
+
 def drift(text, gen, decided=None):
     rules = read_grammar(text)
     nts, unit, cov = tables(gen)
@@ -232,20 +272,32 @@ def drift(text, gen, decided=None):
     return problems, same
 
 
+def fetch(name, args):
+    rel = FILES[name]
+    try:
+        if args.dir:
+            return open("%s/%s" % (args.dir.rstrip("/"), rel), encoding="utf-8").read()
+        req = urllib.request.Request(RAW % (args.ref, rel), headers={"User-Agent": "book-example/1.0"})
+        return urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+    except Exception as e:  # a missing file at an older ref, or no network
+        print("  (could not read %s: %s)" % (rel, e))
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--grammar", help="a local grammar.ebnf (default: fetch it from public main)")
-    ap.add_argument("--generated", help="the editor crate's generated.rs, to reproduce the cut counts as well")
+    ap.add_argument("--ref", default=MERGE, help="commit or branch of stackdump/beatscript to read (default: the merge commit)")
+    ap.add_argument("--dir", help="the root of a local checkout of the repository, read instead of the network")
     a = ap.parse_args()
-    if a.grammar:
-        text = open(a.grammar, encoding="utf-8").read()
-    else:
-        req = urllib.request.Request(GRAMMAR_URL, headers={"User-Agent": "book-example/1.0"})
-        text = urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
+    where = a.dir or "stackdump/beatscript@" + a.ref
+    print("Reading %s" % where)
+    text = fetch("grammar", a)
+    if text is None:
+        sys.exit("the grammar is needed")
     rules = read_grammar(text)
     edges = unit_edges(rules)
 
-    print("The grammar as a graph (%s)" % (a.grammar or GRAMMAR_URL))
+    print("\nThe grammar as a graph (%s)" % FILES["grammar"])
     say("lines", text.count("\n"))
     say("productions", len(rules))
     say("unit edges", sum(len(v) for v in edges.values()))
@@ -274,33 +326,55 @@ def main():
         print("    a piece for %-5s in a slot typed %-5s: %s" % (piece, slot, "fits (same production)" if slot == piece else
                                                                   "fits, via " + " > ".join(p) if p else "refused"))
 
-    print("\nDrift, the one edit that depends on the grammar alone: `pitem` gains the alternative `param`")
-    edited = re.sub(r"(pitem\s+= part)(\s)", r"\1 | param\2", text, count=1)
-    if edited == text:
-        print("  (the text of `pitem` has moved; the edit does not apply)")
-    else:
-        e2 = unit_edges(read_grammar(edited))
-        print("  unit edges of pitem: %s -> %s" % (edges.get("pitem"), e2.get("pitem")))
-        print("  a slot typed pitem would then also take: %s" % ", ".join(sorted(closure(e2, "pitem") - closure(edges, "pitem"))))
-
-    if not a.generated:
-        print("\nThe cut counts and the other drift edits need the editor crate's generated tables, which are in a crate\n"
-              "that is in progress and not yet in the public main branch. Pass --generated PATH to reproduce them.")
+    gen = fetch("generated", a)
+    if gen is None:
+        print("\nWithout the generated tables the cut counts and the drift table cannot be shown.")
         return
-    gen = open(a.generated, encoding="utf-8").read()
     nts, unit, cov = tables(gen)
     cls = Counter("piece" if c.startswith("piece:") else c for c in cov.values())
     seen = reached(rules, cov)
-    print("\nThe cut, from %s" % a.generated)
+    undecided = [n for n in rules if n not in cov]
+    under = beneath(rules, cov)
+    upper = [n for n in undecided if is_token_class(n)]
+    lower = [n for n in undecided if not is_token_class(n)]
+    low_under = [n for n in lower if n in under]
+    unreached = [n for n in lower if n not in under]
+    print("\nThe cut, from %s" % FILES["generated"])
     say("decisions", len(cov))
-    print("  by class: " + ", ".join("%d %s" % (cls[k], k) for k in ("piece", "field", "inline", "raw")))
+    for k in ("piece", "field", "inline", "raw"):
+        say(k, cls[k])
     print("  pieces: " + ", ".join(n for n, c in cov.items() if c.startswith("piece:")))
     say("reached from statement", len(seen))
     print("  of those, without a decision: %s" % (sorted(n for n in seen if n not in cov) or "none"))
-    print("  productions without a decision: %d" % sum(1 for n in rules if n not in cov))
+    say("productions without a decision", len(undecided))
+    say("of those, beneath a field or raw", len(low_under))
+    say("of those, with an upper-case name", len(upper))
+    print("    (%s: the generator takes an upper-case name for a token class and never walks into it)" % ", ".join(upper))
+    say("of those, reached by no production", len(unreached))
+    print("    (%s: nothing refers to the first, and only the first refers to the second)" % ", ".join(unreached))
+    say("rows in UNIT_EDGES", len(unit))
+    say("edges in UNIT_EDGES", sum(len(v) for v in unit.values()))
     print("  generated tables equal the ones recomputed from the grammar: %s" % (list(rules) == nts and edges == unit))
-    print("\nThe drift table: no edit, then four edits to a scratch copy of the grammar text (the Rust drift test is not run)")
+    ks = kinds(gen)
+    say("piece kinds", len(ks))
+    say("piece kinds with no production", sum(1 for _, nt in ks if not nt))
+    print("  every piece kind with a production names one the grammar has: %s" % all(nt in rules for _, nt in ks if nt))
+
+    snap, dr = fetch("snap", a), fetch("drift", a)
+    print("\nThe tests' own assertions, replayed against the closure computed here")
+    if snap:
+        asserts = re.findall(r'assert!\((!?)snap::derives\("([^"]+)", "([^"]+)"\)', snap)
+        bad = [(s, p) for neg, s, p in asserts if derives(edges, s, p) == bool(neg)]
+        say("derivations asserted in tests/snap.rs", len(asserts))
+        print("  disagreements with the closure: %s" % (bad or "none"))
+    if dr:
+        names = re.findall(r'"([^"]+)"', re.search(r"for n in \[([^\]]*)\]", dr).group(1))
+        say("productions required by tests/drift.rs", len(names))
+        print("  not reached from statement: %s" % ([n for n in names if n not in seen] or "none"))
+
+    print("\nThe drift table: no edit, then four edits to a scratch copy of the grammar text (the Rust drift test is not run here)")
     shout = re.sub(r"(statement\s*=[^;]*?)\s*;", r"\1 | shout ;", text, count=1) + '\nshout = "shout" INT ;\n'
+    edited = re.sub(r"(pitem\s+= part)(\s)", r"\1 | param\2", text, count=1)
     trials = [("none", text, None),
               ("a new statement `shout = \"shout\" INT ;`, listed under `statement`", shout, None),
               ("the same, plus a decision for `shout` (raw)", shout, {"shout": "raw"}),
@@ -313,6 +387,10 @@ def main():
             print("  %-70s edit did not parse (%s)" % (label, e))
             continue
         print("  %s\n      tables regenerate unchanged: %s; coverage problems: %s" % (label, same, problems or "none"))
+    if edited != text:
+        e2 = unit_edges(read_grammar(edited))
+        print("  with `pitem` -> param, the unit edges of pitem go from %s to %s, and a slot typed pitem would also take: %s"
+              % (edges.get("pitem"), e2.get("pitem"), ", ".join(sorted(closure(e2, "pitem") - closure(edges, "pitem")))))
 
 
 if __name__ == "__main__":
