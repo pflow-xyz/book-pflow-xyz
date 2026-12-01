@@ -4,7 +4,7 @@
 
 The previous chapter derived, from go-pflow's generator and solver, that a continuous relaxation of its Sudoku net as built scores every candidate move 0. This chapter applies the same kind of relaxation to a combinatorial optimization problem small enough that the dynamics can be solved by hand, so we can say exactly what the relaxation sees and what it misses.
 
-The 0/1 knapsack problem asks: given items with weights and values, select a subset that maximizes total value within a weight budget. It's NP-hard, and branch-and-bound, systematic enumeration with pruning, is the standard exact approach. The net approach lets items compete for capacity through mass-action dynamics, and repeating the simulation with one item removed at a time shows which removal raises the value the dynamics settle at. The result is consistent and re-runnable, and it is not the optimum.
+The 0/1 knapsack problem asks: given items with weights and values, select a subset that maximizes total value within a weight budget. It's NP-hard, though only weakly: with integer weights, dynamic programming over the capacity solves it in time proportional to items times capacity. That program and branch-and-bound, systematic enumeration with pruning, are the standard exact approaches (Kellerer, Pferschy and Pisinger, *Knapsack Problems*, Springer, 2004). The net approach lets items compete for capacity through mass-action dynamics, and repeating the simulation with one item removed at a time shows which removal raises the value the dynamics settle at. The result is consistent and re-runnable, and it is not the optimum.
 
 ## The 0/1 Knapsack as a Petri Net
 
@@ -95,7 +95,7 @@ Given enough simulation time, the continuous relaxation without item2 converges 
 
 ## Comparison with Branch-and-Bound
 
-Branch-and-bound searches a tree of take-or-skip choices, pruned by upper bounds; the ODE makes no decisions at all. For the exact answer, search wins. No branch-and-bound was run on this instance, and go-pflow has no implementation, but on four items plain enumeration settles it: of the 16 subsets, three are over capacity ({0, 2, 3} at 17, {1, 2, 3} at 19, all four at 21), and of the thirteen that fit, {0, 1, 3} is the best at 38, then {0, 1, 2} at 32. Any exact method has to return that subset. The ODE reaches 35.71 by taking the same fraction of everything.
+Branch-and-bound searches a tree of take-or-skip choices, pruned by upper bounds; the ODE makes no decisions at all. For the exact answer, an exact algorithm wins. No branch-and-bound was run on this instance, and go-pflow has no implementation, but on four items plain enumeration settles it: of the 16 subsets, three are over capacity ({0, 2, 3} at 17, {1, 2, 3} at 19, all four at 21), and of the thirteen that fit, {0, 1, 3} is the best at 38, then {0, 1, 2} at 32. Any exact method has to return that subset. The ODE reaches 35.71 by taking the same fraction of everything.
 
 What the ODE adds is the sensitivity table. The closed form says how much it can carry: the dynamics never read the values, so on this instance the signal is the weight fit, since without item2 the remaining items fill capacity exactly. Items of equal efficiency, like item2 and item3 here, are separated only by how their weights fit. A second constraint (volume, say) would be a second capacity place and a third input to each take transition, with every item still draining along one shared curve; that follows from the same derivation, and `examples/knapsack` has no such variant to run. We have not benchmarked larger instances.
 

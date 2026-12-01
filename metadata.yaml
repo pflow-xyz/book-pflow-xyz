@@ -5,9 +5,10 @@ author: "stackdump"
 lang: en-US
 rights: "CC0 1.0 Universal. Dedicated to the public domain: https://creativecommons.org/publicdomain/zero/1.0/"
 description: >
-  A hands-on guide to modeling systems with Petri nets.
-  Covers foundations, applications in games and biochemistry,
-  advanced topics like zero-knowledge proofs, and the pflow toolchain.
+  Write a system down so that a machine can check it and anyone can re-run
+  the checks: models you can check (pflow) and music you can play (bitwrap and
+  BeatScript), on one foundation. Covers the formalism, worked models, content
+  IDs, the BeatScript language, and the process that builds the software.
 
 # EPUB settings
 cover-image: figures/cover.svg

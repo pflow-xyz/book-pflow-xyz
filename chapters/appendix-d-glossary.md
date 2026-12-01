@@ -4,19 +4,19 @@
 : A directed connection between a place and a transition (input arc) or a transition and a place (output arc). Arcs define the flow relation of the net. Each arc has a weight (default 1) specifying how many tokens are consumed or produced.
 
 **BeatScript**
-: A small, total, deterministic language for writing whole music tracks as text: one line per deck, 16 steps a bar, sections and an arrange. Total means no recursion and every count written out; deterministic means that chance is a hash of the text and the bar. A program is canonical text with a content ID; its pattern lines compile to nets, and the program as a whole is not a net. Code is MIT, and programs and documentation are CC0 (Chapter 21; beatscript.app).
+: The repository describes it as "a small, total, deterministic language for writing whole music tracks as text: one line per deck, 16 steps a bar, sections and an arrange". Total means no recursion and every count written out; deterministic means that chance is a hash of the text and the bar. A program is canonical text with a content ID; its pattern lines compile to nets, and the program as a whole is not a net. Code is MIT, and programs and documentation are CC0 (Chapter 21; beatscript.app).
 
 **Bipartite graph**
 : A graph whose nodes divide into two disjoint sets, with edges only between sets, never within. Petri nets are bipartite: places connect to transitions, transitions connect to places, but places never connect directly to places.
 
 **bitwrap**
-: The music side of the ecosystem: apps for people who want to play and not produce, whose tracks come from seeded randomness, Euclidean rhythms, music-theory rules and hand-weighted Markov chains, so that the same genre and seed give the same track. A track's arrangement is a net. BeatScript is its language and djrust its engine. bitwrap.io states CC BY 4.0 for its DJ sets, and the CC0 of BeatScript programs is not extended to them (Chapter 21).
+: The music side of the ecosystem: apps for people who want to play and not produce, whose tracks come from seeded randomness, Euclidean rhythms, music-theory rules and hand-weighted Markov chains, so that, the site states, the same genre and seed give the same track. A track's arrangement is a net. BeatScript is its language and djrust its engine. bitwrap.io states CC BY 4.0 for its DJ sets, and the CC0 of BeatScript programs is not extended to them (Chapter 21).
 
 **Blocks (in progress)**
-: BeatScript's block editor: pieces on a canvas that snap together, as a view of a program's text and not a second language; reading into blocks and writing out is meant to give the same canonical text and CID. The editor is in progress and not yet in the public main branch; Chapter 22 describes it from its source and tests and links none of it. <!-- REVIEW(refocus): Blocks is not yet merged; update this entry when it is -->
+: BeatScript's block editor: pieces on a canvas that snap together, as a view of a program's text and not a second language; reading into blocks and writing out is meant to give the same canonical text and CID. The editor is in progress and not yet in the public main branch; Chapter 22 describes it from its source and tests and links none of it.
 
 **Bounded**
-: A net is bounded if every place has a finite maximum token count across all reachable markings. A net is $k$-bounded if no place ever exceeds $k$ tokens. Boundedness is a safety property — it guarantees the system can't accumulate unbounded resources.
+: A net is bounded if every place has a finite maximum token count across all reachable markings. A net is $k$-bounded if no place ever exceeds $k$ tokens. Boundedness is a safety property of the net as written: the model cannot accumulate unbounded tokens, whatever the system it describes can do.
 
 **Bundle (ports and typed links)**
 : A composition of nets. In go-pflow a bundle holds subnets, the ports on each subnet's boundary and typed links between ports, and flattening validates the links and merges them into one net. The link kinds are EventLink (joins transitions), DataLink (read-only observation of a place), TokenLink (couples resources across a boundary) and GuardLink (gates a transition on a place in another net) (Chapters 4 and 19).
@@ -41,6 +41,9 @@
 
 **Core–observer boundary**
 : Two distinct boundaries that older material treated as one. The *algebraic* boundary ($\rho$) lies inside $C$ and separates transitions the tropical eigenvalue and uniform R1CS can handle from those they cannot; it does not affect composition. The *contextual* boundary (read/inhibitor arcs) lies outside $C$ and breaks free composition; it does not affect $\rho$. Canonical statement in Appendix E.
+
+**Cospan**
+: Two maps into a common apex, $A \to N \leftarrow B$. For an open net the apex $N$ is the net and $A$ and $B$ are the boundaries of places left open on either side; two cospans compose by gluing their apexes along the boundary they share (Baez and Master 2020; see *Open net* and *Pushout*; Appendix E).
 
 **Cut (of a syntax graph)**
 : How each production of a grammar appears in a block editor: a *piece* (a block of its own), a *field* (one editable value), *inline* (no block of its own; its parts become the parent's slots) or *raw* (a grey block that keeps its text as written). The cut is the one table a person decides; which piece fits which slot is computed from the grammar (Chapter 22). BeatScript's lives in the Blocks crate, which is in progress.
@@ -67,7 +70,7 @@
 : The execution semantics of Petri nets. When a transition fires, it atomically removes tokens from input places and adds tokens to output places according to arc weights: $M'(p) = M(p) - W(p, t) + W(t, p)$ for every place $p$. In matrix form $M' = M + C \cdot \vec{\sigma}$, where $\vec{\sigma}$ counts the firings, the unit vector of $t$ for one firing (Chapter 2).
 
 **Golden file**
-: A stored expected output that implementations are held to, so that a divergence is a diff. pflow-xyz's pairs a set of fixture models with the CIDs they must seal to, and both of its sealers must reproduce every one (Chapter 15); the polyglot's is the six-line golden trace (see *Golden trace*; Chapter 20). Like a pin, it fixes what the tools do today and catches change, not wrongness (Chapters 15 and 23).
+: A stored expected output that implementations are held to, so that a divergence is a diff. The pflow-xyz repository's golden file pairs a set of fixture models with the CIDs they must seal to, and both of its sealers must reproduce every one (Chapter 15); the polyglot's is the six-line golden trace (see *Golden trace*; Chapter 20). Like a pin, it fixes what the tools do today and catches change, not wrongness (Chapters 15 and 23).
 
 **Groth16**
 : A zero-knowledge proof system used in pflow to prove one Petri net firing between two committed markings. A proof is three curve points, 128 bytes compressed on BN254 (two in G1 and one in G2; gnark's own serialization wrote 164 bytes in a scratch run for the order workflow of Chapter 12), and verification time does not grow with the size of the circuit, apart from a term linear in the number of public inputs, at the cost of a per-circuit trusted setup (Chapter 12).
@@ -85,10 +88,10 @@
 : JSON for Linked Data. The pflow ecosystem uses JSON-LD as its model interchange format, with `@context: "https://pflow.xyz/schema"`. JSON-LD makes models self-describing and, once sealed, content-addressable (Chapters 15 and 16).
 
 **Language of a net**
-: The set of firing sequences a net accepts from its initial marking, each read as a word over the transitions; the set is closed under taking prefixes. A log of events samples it, and process mining recovers a net from such a sample (Chapters 2 and 11).
+: The set of firing sequences a net accepts from its initial marking, each read as a word over the transitions; the set is closed under taking prefixes. A log of events samples it, and process mining recovers a net from such a sample (Chapters 2 and 11). Chapter 11 works with the complete traces, from start to end, of the workflow-shaped nets its miners produce; the prefix-closed set defined here is the larger language.
 
 **Liveness**
-: A transition is live if it can eventually fire from every reachable marking (possibly after other transitions fire first). A net is live if all transitions are live. Liveness means the system never permanently loses capability. go-pflow reports this as `Live`, and the weaker *quasi-liveness* — every transition fires in some reachable marking — as `QuasiLive`; a quasi-live net can still deadlock ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)).
+: A transition is live if it can eventually fire from every reachable marking (possibly after other transitions fire first). A net is live if all transitions are live. Liveness means the system never permanently loses capability. go-pflow reports this as `Live`, and the weaker *quasi-liveness* — every transition fires in some reachable marking — as `QuasiLive`; a quasi-live net can still deadlock ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)). Its `verify` package names the weaker check `live` and the textbook one `l4-live` ([`verify/property.go`](https://github.com/pflow-xyz/go-pflow/blob/main/verify/property.go); Chapter 1).
 
 **Marking**
 : The distribution of tokens across all places at a given moment; the state of the Petri net. Written as a vector $M$ where $M(p)$ is the token count at place $p$. The initial marking $M_0$ is the starting state.
@@ -126,6 +129,9 @@
 **Program CID**
 : The content ID of a BeatScript program: its canonical text goes into a small JSON object that also names the language version, printed with sorted keys, hashed with SHA-256 and given the CID header. It is the CID of that object and not of the saved file; the version line is part of the program, other header lines and comments are not hashed, and the CID names the spelling and not the sound (Chapter 15). See *Canonical text*.
 
+**Pushout**
+: The gluing of two things along a part they share: the result holds everything in both, with the shared part counted once. Composing two typed nets along links is a pushout and not a coproduct, which would be the two nets side by side with nothing shared (Chapter 4; Appendix E).
+
 **Reachability graph**
 : The graph of all markings reachable from the initial marking through sequences of transition firings. Each node is a marking, each edge is a transition firing. The reachability graph may be infinite for unbounded nets.
 
@@ -145,7 +151,10 @@
 : The algebraic relation $M = M_0 + C \cdot \vec{\sigma}$ for a marking $M$ reached from $M_0$, where $\vec{\sigma}$ is the firing count vector (how many times each transition has fired). A necessary but not sufficient condition for reachability — the actual firing sequence must also be valid.
 
 **State root**
-: A hash that stands for a state. In the ZK circuits of Chapters 12 and 14 it is the MiMC hash of a marking, a public commitment to a private state; it carries no salt, so it hides the marking only when the candidate markings are too many to enumerate. What Chapter 20 compares exactly is not a state root but the model's content ID (see *CID*); simulated trajectories are compared within a tolerance.
+: A hash that stands for a state. In the gnark circuits of Chapters 12 and 14 it is the MiMC hash of a marking, a public commitment to a private state; it carries no salt, so it hides the marking only when the candidate markings are too many to enumerate. The Hold'em example of Chapter 14 uses Poseidon roots in arkworks instead. What Chapter 20 compares exactly is not a state root but the model's content ID (see *CID*); simulated trajectories are compared within a tolerance.
+
+**Symmetric monoidal category**
+: A category whose objects can be placed side by side with a product $\otimes$, with a unit object, and in which neither the grouping nor the order of that placing matters. A net generates a free one: its objects are markings (multisets of places), each transition is a generating morphism from its input places to its output places, and two transitions that share no place compose side by side. *Free* means that the only equalities are those the axioms force (Meseguer and Montanari 1990; Sassone 1995; Appendix E).
 
 **Syntax graph**
 : A grammar read as a graph: each production is a node, and a unit edge runs from a production to another when the first has an alternative made of the second alone. The block editor's tables are computed from it, with the cut as the one decision a person makes (Chapter 22). See *Unit edge*, *Derives* and *Cut*.
@@ -189,7 +198,7 @@ Terms coined in this book and the blog it grew from, rather than inherited from 
 : The Metamodel working discipline. The model is declared once as data; analysis, the running application, proofs and, in this ecosystem's own deployment tooling, the infrastructure that serves it are computed from that document. Nothing downstream is hand-written to agree with the model, so a downstream artifact that disagrees with it has gone stale or been edited by hand, and re-deriving it exposes the difference (see *Drift*; Chapters 23 and 24; *The Model Is the App*). The deployment tooling and the factory of Chapter 23 are private, described and not reproducible from public source.
 
 **Drift**
-: Disagreement between a declared artifact and the world it describes — a manifest and a host, a vendored module and its upstream, two implementations of one net, a generated file and the grammar it came from. Metamodel does not prevent drift; it makes drift detectable by comparing two values: a manifest against a host, a vendored file against its lockfile, a trace against the golden trace, a regenerated file against the checked-in one (Chapters 20, 22 and 23).
+: Disagreement between a declared artifact and the world it describes — a manifest and a host, a vendored module and its upstream, two implementations of one net, a generated file and the grammar it came from. Metamodel does not prevent drift; it makes drift detectable by comparing two values: a trace against the golden trace (Chapter 20), or a regenerated file against the checked-in one (Chapters 22 and 23).
 
 **Drift test**
 : A test that regenerates a generated file from its source and fails the build when the checked-in copy differs, so that a view cannot go stale unnoticed. The one in the Blocks crate also fails when a production reachable from `statement` has no decision in the cut (Chapter 22). It is a constraint only while the build runs it; a build that never ran it would leave a check that can be skipped.
@@ -216,7 +225,7 @@ Terms coined in this book and the blog it grew from, rather than inherited from 
 : The declared description of an application — a handful of fields and a marking in one YAML file — from which its service entry, virtual host, certificate and uptime check are derived. The infrastructure instance of declare-then-derive, in private tooling that is described and not reproducible from public source (Chapter 24).
 
 **Metamodel**
-: Capitalised: a model for making models — the cross-cutting claim of this book. A small, fixed alphabet — place, transition, arc, guard — whose local composition rules generate an unbounded space of specific, checkable systems, because a model written in it is a value rather than a program. Lowercase `metamodel`, in code font, is a Go package implementing one instance of the vocabulary (the Preface; Chapter 24; *A Tiling for Computation*).
+: Capitalised: a model for making models — the cross-cutting claim of this book. A small, fixed alphabet of structure — place, transition, arc, guard — with the marking as state, whose local composition rules generate an unbounded space of specific, checkable systems, because a model written in it is a value rather than a program. Lowercase `metamodel`, in code font, is a Go package implementing one instance of the vocabulary (the Preface; Chapter 24; *A Tiling for Computation*).
 
 **Model is a value, not a program**
 : The single fact Metamodel rests on. A value can be hashed, diffed, composed and checked by a machine that has never seen any of our runtimes; what a program does can, in general, only be found by running it. Content addressing (Chapter 15), dual implementation (Chapter 20) and the golden trace all depend on it. A BeatScript program is the same kind of value seen from the text side (Chapter 21).

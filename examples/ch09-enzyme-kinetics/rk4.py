@@ -24,6 +24,4 @@ if __name__=="__main__":
     peak=max(kc*s[2] for t,s in fine)
     print("time to S<=50: %.2f s ; peak d[P]/dt = k_cat*[ES]: %.3f at t=%.2f"%(tt,peak,max(fine,key=lambda x:x[1][2])[0]))
     s=fine[-1][1]; print("t=30: S=%.3f E=%.3f ES=%.3f P=%.3f yield=%.1f%%"%(s[0],s[1],s[2],s[3],s[3]))
-    print("conservation drift at t=30: E+ES-10=%.1e S+ES+P-100=%.1e"%(s[1]+s[2]-10,s[0]+s[2]+s[3]-100))
-    # finite-difference d[P]/dt at the dt=0.05 sampling of the retired demo, for comparison
-    print("peak of finite-difference dP/dt on a 0.05 grid:", round(max((fine[i+50][1][3]-fine[i][1][3])/0.05 for i in range(0,len(fine)-50,50)),3))
+    print("conservation drift, largest over all %d samples: |E+ES-10|=%.1e |S+ES+P-100|=%.1e"%(len(fine),max(abs(s[1]+s[2]-10) for t,s in fine),max(abs(s[0]+s[2]+s[3]-100) for t,s in fine)))

@@ -1,8 +1,8 @@
 # The Visual Editor — pflow.xyz
 
-**Learning objective**: Design nets visually, export to JSON, and iterate on models interactively.
+**Learning objective**: Draw a net, or describe a system and have an assistant build it, then export it as JSON-LD and iterate on it in the browser.
 
-Parts I through III worked with nets through code and mathematics: builder APIs, incidence matrices, ODE solvers. A net also has a standard drawing, with circles for places, rectangles for transitions and arrows for arcs, and in pflow.xyz the drawing is a view of the model, not the model. You can draw the net, or describe the system and have an assistant build it, and either way the JSON-LD document behind the canvas (topology, initial marking, layout) is the model, kept in step with what you see.
+The earlier parts worked with nets through code and mathematics: builder APIs, incidence matrices, ODE solvers. A net also has a standard drawing, with circles for places, rectangles for transitions and arrows for arcs, and in pflow.xyz the drawing is a view of the model, not the model. You can draw the net, or describe the system and have an assistant build it, and either way the JSON-LD document behind the canvas (topology, initial marking, layout) is the model, kept in step with what you see.
 
 ## The Editor Interface
 
@@ -47,7 +47,7 @@ The editor enforces the bipartite structure that defines a Petri net: an arc con
 
 If, in arc mode, you click a place and then another place, the editor flashes both and discards the draft (`_arcNodeClicked` in `petri-view.js`). The check runs when you draw. The file format does not encode the restriction: an arc in the JSON is a `source` id and a `target` id, and a hand-edited document could name two places.
 
-The assistant's builder keeps the rule: `pflow_edit` refused an arc between two places with "an arc joins a place and a transition". A document handed to the server's reading tools as it stands is read without it. With that arc added by hand to the lunch-counter net of [Chapter 18](ch18-code-generation.md), `pflow_check` answered `ok: true` and `pflow_validate` called the net valid (2026-11-30). The firing rule of [Chapter 2](ch02-mathematics-of-flow.md) has one weight function for place-to-transition arcs and one for transition-to-place arcs, with no slot for an arc between two places, so the rule is held by the paths that construct a net and not by the format that stores one.
+The assistant's builder keeps the rule: `pflow_edit` refused an arc between two places with "an arc joins a place and a transition". A document handed to the server's reading tools as it stands is read without it. With an arc from `queue` to `cook` added by hand to the closed reading of the lunch-counter net in [Chapter 18](ch18-code-generation.md), `pflow_check` answered `ok: true` and `pflow_validate` called the net valid (2026-11-30). Its warnings spoke of a transition `cook` that cannot fire, though `cook` is a place, and none said that an arc joined two places. The firing rule of [Chapter 2](ch02-mathematics-of-flow.md) reads $W(p, t)$ for what a transition consumes and $W(t, p)$ for what it produces, and its flow relation holds no pair of two places, so the rule is held by the paths that construct a net and not by the format that stores one.
 
 ## From Visual to Formal
 
@@ -124,7 +124,7 @@ POST /api/save   ->  { "cid": "z4EBG9j..." }
 GET  /o/{cid}    ->  { "@context": "https://pflow.xyz/schema", ... }
 ```
 
-Moving a node changes the CID, because coordinates and labels are sealed with the rest of the document, though the move changes nothing about how the net behaves. That is why the block view of BeatScript sketched in [Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md), which is in progress and not yet in the public main branch, keeps canvas coordinates out of the program text: reading a program into blocks and writing it back must give the same text, and so the same CID.
+Moving a node changes the CID, because coordinates and labels are sealed with the rest of the document, though the move changes nothing about how the net behaves. The block view of BeatScript ([Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md)) is in progress and not yet in the public main branch, and its own documentation holds it to a different requirement: a program read into blocks and written back out is the same canonical text, and so has the same CID. Position gets into that text by one route, according to the same documentation. The editor's crate keeps a loose stack's position, and top-level stacks print in order of position, top to bottom and then left to right, so where a stack is dropped can reorder the printed program and change its CID. We read that documentation and did not run the crate.
 
 ## Sharing and Embedding Models
 

@@ -1,7 +1,7 @@
 [book]
 title = "Petri Nets as a Universal Abstraction"
 authors = ["stackdump"]
-description = "A Practitioner's Guide to Modeling with pflow"
+description = "Models you can check and music you can play, on one foundation: structure that cannot be otherwise, text and nets, and names computed from content."
 src = "chapters"
 language = "en"
 

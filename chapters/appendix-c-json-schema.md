@@ -2,7 +2,7 @@
 
 This appendix documents the model format of go-pflow's `metamodel.Model` ([`metamodel/schema.go`](https://github.com/pflow-xyz/go-pflow/blob/v0.36.0/metamodel/schema.go), at v0.36.0): places, transitions and arcs, plus optional blocks for constraints, presentation intent (`view`, `views`), declared parameters and simulation. This is the metamodel JSON, in which places and transitions are arrays and an arc says `from` and `to`. It is not the JSON-LD that the pflow.xyz editor and its tools read, in which places and transitions are objects keyed by id, an arc says `source` and `target`, and `initial`, `capacity` and `weight` are vectors with one entry per token colour (the [editor's format](https://pflow.xyz/llms-full.txt)); that is the form whose content ID [Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md) explains. The metamodel JSON is what go-pflow's simulators and verifier read, and what the hosted service sim.pflow.xyz stored and ran until it was retired ([Chapter 18: From Description to Checked Model](ch18-code-generation.md#what-the-retired-service-did) keeps the record).
 
-The Go types decide what is accepted, and where this appendix says what a field does it follows them. The field tables were read from `schema.go`, and the minimal example at the end was run against the types at v0.36.0. We also checked once, by script, that every JSON field name reachable from `Model` at v0.36.0 appears somewhere in this appendix; the script compares names, not meanings.
+The Go types decide what is accepted, and where this appendix says what a field does it follows them. The field tables were read from `schema.go`, and the minimal example at the end was run against the types at v0.36.0. Earlier editions of this appendix wrote some conventions as rules: the shapes of names and ids as patterns, an initial count of at least 0, an arc weight of at least 1, and a minimum of one place, one transition and one arc. The tables now mark the first three as conventions and drop the minimums. We found no code in go-pflow v0.36.0 that applies the patterns, the two lower bounds or a minimum of one arc, and a scratch test agrees: a model named `Not A Kebab Name!` with a place `Off-Place` and a transition `S T`, a model with two places of one id, a model with no arc, and a model with an initial count of $-3$ all decode with `DisallowUnknownFields` and pass `ValidateArcs`. The one check that asks for more, `ValidateForCodegen`, wants a name, a place and a transition, that every element be connected, that a data place have a type, and that arc types be ones the build can run. We also checked once, by script, that every JSON field name reachable from `Model` at v0.36.0 appears somewhere in this appendix; the script compares names, not meanings.
 
 ## Top-Level Structure
 
@@ -26,17 +26,19 @@ A model is a JSON object with four required fields and several optional ones:
 
 | Field | Required | Type | Description |
 |-------|----------|------|-------------|
-| `name` | Yes | string | Unique identifier, kebab-case (`^[a-z][a-z0-9-]*$`) |
+| `name` | Yes | string | The model's name; the examples write it in kebab-case, a convention that nothing in go-pflow checks |
 | `version` | No | string | Semantic version (e.g., `"1.0.0"`) |
 | `description` | No | string | Human-readable description |
-| `places` | Yes | array | States in the Petri net (min 1) |
-| `transitions` | Yes | array | Actions/events (min 1) |
-| `arcs` | Yes | array | Connections between places and transitions (min 1) |
+| `places` | Yes | array | States in the Petri net |
+| `transitions` | Yes | array | Actions/events |
+| `arcs` | Yes | array | Connections between places and transitions |
 | `constraints` | No | array | Invariants that must hold |
 | `view` | No | string | Presentation intent: prose saying what an application built on the model should be |
 | `views` | No | array | Screens of that application, each a checked projection of the model |
 | `parameters` | No | array | Arc weights or capacities exposed as named structural knobs |
 | `simulation` | No | object | Objective, players and ODE solver configuration |
+
+"Required" in this table is the format's claim as the book states it. The decoder accepts a model without any of the four fields, and the one check that insists on some of them, `ValidateForCodegen`, is described above.
 
 `metamodel.Model` has a few more optional fields, among them `events` (the data contract for transitions), `decimals` and `unit` (token display), `assertedClasses` and `presentation` (machine-readable console hints); [Parameters and Other Fields](#parameters-and-other-fields) below names them with the rest. `views` has the shape described under [Views](#views).
 
@@ -59,9 +61,9 @@ A place holds state — either token counts (classic Petri net) or structured da
 
 | Field | Required | Type | Default | Description |
 |-------|----------|------|---------|-------------|
-| `id` | Yes | string | — | Unique identifier, snake_case (`^[a-z][a-z0-9_]*$`) |
+| `id` | Yes | string | — | Identifier that arcs refer to, meant to be unique; the examples write it in snake_case, a convention that nothing in go-pflow checks |
 | `description` | No | string | — | Human-readable description |
-| `initial` | No | integer | `0` | Initial token count (min 0) |
+| `initial` | No | integer | `0` | Initial token count, not negative by convention; the Go type is a signed integer and nothing rejects a negative one |
 | `kind` | No | `"token"` or `"data"` | `"token"` | Whether this place holds token counts or structured data |
 | `type` | No | string | — | Data type for `data` kind places |
 | `initial_value` | No | any | — | Initial value for data places |
@@ -104,7 +106,7 @@ A transition is an action that fires when enabled.
 
 | Field | Required | Type | Default | Description |
 |-------|----------|------|---------|-------------|
-| `id` | Yes | string | — | Unique identifier, snake_case |
+| `id` | Yes | string | — | Identifier that arcs refer to, meant to be unique (snake_case in the examples, by convention) |
 | `description` | No | string | — | Human-readable description |
 | `guard` | No | string | — | Boolean precondition (guard DSL) |
 | `event_type` | No | string | PascalCase of id | Custom event type name (go-pflow marks it deprecated) |
@@ -122,7 +124,7 @@ go-pflow's `Transition.Bindings` is an array of `Binding` objects with fields `n
 
 ### Guard Syntax
 
-Guards are boolean expressions evaluated against the current state, in go-pflow's guard DSL, [`tokenmodel/guard`](https://github.com/pflow-xyz/go-pflow/tree/v0.36.0/tokenmodel/guard). Its operators, built-in functions and marking aggregates are described in the guards section of [Chapter 4: The Token Language](ch04-token-language.md), and [Appendix B](appendix-b-token-grammar.md) shows where a guard sits in a DSL schema. The aggregates `tokens`, `sum`, `count`, `minOf` and `maxOf` are also the vocabulary of the `objective` field (see [Objective Functions](#objective-functions)).
+Guards are boolean expressions evaluated against the current state, in go-pflow's guard DSL, [`tokenmodel/guard`](https://github.com/pflow-xyz/go-pflow/tree/v0.36.0/tokenmodel/guard). Its operators and built-in functions are described in the guards section of [Chapter 4: The Token Language](ch04-token-language.md), and [Appendix B](appendix-b-token-grammar.md) shows where a guard sits in a DSL schema. The marking aggregates `tokens`, `sum`, `count`, `minOf` and `maxOf` are defined under [Objective Functions](#objective-functions) below, where they serve as the vocabulary of the `objective` field.
 
 ## Arcs
 
@@ -142,7 +144,7 @@ An arc connects a place to a transition (input) or a transition to a place (outp
 |-------|----------|------|---------|-------------|
 | `from` | Yes | string | — | Source element ID |
 | `to` | Yes | string | — | Target element ID |
-| `weight` | No | integer | `1` | Tokens consumed/produced (min 1); a threshold on read and inhibitor arcs. An absent weight decodes to 0 in the Go type and reads as 1 |
+| `weight` | No | integer | `1` | Tokens consumed or produced, a positive integer by convention; a threshold on read and inhibitor arcs. An absent weight decodes to 0 in the Go type and reads as 1 |
 | `type` | No | `"inhibitor"` or `"read"` | normal | Arc kind |
 | `kinetic` | No | boolean | `true` | Whether an input place scales the firing rate |
 | `keys` | No | array of strings | — | Map access keys for data places |
@@ -293,4 +295,4 @@ A small model that satisfies the format:
 }
 ```
 
-This defines a one-shot toggle: a token starts in `off`, the `switch` transition fires, and the token moves to `on`, where it stays because nothing consumes from `on`. The model uses only the four required fields. `on` takes the default `initial` of 0, and both arcs take the default weight of 1. The minimums are one place, one transition and one arc, so a model with a single place and a single arc would also validate. We ran this example against go-pflow v0.36.0: it decodes into `metamodel.Model` with `DisallowUnknownFields`, `ValidateArcs` returns no errors, `Gating()` is empty, and `stochastic.Forecast` over a horizon of 10 gives `on` ≈ 0.99995 and `off` ≈ 0.00005. Running the forecast checks that the engine reads the model and that the toggle completes; it does not check that the model says what its author meant.
+This defines a one-shot toggle: a token starts in `off`, the `switch` transition fires, and the token moves to `on`, where it stays because nothing consumes from `on`. The model uses only the four required fields. `on` takes the default `initial` of 0, and both arcs take the default weight of 1. We ran this example against go-pflow v0.36.0: it decodes into `metamodel.Model` with `DisallowUnknownFields`, `ValidateArcs` and `ValidateForCodegen` return nothing, `Gating()` is empty, and `stochastic.Forecast` over a horizon of 10 gives `on` ≈ 0.99995 and `off` ≈ 0.00005. Running the forecast checks that the engine reads the model and that the toggle completes; it does not check that the model says what its author meant.

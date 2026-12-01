@@ -44,7 +44,7 @@ summary := log.Summarize()
 // NumCases 4, NumEvents 26, NumActivities 11, NumVariants 4
 ```
 
-The `eventlog` package handles CSV and JSONL formats with configurable column mappings ([`eventlog/csv.go`](https://github.com/pflow-xyz/go-pflow/blob/main/eventlog/csv.go), [`eventlog/jsonl.go`](https://github.com/pflow-xyz/go-pflow/blob/main/eventlog/jsonl.go)). The log used throughout this chapter is go-pflow's [`examples/mining_demo/hospital.csv`](https://github.com/pflow-xyz/go-pflow/blob/main/examples/mining_demo/hospital.csv): four patients, 26 events, eleven distinct activities, and four variants, because no two patients took the same path. The counts in the comment are read off the CSV, not from a re-run of the demo. Four cases are enough to show every step of the pipeline and far too few to trust any number it produces; the chapter uses them only for the first purpose.
+The `eventlog` package handles CSV and JSONL formats with configurable column mappings ([`eventlog/csv.go`](https://github.com/pflow-xyz/go-pflow/blob/main/eventlog/csv.go), [`eventlog/jsonl.go`](https://github.com/pflow-xyz/go-pflow/blob/main/eventlog/jsonl.go)). The log used throughout this chapter is go-pflow's [`examples/mining_demo/hospital.csv`](https://github.com/pflow-xyz/go-pflow/blob/main/examples/mining_demo/hospital.csv): four patients, 26 events, eleven distinct activities, and four variants, because no two patients took the same path. The counts in the comment are what `Summarize` printed when we ran it on that CSV on 30 November 2026 (go-pflow's main, with a scratch program of ours and not the demo), and they agree with a count by hand. Four cases are enough to show every step of the pipeline and far too few to trust any number it produces; the chapter uses them only for the first purpose.
 
 ## Process Discovery
 
@@ -186,7 +186,7 @@ prob := solver.NewProblem(net, initialState, [2]float64{0, 10000}, rates)
 sol := solver.Solve(prob, solver.Tsit5(), solver.DefaultOptions())
 ```
 
-The simulation now uses rates derived from the log rather than guesses. What it does with them follows from go-pflow's rate law ([Appendix A: Solver Parameter Reference](appendix-a-solver-reference.md)): a transition's flux is its rate times the product of its input places' tokens, each to the first power. Every transition in a common-path net has a single input place, so the net is a cascade of first-order decays. The token's mass lingers longest in the place whose outgoing rate is smallest, and the mass in `end` at time $t$ is the probability that a case with these exponentially distributed step times has finished by $t$. Its mean completion time is therefore the sum of the step means. For the committed Prescription-path net that is 12.5 + 27.5 + 31.2 + 15 minutes plus Discharge's ten seconds, about 86 minutes; for P001's path through Lab_Test and Results_Review it is about 219 minutes. Both figures are derived from the rate law, not re-run.
+The simulation now uses rates derived from the log rather than guesses. What it does with them follows from go-pflow's rate law ([Appendix A: Solver Parameter Reference](appendix-a-solver-reference.md)): a transition's flux is its rate times the product of its input places' tokens, each to the first power. Every transition in a common-path net has a single input place, so the net is a cascade of first-order decays. The token's mass lingers longest in the place whose outgoing rate is smallest, and the mass in `end` at time $t$ is the probability that a case with these exponentially distributed step times has finished by $t$. Its mean completion time is therefore the sum of the step means. For the committed Prescription-path net that is 12.5 + 27.5 + 31.2 + 15 minutes plus Discharge's ten seconds, about 86 minutes. The other three variants that can win the tie give about 219 minutes for P001's path through Lab_Test and Results_Review, about 249 for P004's, which adds Specialist_Referral after them, and about 466 for P002's, through X-Ray, Surgery and Recovery. The four figures are derived from the rate law, with the step means summed by a scratch script of ours; no run of the demo printed them.
 
 This closes the loop: **event log → discovered model → learned rates → simulation → prediction**. The same Petri net formalism works for hand-crafted models (Parts I and II) and data-driven models (this chapter).
 
@@ -241,7 +241,7 @@ Each enabled transition gets an effective rate, its rate constant times the prod
 
 [`examples/mining_demo/main.go`](https://github.com/pflow-xyz/go-pflow/blob/main/examples/mining_demo/main.go) strings the steps above together on `hospital.csv`: parse the log, extract timing, discover a common-path net, learn rates, simulate, and build a predictor. The values in the comments of the snippets above are worked by hand from that file, not taken from a run of the demo.
 
-The four cases in the log took 210, 510, 60 and 240 minutes, a mean of 255. A single common-path net cannot reproduce that spread: it models one path, and its mean completion time is about 86 or 219 minutes, depending on which variant won the tie (derived above). The demo also integrates for only 10,000 seconds, about 167 minutes, which stops before the Lab_Test path's mean completion time. With four cases, the case study shows the pipeline running end to end; it does not validate the numbers.
+The four cases in the log took 210, 510, 60 and 240 minutes, a mean of 255. A single common-path net cannot reproduce that spread: it models one path, and its mean completion time is about 86, 219, 249 or 466 minutes, depending on which of the four variants won the tie (derived above). The demo also integrates for only 10,000 seconds, about 167 minutes, which stops short of the mean completion time of three of the four paths. With four cases, the case study shows the pipeline running end to end; it does not validate the numbers.
 
 ### What-If Analysis
 
@@ -305,8 +305,9 @@ history, and hands it to
 [`DiscoverPipeline`](https://github.com/pflow-xyz/go-pflow/blob/main/mining/dataflow_discovery.go).
 The test asserts that the recovered window kind and key count match the
 spec, and that the window size is within a factor of two of 60. The
-recovered size is 50, derived from the code rather than re-run, and the
-same value go-pflow's mining README prints: the heuristic aims for about
+recovered size is 50. We ran the test with `go test ./examples/coffeeshop/dataflow -run TestLoopClosure_DiscoverPipeline -v` on go-pflow's main as of 30 November 2026,
+and it logged `truth: kind=fixed size=60 keys=6` against `recovered: kind=fixed size=50 keys=6`,
+the same value go-pflow's mining README prints: the heuristic aims for about
 `IdealEventsPerWindow` events per window and then snaps to the nearest
 entry in a list of round sizes, which does not include 60. The stream's
 timing cannot reveal that 60 was chosen because it is an hour. Nor is the

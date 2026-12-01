@@ -1,14 +1,14 @@
 # The Token Language
 
-**Learning objective**: State a model in the token language: guards, invariants, typed state, and composition of typed nets.
+**Learning objective**: Write a model as text that compiles to a net, with guards, invariants and typed state, and compose typed nets by links.
 
 The first three chapters built Petri nets from mathematical primitives — places, transitions, arcs, tokens, rate constants. That's sufficient for analysis but awkward for specification. You wouldn't write a web application by specifying its state machine as a 5-tuple. You'd want a language.
 
-This chapter introduces the token language — a small, interpreted DSL for defining net models with rich data semantics. It extends the mathematical foundation with guards, typed state, invariants, and typed nets, while keeping the vocabulary to four terms. The implementation is go-pflow's [`tokenmodel/dsl`](https://github.com/pflow-xyz/go-pflow/tree/main/tokenmodel/dsl) package, and [Appendix B: Token Language Grammar](appendix-b-token-grammar.md) is the full grammar reference. The behaviour described below was read from that code and the tests named alongside it. We ran those tests for this chapter against go-pflow commit `2a9a0e5` (29 November 2026), and they pass; of the two sketches that are not tests in go-pflow, the `Counter` was run and the weighted `brew` recipe is derived by hand.
+This chapter introduces the token language — a small, interpreted DSL for defining net models with rich data semantics. We call it that after go-pflow's `tokenmodel` package, whose states hold either counted tokens or typed data. It extends the mathematical foundation with guards, typed state, invariants, and typed nets, while keeping the structural vocabulary to four terms. The implementation is go-pflow's [`tokenmodel/dsl`](https://github.com/pflow-xyz/go-pflow/tree/main/tokenmodel/dsl) package, and [Appendix B: Token Language Grammar](appendix-b-token-grammar.md) is the full grammar reference. The behaviour described below was read from that code and the tests named alongside it. We ran those tests for this chapter against go-pflow commit `2a9a0e5` (29 November 2026), and they pass; of the sketches that are not tests in go-pflow, the traffic light and the `Counter` were run, and the weighted `brew` recipe and the `Buffer` are derived by hand.
 
 ## The Four Primitives
 
-The token language distills to the four primitives of [Chapter 1](ch01-why-petri-nets.md): place, transition, arc and guard. Chapter 1 introduced the first three; the guard is the fourth, and this chapter is where it is defined.
+The structure of a model in the token language is four primitives: place, transition, arc and guard. [Chapter 1](ch01-why-petri-nets.md) introduced the first three, and tokens, the other kind of thing in an ordinary net, as state and not structure; the guard is the fourth structural term, and this chapter is where it is defined.
 
 | Primitive | DSL keyword | Purpose |
 |-----------|-------------|---------|
@@ -17,11 +17,11 @@ The token language distills to the four primitives of [Chapter 1](ch01-why-petri
 | arc | `arc` | Flow connections with optional bindings |
 | guard | `:guard {...}` | Boolean conditions gating actions |
 
-The DSL spells the primitives with its own keywords, which is why the table has two names for each: a place is written `state`, a transition `action`, an arc `arc`, and a guard is attached to an action as `:guard {...}`. A fifth form, `constraint`, declares an invariant. We make no claim that four is a minimum. They are the four things every model in this book needs, and the rest of the language is annotation on them.
+The DSL spells the primitives with its own keywords, which is why the table has two names for each: a place is written `state`, a transition `action`, an arc `arc`, and a guard is attached to an action as `:guard {...}`. A further form, `constraint`, declares an invariant; it adds no place, action or arc and gates no firing, so we count it as annotation and not as a structural term. We make no claim that four is a minimum. They are the four structural terms every model in this book needs, and the rest of the language is annotation on them, with the marking as the state.
 
 ## S-Expression Syntax
 
-The DSL uses an S-expression syntax. This ERC-20 token is the `erc020DSL` schema from go-pflow's [`tokenmodel/dsl/dsl_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/dsl/dsl_test.go), copied with only the indentation changed:
+The DSL uses an S-expression syntax. This ERC-20 token is the `erc020DSL` schema from go-pflow's [`tokenmodel/dsl/dsl_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/dsl/dsl_test.go), copied with only the indentation changed; the test spells the name ERC-020, and so does the listing:
 
 ```lisp
 ; ERC-020 Fungible Token Standard
@@ -130,7 +130,30 @@ func (ERC20) Flows() []Flow {
 
 ### One Tree, Several Spellings
 
-The S-expression, the builder and the struct tags are three spellings of one thing. Each produces the same Go type, a `SchemaNode` syntax tree (`Parse`, `Builder.AST`, `ASTFromStruct`), though not always the same tree for one model, as the builder's defaults above show. `Interpret` turns the tree into the schema that is the net, and `ToSExpr` prints a tree back as text, so a model written in any of the three can be printed and parsed again. The tests of that round trip compare element counts, not nets ([Chapter 20: Dual Implementation and Verification](ch20-dual-implementation.md)), so we call it designed and partly checked. The JSON model of [Appendix C](appendix-c-json-schema.md) is a fourth form of a different kind: go-pflow converts between it and the schema (`metamodel.FromTokenModel`, `ToTokenModel`), but it holds arc weights, arc kinds and rates that the tree has no syntax for, so a JSON model cannot in general be written back as DSL ([Appendix B](appendix-b-token-grammar.md#equivalence-with-json)).
+Text becomes a net by parsing and interpreting, and the smallest case is the traffic light of [Chapter 1](ch01-why-petri-nets.md) written as text:
+
+```lisp
+(schema TrafficLight
+  (states
+    (state green :kind token :initial 1)
+    (state yellow :kind token :initial 0)
+    (state red :kind token :initial 0))
+  (actions
+    (action go_yellow)
+    (action go_red)
+    (action go_green))
+  (arcs
+    (arc green -> go_yellow)
+    (arc go_yellow -> yellow)
+    (arc yellow -> go_red)
+    (arc go_red -> red)
+    (arc red -> go_green)
+    (arc go_green -> green)))
+```
+
+Each `state` is a place, and `:initial` is its token count at the start; each `action` is a transition; each `arc` joins a place to a transition or a transition to a place. This is a sketch for this chapter and not a test in go-pflow. We ran it against go-pflow commit `2a9a0e5`: `dsl.ParseSchema` accepted the text and returned a schema with 3 states, 3 actions and 6 arcs, the shape of Chapter 1's net. Through `tokenmodel.NewRuntime`, `Execute("go_yellow")`, `Execute("go_red")` and `Execute("go_green")` in turn moved the one token from `green` to `yellow` to `red` and back to `green`, with one action enabled at each step, and `Execute("go_green")` with the token in `yellow` returned `ErrActionNotEnabled`. That reaches as far as those three firings and one refusal. Nothing earlier in this chapter is needed to follow this example; the rest of the section is about the tree that sits between the text and the net, and its last paragraph is where BeatScript chooses the other way round.
+
+The S-expression above and in the ERC-20 listing, the builder (a fluent Go API) and the struct tags (a schema declared as a Go struct), both shown in the sections before this one, are three spellings of one thing. Each produces the same Go type, a `SchemaNode` syntax tree (`Parse`, `Builder.AST`, `ASTFromStruct`), though not always the same tree for one model, as the builder's defaults above show. `Interpret` turns the tree into the schema that is the net, and `ToSExpr` prints a tree back as text, so a model written in any of the three can be printed and parsed again. The tests of that round trip compare element counts, not nets ([Chapter 20: Dual Implementation and Verification](ch20-dual-implementation.md)), so we call it designed and partly checked. The JSON model of [Appendix C](appendix-c-json-schema.md) is a fourth form of a different kind: go-pflow converts between it and the schema (`metamodel.FromTokenModel`, `ToTokenModel`), but it holds arc weights, arc kinds and rates that the tree has no syntax for, so a JSON model cannot in general be written back as DSL ([Appendix B](appendix-b-token-grammar.md#equivalence-with-json)).
 
 Here the tree is what the interpreter reads and the text is one way to write it. BeatScript chooses the other way round: its canonical text is the value, nets are compiled from it, and the same program text always gives the same net CIDs and the same program CID ([Chapter 21: BeatScript — A Language on the Same Nets](ch21-beatscript-language-on-nets.md#text-and-net-two-faces-of-one-object); the sentence is in the public [BeatScript language reference](https://beatscript.app/docs/BEATSCRIPT.md)).
 
@@ -161,7 +184,7 @@ Functions:     address(0)
                sum("balances_")
 ```
 
-go-pflow's evaluator ([`tokenmodel/guard/eval.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/guard/eval.go)) short-circuits: `&&` stops on the first false and `||` on the first true, so the right operand is not evaluated when the left one decides the result. Every evaluation gets the built-in functions that `addBuiltins` in [`guard.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/guard/guard.go) installs: `address`, `len`, two-number `min` and `max`, `abs`, the string tests `contains`, `startsWith` and `endsWith`, `includes` for arrays, and `hasRole`, which looks for a role name in the `roles` list of a `user` binding. A function the caller supplies under the same name replaces the built-in. The marking aggregates (`sum`, `count`, `tokens`, `minOf`, `maxOf`) are described in [Appendix B](appendix-b-token-grammar.md); they are supplied when an expression is evaluated as an invariant, and a guard has them only if the caller passes them in.
+go-pflow's evaluator ([`tokenmodel/guard/eval.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/guard/eval.go)) short-circuits: `&&` stops on the first false and `||` on the first true, so the right operand is not evaluated when the left one decides the result. Every evaluation gets the built-in functions that `addBuiltins` in [`guard.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/guard/guard.go) installs: `address`, `len`, two-number `min` and `max`, `abs`, the string tests `contains`, `startsWith` and `endsWith`, `includes` for arrays, and `hasRole`, which looks for a role name in the `roles` list of a `user` binding. A function the caller supplies under the same name replaces the built-in. The marking aggregates are `tokens("p")`, the token count at exactly the place `p`, and four that take a place-ID prefix and range over every place whose ID starts with it: `sum` (the total of their tokens), `count` (how many of them hold at least one token), and `minOf` and `maxOf` (the smallest and largest count, 0 if no place matches). They are `MakeAggregates` in [`tokenmodel/guard/aggregate.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/guard/aggregate.go), read at commit `2a9a0e5` and not run, and [Appendix C: Model Format Reference](appendix-c-json-schema.md#objective-functions) lists them with examples. They are supplied when an expression is evaluated as an invariant, and a guard has them only if the caller passes them in.
 
 ### Guard vs. Invariant
 
@@ -214,7 +237,7 @@ The `brew` action consumes 2 water and 1 grounds, producing 1 coffee. The enabli
 
 An **inhibitor arc** is the opposite of a normal arc: it prevents a transition from firing when the source place *has* tokens, rather than when it doesn't. Drawn as an arc with a small circle instead of an arrowhead, an inhibitor arc from place $p$ to transition $t$ means "$t$ can only fire when $p$ is empty."
 
-Inhibitor arcs add expressiveness beyond standard Petri nets. They can test for zero, which basic Petri nets cannot do; that is enough to simulate a counter machine, so nets with inhibitor arcs are Turing-complete and reachability for them is undecidable. An inhibitor arc moves no tokens, so it has no entry in the incidence matrix: it is one of the contextual arcs of [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries), which sit outside the free structure the matrix describes. go-pflow's runtime generalizes the test with the arc's weight $w$: the transition is blocked while the place holds at least $w$ tokens, so weight 1 means "fire only when empty". Like weights, inhibitor arcs have no DSL syntax; in JSON they are `"type": "inhibitor"` on the arc (Appendix C).
+Inhibitor arcs add expressiveness beyond standard Petri nets. They can test for zero, which basic Petri nets cannot do; that is enough to simulate a counter machine, so nets with inhibitor arcs are in general Turing-complete and reachability for them is undecidable. An inhibitor arc moves no tokens, so it has no entry in the incidence matrix: it is one of the contextual arcs of [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries), which sit outside the free structure the matrix describes. go-pflow's runtime generalizes the test with the arc's weight $w$: the transition is blocked while the place holds at least $w$ tokens, so weight 1 means "fire only when empty". Like weights, inhibitor arcs have no DSL syntax; in JSON they are `"type": "inhibitor"` on the arc (Appendix C).
 
 Capacity limits are a common use. A buffer with maximum capacity 5 can also be built without one:
 
@@ -233,7 +256,7 @@ Capacity limits are a common use. A buffer with maximum capacity 5 can also be b
     (arc consume -> empty_slots)))
 ```
 
-This uses a complementary place (`empty_slots`) rather than an inhibitor arc, a common pattern that achieves the same effect while staying within the standard Petri net formalism. `produce` moves one token from `empty_slots` to `buffer` and `consume` moves it back, so with weight vector $y = (1, 1)$ over (`buffer`, `empty_slots`) we have $y^\top C = 0$, and the P-invariant $M(\text{buffer}) + M(\text{empty\_slots}) = 5$ holds in every reachable marking. That is derived from the four arcs by hand.
+This uses a complementary place (`empty_slots`) rather than an inhibitor arc, a common pattern that achieves the same effect while staying within the standard Petri net formalism. `produce` moves one token from `empty_slots` to `buffer` and `consume` moves it back, so with weight vector $y = (1, 1)$ over (`buffer`, `empty_slots`) we have $y^T C = 0$, and the P-invariant $M(\text{buffer}) + M(\text{empty\_slots}) = 5$ holds in every reachable marking. That is derived from the four arcs by hand.
 
 ## Tokens vs. Data
 
@@ -257,7 +280,7 @@ Typed containers holding structured data — maps, records, scalar values. This 
 - Data arcs move a value between entries; the container itself is never consumed
 - Types are declared (`map[address]uint256`, `bool`, `string`) but stored as written; neither the parser nor validation checks them
 
-A data state holds a value, not a count. The `balances` place in the ERC-20 schema holds a map from addresses to amounts. When the runtime executes an action with bindings ([`runtime.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/runtime.go), `applyDataArc`), an input data arc subtracts the bound value — `amount`, unless `:value` names another binding — from the entry its `:keys` select, and an output data arc adds it. So `transfer` subtracts `amount` from `balances[from]` and adds it to `balances[to]`. A data input never blocks enablement: whether there is enough to move is the guard's job, which is why `transfer` carries `balances[from] >= amount`.
+A data state holds a value, not a count, and that value is state outside the marking of [Chapter 1](ch01-why-petri-nets.md) and [Chapter 2](ch02-mathematics-of-flow.md), which holds token counts only. The `balances` place in the ERC-20 schema holds a map from addresses to amounts. When the runtime executes an action with bindings ([`runtime.go`](https://github.com/pflow-xyz/go-pflow/blob/main/tokenmodel/runtime.go), `applyDataArc`), an input data arc subtracts the bound value — `amount`, unless `:value` names another binding — from the entry its `:keys` select, and an output data arc adds it. So `transfer` subtracts `amount` from `balances[from]` and adds it to `balances[to]`. A data input never blocks enablement: whether there is enough to move is the guard's job, which is why `transfer` carries `balances[from] >= amount`.
 
 The combination of TokenState and DataState lets you model systems where both control flow (tokens tracking "where we are") and data transformations (balances, permissions, configuration) matter. A workflow token tracks the order through `pending → confirmed → shipped`. Data states track the order's contents, the customer's address, the payment amount.
 
@@ -311,11 +334,11 @@ This is **assume-guarantee reasoning**: each component is verified in isolation,
 
 The flattened net does not depend on the order in which subnets and links are declared. `TestFlattenAssociativity` checks this on a chain of three subnets, swapping the order of the links and of the subnets and comparing the results.
 
-Composition here is a gluing, which is why the order does not matter. With no links the composite is the disjoint sum of the subnets; each link then glues along a boundary. A TokenLink or a DataLink identifies two places, an EventLink identifies two transitions, and a GuardLink identifies nothing, lowering to an inhibitor arc or a guard instead. In the vocabulary of [Appendix E](appendix-e-categorical-foundations.md#net-types-as-sub-smcs) the composite is a pushout, not a coproduct, built as a quotient by the equivalence the links generate.
+Composition here is a gluing, which is why the order does not matter. With no links the composite is the disjoint sum of the subnets; each link then glues along a boundary. A TokenLink or a DataLink identifies two places, an EventLink identifies two transitions, and a GuardLink identifies nothing, lowering to an inhibitor arc or a guard instead. In plain words the composite is the subnets side by side, with the places or transitions that an EventLink, a DataLink or a TokenLink joins made one; in the vocabulary of [Appendix E](appendix-e-categorical-foundations.md#net-types-as-sub-smcs) it is a pushout, not a coproduct, built as a quotient by the equivalence the links generate.
 
 One of the link rules refuses a bundle and names its own repair. A DataLink is read-only observation, so go-pflow rejects one whose observer has an ordinary arc on the observed place (`E_DATALINK_CONSUMES`), and the message says to express the dependency as a read arc (`tokens >= n`), an inhibitor arc or a guard. `FlattenWithMap` validates before it builds anything, so such a bundle does not flatten, and `TestDataLinkRejectsConsumingArc` pins the case. Unlike a check the caller can leave unset, such as the guard evaluator of the runtime above, the rule holds for every composite go-pflow flattens, and its error points at the fix. Its reach is the validator's own rules: it does not say that a bundle means what its author intended.
 
-Composition is not monotonic. Adding an *unlinked* schema is the monoidal product — the two nets share nothing, so each behaves exactly as it did alone. But adding a *link* restricts. An EventLink is a rendezvous: the fused transition fires only when every participant is enabled, so `inventory.reserve` can no longer fire whenever stock exists — it must wait for an order to confirm. A GuardLink gates by construction. A TokenLink introduces a shared place that constrains its consumers. Each of these removes behavior rather than adding it. In the example above the restriction can be counted by hand. Inventory alone can reach every marking whose three counts are non-negative and sum to 10, and there are $\binom{12}{2} = 66$ of them. Composed with Orders, `reserve` fires only with `confirm` and `ship_out` only with `ship`, each at most once, so the composite reaches 3 markings. `TestEventLinkRestrictsBehavior` checks that the composed count is smaller and logs both; run at the commit above, it logged `inventory alone: 66 states; composed: 3 states`, which matches the hand count.
+Composition is not monotonic. Adding an *unlinked* schema just sets the two nets side by side (the monoidal product of Appendix E) — they share nothing, so each behaves exactly as it did alone. But adding a *link* restricts. An EventLink is a rendezvous: the fused transition fires only when every participant is enabled, so `inventory.reserve` can no longer fire whenever stock exists — it must wait for an order to confirm. A GuardLink gates by construction. A TokenLink introduces a shared place that constrains its consumers. Each of these removes behavior rather than adding it. In the example above the restriction can be counted by hand. Inventory alone can reach every marking whose three counts are non-negative and sum to 10, and there are $\binom{12}{2} = 66$ of them. Composed with Orders, `reserve` fires only with `confirm` and `ship_out` only with `ship`, each at most once, so the composite reaches 3 markings. `TestEventLinkRestrictsBehavior` checks that the composed count is smaller and logs both; run at the commit above, it logged `inventory alone: 66 states; composed: 3 states`, which matches the hand count.
 
 What survives an EventLink is **refinement**: every firing sequence of the composite, projected onto a component's transitions, is a firing sequence of that component alone. `TestProjectionRefinement` checks the marking form of this on the Orders + Inventory bundle: every reachable composite marking, projected onto Orders, is reachable in Orders alone. Refinement is what assume-guarantee needs, and it is what preserves *safety* — invariants, mutual exclusion, conservation. It does not preserve *liveness*: a component that could always eventually fire may, once linked, wait forever on a partner. Links that fuse places (TokenLinks, DataLinks) give a weaker guarantee, because the other side can add or remove tokens in the shared place (with a DataLink only the observed side can, since the observer may only read it); there a component's conservation law carries over only when the other side has an invariant that agrees with it on the shared places. Appendix E, [Composition Preserves Safety, Not Liveness](appendix-e-categorical-foundations.md#composition-preserves-safety-not-liveness), states both cases with their evidence.
 
@@ -349,3 +372,15 @@ schema, err := dsl.ParseSchema(`
 The `ParseSchema` function runs the full pipeline — lexing, parsing, interpretation, and validation — returning an executable schema or an error. `decrement` needs no guard: its input arc already requires a token in `count`, so starting from 10 it is enabled exactly ten times, after which `count` is 0, `done` is 10 and `Execute("decrement")` returns `ErrActionNotEnabled`. Every firing moves one token from `count` to `done`, so `count + done == 10` throughout. This counter is a sketch for this chapter, not a test in go-pflow. We ran it against go-pflow commit `2a9a0e5` through `tokenmodel.NewRuntime`: `Execute("decrement")` succeeded ten times and then returned `ErrActionNotEnabled`, with `count` at 0 and `done` at 10, as derived above.
 
 [Chapter 6: Game Mechanics — Tic-Tac-Toe](ch06-game-mechanics.md) uses this package directly, writing tic-tac-toe in its Go struct-tag form; the other application chapters present their models in other notations, and each of them comes down to the places, transitions, arcs and guards defined here. The guard and the inhibitor arc are the part that falls outside the incidence matrix of [Chapter 2](ch02-mathematics-of-flow.md) and [Chapter 3](ch03-discrete-to-continuous.md), which is where [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) draws the contextual boundary.
+
+## Which Notation When
+
+The notations of this book write the same kind of net by different routes, and they are not interchangeable: the DSL of this chapter has no syntax for weights or inhibitor arcs, and a JSON model that has them cannot in general be written back as DSL ([Appendix B](appendix-b-token-grammar.md#equivalence-with-json)). The table says which to reach for.
+
+| You want to | Write it as | Where |
+|---|---|---|
+| draw a net and fire it by hand | the visual editor | [Chapter 17](ch17-visual-editor.md) |
+| describe a system in plain language | words, given to an AI assistant that is connected to pflow.xyz and builds the net with the connector's tools | [Chapter 18](ch18-code-generation.md) |
+| use weights or inhibitor arcs, or exchange a model between tools | the JSON model format | [Appendix C](appendix-c-json-schema.md) |
+| build or run a net from Go code | go-pflow's `petri` package and its builder | [Chapter 19](ch19-go-pflow-library.md); [Chapter 5](ch05-resource-modeling.md) builds the coffee shop with it |
+| state guards, typed data and constraints as text | the token language | this chapter; [Appendix B](appendix-b-token-grammar.md) |

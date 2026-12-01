@@ -1,6 +1,6 @@
 # Biochemistry — Enzyme Kinetics
 
-**Learning objective**: See a reaction written as places and transitions produce its rate equations and two conservation laws without anyone typing them, and see where Michaelis-Menten enters.
+**Learning objective**: See a reaction written as places and transitions give its rate equations and two conservation laws without anyone typing them, and where Michaelis-Menten enters.
 
 The previous chapters applied the continuous semantics of [Chapter 3: From Discrete to Continuous](ch03-discrete-to-continuous.md) to domains that borrowed it — resource flows, games, puzzles, optimization. This chapter returns to the domain that rate law came from: chemistry. Enzyme kinetics is the study of how enzymes catalyze reactions, and the Michaelis-Menten equation is its central rate law.
 
@@ -41,11 +41,11 @@ The curves in the lower half are generated, not drawn: `examples/ch09-enzyme-kin
 
 The arc structure encodes the chemistry directly. `bind` consumes a free enzyme, and both `unbind` and `catalyze` give one back. The enzyme is not an input of `catalyze`; it is a catalyst because every path out of `complex` returns it.
 
-The net is a model with a content ID. Its JSON-LD is `examples/ch09-enzyme-kinetics/enzyme-s100.jsonld` in the book's repository: the four places and three rates above, and nine arcs, all of weight 1 (pflow.xyz's format keeps four colour slots per place, and this net uses one per place). Its content ID, which we recomputed with the `pflow_cid` tool by the recipe in [Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md#how-pflow-seals-a-model), is `z4EBG9jAG3S1vTMQyn5p4QBpXESRvSBJoKMdfe8CJE2yYiMQ9jk`. It is not stored on pflow.xyz, so there is no page for that ID. The public net you can open is the [Enzyme Kinetics example on pflow.xyz](https://pflow.xyz/?cid=z4EBG9j1aMiBny6hgTAKFXfXxTASCD5vT6NVY3opfQx4FfBf42a) (source: [`examples/landing/enzyme-kinetics.jsonld`](https://github.com/pflow-xyz/pflow-xyz/blob/main/examples/landing/enzyme-kinetics.jsonld)). It has the same four places and the same nine weight-1 arcs, but it starts from 50 substrate and stores no rate constants, so its curves are not the ones in this chapter.
+The net is a model with a content ID. Its JSON-LD is `examples/ch09-enzyme-kinetics/enzyme-s100.jsonld` in the book's repository: the four places and three rates above, and nine arcs, all of weight 1 (pflow.xyz's format keeps four colour slots per place, and this net uses one per place). Its content ID, which we recomputed with the `pflow_cid` tool by the recipe in [Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md#how-pflow-seals-a-model), is `z4EBG9jAG3S1vTMQyn5p4QBpXESRvSBJoKMdfe8CJE2yYiMQ9jk`. It is not stored on pflow.xyz, so there is no page for that ID. The public net you can open is the [Enzyme Kinetics example on pflow.xyz](https://pflow.xyz/?cid=z4EBG9j1aMiBny6hgTAKFXfXxTASCD5vT6NVY3opfQx4FfBf42a) (source: [`examples/landing/enzyme-kinetics.jsonld`](https://github.com/pflow-xyz/pflow-xyz/blob/38060b45a64dc8bb23ec778dc9a1ac7c9b4ec70d/examples/landing/enzyme-kinetics.jsonld), pinned to the commit we read; `main` held the same file when we looked). It has the same four places and the same nine weight-1 arcs, but it starts from 50 substrate and stores no rate constants, so its curves are not the ones in this chapter. The file and the stored net both carry an `author` block, and the id on that page, which is also the file's own `@id`, is the CID of the net without the block; sealing the file as it stands, block included, gives `z4EBG9jANVP5ZZDDWzQ3j9Z5CfG3UNYUAma89X7d8TVJiVA3EzW`. We computed both with `pflow_cid`, so a reader who applies the recipe to this file gets the second id and not the one in the link.
 
 ### In Code
 
-The same net in go-pflow's builder API ([`petri/builder.go`](https://github.com/pflow-xyz/go-pflow/blob/v0.36.0/petri/builder.go), v0.36.0). There is no enzyme example in go-pflow's `examples/`, so this snippet is not a file in the repository and has not been run:
+The same net in go-pflow's builder API ([`petri/builder.go`](https://github.com/pflow-xyz/go-pflow/blob/v0.36.0/petri/builder.go), v0.36.0). There is no enzyme example in go-pflow's `examples/`, so this snippet is not a file in the repository. We compiled it against v0.36.0 and, with a call to the solver added (`solver.Tsit5()`, the default options, $t = 30$), ran it; it returns the same final state as the engine readouts under Simulation Readouts (free substrate 26.490, free enzyme 6.802, complex 3.198, product 70.312):
 
 ```go
 net, rates := petri.Build().
@@ -128,12 +128,12 @@ The pflow.xyz engine, go-pflow's Tsit5 solver behind the `pflow_simulate` tool, 
 
 | Readout | Value | What It Is |
 |------------|---------------|---------------|
-| Time to 50% conversion | 17.3 s | First time free substrate falls to half its initial value |
+| Time for free substrate to halve | 17.3 s | First time free substrate falls to half its initial value; about 45 is product by then and about 5 is still bound in the complex |
 | Peak reaction rate | 2.95 | Largest $d[P]/dt = k_{cat} [ES]$, reached at about $t = 3.1$ s |
 | Final yield | 70.3% | Product as a percentage of initial substrate at $t = 30$ |
 | $K_m$ / $V_{max}$ | 60 / 5.0 | Computed from the rate constants, not measured from the run |
 
-The first three come out of the integration; the last row is the two formulas. The two conservation sums of the next section stay constant in the RK4 run to within $10^{-12}$.
+The first three come out of the integration; the last row is the two formulas. The two conservation sums of the next section stay constant to within $10^{-12}$ at every one of the RK4 run's 30,001 samples; `rk4.py` prints the largest drifts, 4.3e-14 and 7.7e-13.
 
 The peak can be checked by hand. Since $d[P]/dt = k_{cat} [ES]$ and $[ES]$ can never exceed the 10 enzyme molecules, the peak rate is bounded by $V_{max} = 5$. The Michaelis-Menten approximation gives a closer estimate: at $[S] = 100$ it predicts $5 \times 100 / 160 \approx 3.1$, and free substrate only falls from there. A peak of about 2.95 sits just under that estimate, as expected when some substrate is already tied up in complex by the time the rate peaks. The bound and the estimate are derivations; the 2.95 is from the run.
 
@@ -149,7 +149,7 @@ $$[E] + [ES] = [E]_{total} = 10$$
 
 Free enzyme plus bound enzyme always equals the initial enzyme count. Nothing in the model states this as a constraint; it follows from the arcs. The enzyme circulates through `enzyme → complex → enzyme` but never leaves the system.
 
-Check via P-invariant: the weight vector $w = [0, 1, 1, 0]$ (for places [substrate, enzyme, complex, product]) satisfies $w^T \cdot C = \vec{0}$:
+Check via P-invariant: the weight vector $y = [0, 1, 1, 0]$ (for places [substrate, enzyme, complex, product]) satisfies $y^T \cdot C = \vec{0}$:
 
 - `bind` column: $0(-1) + 1(-1) + 1(+1) + 0(0) = 0$
 - `unbind` column: $0(+1) + 1(+1) + 1(-1) + 0(0) = 0$
@@ -159,13 +159,13 @@ Check via P-invariant: the weight vector $w = [0, 1, 1, 0]$ (for places [substra
 
 $$[S] + [ES] + [P] = [S]_{initial} = 100$$
 
-Substrate is either free, bound in complex, or converted to product. The weight vector is $w = [1, 0, 1, 1]$:
+Substrate is either free, bound in complex, or converted to product. The weight vector is $y = [1, 0, 1, 1]$:
 
 - `bind` column: $1(-1) + 0(-1) + 1(+1) + 1(0) = 0$
 - `unbind` column: $1(+1) + 0(+1) + 1(-1) + 1(0) = 0$
 - `catalyze` column: $1(0) + 0(+1) + 1(-1) + 1(+1) = 0$
 
-Both checks above are by hand, against the nine arcs. We also ran the `pflow_invariants` tool on the net with content ID `z4EBG9jAG3S1vTMQyn5p4QBpXESRvSBJoKMdfe8CJE2yYiMQ9jk`. It returns the same two laws, $[E] + [ES] = 10$ and $[S] + [ES] + [P] = 100$, written per colour slot and valued at the initial marking, with trivial one-place invariants for the unused colour slots, and it reports the net structurally bounded. Because $w^T C = 0$, the exact ODE gives $d(w^T M)/dt = w^T C \, v(M) = 0$, so both sums are constant along every trajectory. They make a useful test: if $w^T M$ drifts in a simulation, an arc is missing, a weight is wrong, or the solver has a bug. go-pflow's solver tests make that check for small nets (`TestSolveConservation` in [`solver/solver_test.go`](https://github.com/pflow-xyz/go-pflow/blob/v0.36.0/solver/solver_test.go)), not for this one.
+Both checks above are by hand, against the nine arcs. We also ran the `pflow_invariants` tool on the net with content ID `z4EBG9jAG3S1vTMQyn5p4QBpXESRvSBJoKMdfe8CJE2yYiMQ9jk`. It returns the same two laws, $[E] + [ES] = 10$ and $[S] + [ES] + [P] = 100$, written per colour slot and valued at the initial marking, with trivial one-place invariants for the unused colour slots, and it reports the net structurally bounded. Because $y^T C = 0$, the exact ODE gives $d(y^T M)/dt = y^T C \, v(M) = 0$, so both sums are constant along every trajectory. They make a useful test: if $y^T M$ drifts in a simulation, an arc is missing, a weight is wrong, or the solver has a bug. go-pflow's solver tests make that check for small nets (`TestSolveConservation` in [`solver/solver_test.go`](https://github.com/pflow-xyz/go-pflow/blob/v0.36.0/solver/solver_test.go)), not for this one.
 
 ## Parameter Exploration and Sensitivity
 

@@ -1,3 +1,8 @@
+> **Status (2026-12):** this roadmap was written in 2026-08 and is kept as a record.
+> Read its present tense about `sim.pflow.xyz` as past: that hosted service was retired in
+> 2026-11 and Chapter 18 keeps the record of what it did. The book it feeds has since been
+> refocused (see `REFOCUS-2026-12.md`); the Metamodel claim below is unchanged.
+
 # Metamodel — Roadmap
 
 **Naming.** *Metamodel*, capitalized, is this project: the cross-cutting

@@ -30,7 +30,7 @@ CHAPTERS = pathlib.Path(__file__).resolve().parent / "chapters"
 MAX_DESC = 160
 # Pages whose opening paragraph does not describe the page.
 DESC_OVERRIDE = {
-    "appendix-d-glossary": "Definitions of the Petri net, ODE, token-language and zero-knowledge terms used throughout the book.",
+    "appendix-d-glossary": "Terms the book uses: nets and their analysis, content IDs and canonical text, the token language, BeatScript's grammar and cut, and proofs.",
 }
 OBJECTIVE = re.compile(r"^\*\*Learning objective\*\*:\s*(.+)$", re.M)
 

@@ -66,9 +66,10 @@ func TestRedirectTargetsAreInSitemap(t *testing.T) {
 }
 
 // Author identity, stamped on every HTML page through theme/head.hbs. The
-// strings are byte-identical across the six properties (pflow.xyz,
-// book.pflow.xyz, sim.pflow.xyz, beats.bitwrap.io, cdn.stackdump.com,
-// blog.stackdump.com); change them everywhere or nowhere.
+// strings are byte-identical across the live properties (pflow.xyz,
+// book.pflow.xyz, beats.bitwrap.io, cdn.stackdump.com, blog.stackdump.com;
+// sim.pflow.xyz carried them until it was retired); change them everywhere or
+// nowhere.
 var authorIdentity = []string{
 	`<meta name="author" content="Matt York">`,
 	`<link rel="me" href="https://github.com/stackdump">`,

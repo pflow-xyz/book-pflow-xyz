@@ -1,7 +1,8 @@
 # Sudoku with the rules written as ordinary input arcs; the puzzle is only a marking.
 # Exhaustive search over every firing sequence. Standard library only.
 # python3 check.py           the 4x4 sample: counts, rule sums, search
-# python3 check.py mutants   also delete each single row/column/block arc in turn (about a minute)
+# python3 check.py mutants   also delete each single row/column/block arc in turn (a few minutes: 2 min 19 s and 3 min 47 s wall, 101 s and 174 s CPU, in two runs of ours)
+# python3 check.py 9x9       the 30-clue 9x9 sample puzzle of go-pflow v0.36.0: counts and rule sums only, no search
 def rules(n, bs):
     """The net: places and transitions. No puzzle appears here."""
     blk = lambda r, c: (r // bs) * bs + c // bs
@@ -83,6 +84,17 @@ def mutants(m0, T, n, bs):
 
 if __name__ == "__main__":
     import sys
+    if "9x9" in sys.argv:
+        # The 30-clue puzzle of getSamplePuzzle(9) in go-pflow v0.36.0, examples/sudoku/cmd/main.go.
+        big = [[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],
+               [8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],
+               [0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]]
+        T, m0 = rules(9, 3), marking(big, 3)
+        print("clues", sum(v > 0 for row in big for v in row))
+        print("places", len(m0), "transitions", len(T), "arcs", sum(len(i) + len(o) for i, o in T.values()))
+        print("inputs per write transition:", sorted({len(i) for t, (i, o) in T.items() if t != "Solve"}))
+        print("rule sums (count, all preserved and equal to 1):", rule_sums(m0, T, 9, 3))
+        sys.exit()   # counts and sums only: no search of the 9x9 state space
     puz = [[1,0,0,0],[0,0,2,0],[0,3,0,0],[0,0,0,4]]
     T, m0 = rules(4, 2), marking(puz, 2)
     print("places", len(m0), "transitions", len(T), "arcs", sum(len(i) + len(o) for i, o in T.values()))

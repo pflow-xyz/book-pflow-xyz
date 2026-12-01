@@ -7,7 +7,6 @@ book-pflow-xyz/
 ├── chapters/          # Markdown chapter files
 ├── figures/           # SVG diagrams and images
 ├── examples/          # Standalone code examples referenced in text
-├── references/        # Bibliography and source material notes
 └── outline.md         # Master table of contents and chapter plan
 ```
 
@@ -30,7 +29,7 @@ Content draws from sibling projects in this workspace:
 | blog.stackdump.com | `~/Workspace/blog-stackdump-com/content/posts/` | ~45 blog posts; `metamodel.md` is the canonical Metamodel statement |
 | go-pflow | `~/Workspace/go-pflow/` | 60+ docs, 18 examples, research paper outline |
 | pflow-polyglot | `~/Workspace/pflow-polyglot/` | One model, five forms, golden trace (`FORMS.md`) |
-| sim-pflow-xyz | `~/Workspace/sim-pflow-xyz/` | Business-operations instance (*The Model Is the App*). **Retired**: sim.pflow.xyz answers 301 to pflow.xyz and its API answers 410 (observed 2026-11-30). Private repo: describe it in the past tense and cite tools and routes, not file links. The live tool surface is `https://pflow.xyz/mcp` (list at `https://pflow.xyz/llms.txt`) |
+| sim (hosted service) | private source | **Retired**: sim.pflow.xyz answers 301 to pflow.xyz and its API answers 410 (observed 2026-11-30). Describe it in the past tense and cite tools and routes, never files. The live tool surface is `https://pflow.xyz/mcp` (list at `https://pflow.xyz/llms.txt`) |
 | stackdump/beatscript | github.com/stackdump/beatscript (public; code MIT, programs and docs CC0) | The BeatScript language, grammar (`crates/djlive/grammar.ebnf`), `docs/BEATSCRIPT.md`, the nets-all-the-way-down design and its phase-1 proof. Chapters 21 and 22. The Blocks crate was on unmerged branches when Chapter 22 was written: describe it as in progress and link nothing on a branch |
 | val (the factory) | private | Chapter 23 describes it as the author's own account, *a description, not a receipt*. Name no tool, file, host, run, figure or private repository. Repoint to receipts only if val is open-sourced |
 
@@ -57,11 +56,12 @@ grammar, cut and drift test (Chapter 22). House rules that follow:
 - Say what a machine checked and what is only stated. Work that is unmerged,
   designed but not built, or private is labelled as such and never linked as
   if stable.
-- Public, reuse-permitted sources only; nothing from an employer; never name
-  or link the retired private generator repository, and never treat
+- Public, reuse-permitted sources only; nothing proprietary. Never name or
+  link the retired private generator repository, and never treat
   sim.pflow.xyz as live.
-- Every chapter carries exactly one `**Learning objective**:` line;
-  `seo-postprocess.py` turns it into the page description.
+- Every numbered chapter carries exactly one `**Learning objective**:` line;
+  `seo-postprocess.py` turns it into the page description (the preface and
+  appendices use their opening sentences or an override in that script).
 - A chapter number in prose must match the sidebar number, which is the
   position in `SUMMARY.md`; filenames carry the same number. When chapters
   move, add `redirects.json` entries (no chains) and update the two tests that

@@ -16,7 +16,7 @@ Second, the state space explodes. The reachability set $R(M_0)$ grows combinator
 
 Third, individual identity is usually irrelevant. Discrete simulation tracks which specific token moved where. But for capacity planning, bottleneck analysis, or throughput estimation, you don't care about Patient 47. You care about how many patients are waiting, on average, and how fast the queue drains. Tracking individuals is expensive bookkeeping for information you don't need.
 
-The continuous approach addresses all three. Tokens become real numbers — concentrations, not counts. Transitions fire continuously at rates determined by the current state. The evolution of the system is described by a set of ordinary differential equations (ODEs), one per place, and the cost of solving them does not grow with the number of tokens the way event-by-event simulation does.
+The continuous approach addresses all three. Tokens become real numbers — concentrations, not counts. Transitions fire continuously at rates determined by the current state. The evolution of the system is described by a set of ordinary differential equations (ODEs), one per place, and the cost of solving them depends on the number of places and on how quickly the rates change the marking, not on the number of tokens as such. The qualification matters: with product rate laws, very large token counts can make the system stiff, and [Chapter 5](ch05-resource-modeling.md#time-units-and-a-run-that-fails-quietly) shows a run that fails without saying so.
 
 ## Mass-Action Kinetics
 

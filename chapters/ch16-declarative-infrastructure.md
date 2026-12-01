@@ -47,7 +47,7 @@ The two readers are not the only views. The server's SVG renderer ([Chapter 17](
 
 The pflow.xyz context, served at `https://pflow.xyz/schema` from [`public/schema`](https://github.com/pflow-xyz/pflow-xyz/blob/main/public/schema) in the pflow-xyz repository, has this history there:
 
-| Commit date | Terms added |
+| Commit date (UTC) | Terms added |
 |------|------------|
 | 2025-10-24 (first version in the repository) | `PetriNet`, `Place`, `Transition`, `Arrow`; marking and layout terms (`initial`, `capacity`, `weight`, `inhibitTransition`, `x`, `y`); the seal vocabulary (`PetriNetSeal`, `InvariantClaim`, `Signature`, `PetriRuntime`, `TransitionFireEvent`) |
 | 2026-02-06 | net types (`WorkflowNet`, `ResourceNet`, `GameNet`, `ComputationNet`, `ClassificationNet`) and composition (`CompositeNet`, `links`, `DataLink`, `EventLink`, `TokenLink`, `GuardLink`); then `claim` and `bound` for invariant claims |
@@ -89,7 +89,7 @@ Canonicalization supplies identity. URDNA2015 gives isomorphic RDF graphs the sa
 A model created in the pflow.xyz visual editor (JavaScript) can be:
 1. Saved as JSON-LD with `@context: "https://pflow.xyz/schema"`
 2. Loaded by go-pflow for ODE simulation and analysis
-3. Converted by go-pflow's `parser.ModelFromJSON` into the `metamodel.Model` that go-pflow's analysis and composition code works on ([Chapter 18: From Description to Checked Model](ch18-code-generation.md))
+3. Converted by go-pflow's `parser.ModelFromJSON` into the `metamodel.Model` that go-pflow's analysis and composition code works on ([Chapter 19: The go-pflow Library](ch19-go-pflow-library.md#two-shapes-one-converter); the format itself is in [Appendix C: Model Format Reference](appendix-c-json-schema.md))
 4. Sealed with a content-addressed CID for immutable reference ([Chapter 15](ch15-identity-content-ids.md))
 5. Shared via URL, embedded in a page as a `<petri-view>` element, or stored under its CID (the three example nets in pflow-xyz's [`examples/`](https://github.com/pflow-xyz/pflow-xyz/tree/main/examples) directory are stored under file names that are their CIDs, the same values `parity/golden.json` records for the coffee-shop, net-a and net-b fixtures)
 
