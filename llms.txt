@@ -31,7 +31,7 @@ and Part IV for the tooling. The full text in one file is at
 
 ## Part I: Foundations
 
-- [Why Petri Nets?](https://book.pflow.xyz/ch01-why-petri-nets.html): what
+- [A Model You Can Check](https://book.pflow.xyz/ch01-why-petri-nets.html): what
   breaks in flowcharts, state machines and ad-hoc models, and what a
   bipartite graph with tokens fixes (concurrency, conservation, analysis)
 - [The Mathematics of Flow](https://book.pflow.xyz/ch02-mathematics-of-flow.html):
@@ -62,44 +62,64 @@ and Part IV for the tooling. The full text in one file is at
 - [Complex State Machines — Texas Hold'em](https://book.pflow.xyz/ch10-complex-state-machines.html):
   multi-player, multi-phase systems with roles and guards
 
-## Part III: Advanced Topics
+## Part III: A Net, Read Other Ways
 
 - [Process Mining](https://book.pflow.xyz/ch11-process-mining.html):
   discovering nets from event logs, conformance checking, prediction
-- [Zero-Knowledge Proofs](https://book.pflow.xyz/ch12-zero-knowledge-proofs.html):
-  proving a transition fired validly without revealing the marking (gnark,
-  MiMC, hand-built circuits)
-- [Topology-Driven Verification](https://book.pflow.xyz/ch13-topology-driven-verification.html):
-  generating ZK circuits automatically from net topology with petrigen
-- [On-Chain ZK Verification](https://book.pflow.xyz/ch14-on-chain-verification.html):
+- [A Firing, Proved — Zero-Knowledge Proofs](https://book.pflow.xyz/ch12-zero-knowledge-proofs.html):
+  proving a transition fired validly without revealing the marking, as one
+  derived artifact of a net
+- [Rates from Topology, and What Belongs in the Marking](https://book.pflow.xyz/ch13-topology-driven-verification.html):
+  rate constants read from graph connectivity, integer reduction, and the
+  rule for what state goes in the net
+- [On-Chain Verification](https://book.pflow.xyz/ch14-on-chain-verification.html):
   guards and invariants as arithmetic constraints, Merkle-committed state,
   Solidity verifiers
-- [Exponential Weights and Scoring Systems](https://book.pflow.xyz/ch15-exponential-weights.html):
-  power-of-2 arc weights to encode scoring and ranking in net structure
-- [Declarative Infrastructure](https://book.pflow.xyz/ch16-declarative-infrastructure.html):
-  JSON-LD, semantic vocabularies, and content addressing (CIDs) that make
-  nets self-describing and composable across tools
 
-## Part IV: Building with pflow
+## Part IV: Models as Values
+
+- [Identity — What a Content ID Names](https://book.pflow.xyz/ch15-identity-content-ids.html):
+  how pflow seals a model and BeatScript names a program, what the name
+  promises and what it does not
+- [Declarative Infrastructure](https://book.pflow.xyz/ch16-declarative-infrastructure.html):
+  JSON-LD, semantic vocabularies and declare-then-derive: nets that are
+  self-describing and composable across tools
+
+## Part V: Building with pflow
 
 - [The Visual Editor — pflow.xyz](https://book.pflow.xyz/ch17-visual-editor.html):
   designing nets interactively, how the drawing maps to the formalism,
   export/import
-- [sim.pflow.xyz — From Description to Checked Model](https://book.pflow.xyz/ch18-code-generation.html):
-  a content-addressed model run as seeded what-if scenarios, diagnosed,
-  verified and published, on go-pflow's engines
+- [From Description to Checked Model](https://book.pflow.xyz/ch18-code-generation.html):
+  from a plain-language description to a checked, re-runnable model, and what
+  each check does and does not reach
 - [The go-pflow Library](https://book.pflow.xyz/ch19-go-pflow-library.html):
-  package layout, builder API, solver configuration, state machines and
-  workflows
+  the engine behind the tools: composition, solver configuration, and where
+  higher-level abstractions lower to nets
 - [Dual Implementation and Verification](https://book.pflow.xyz/ch20-dual-implementation.html):
-  Go/JS parity, event sourcing, and state roots as proof of an unambiguous
-  specification
+  parity across implementations, event sourcing, and golden files that make
+  disagreement fail the build
+
+## Part VI: A Second Language on the Same Nets
+
+- [BeatScript — A Language on the Same Nets](https://book.pflow.xyz/ch21-beatscript-language-on-nets.html):
+  music as canonical text that compiles to nets, one CID per program, and the
+  text/net duality made concrete
+- [One Grammar, Many Views — The Syntax Graph and Its Cut](https://book.pflow.xyz/ch22-grammar-syntax-graph-cut.html):
+  reading a grammar as a graph, choosing a cut, and generating a block editor
+  whose rules cannot drift from the grammar
+
+## Part VII: The Factory
+
+- [The Factory — Declare, Derive, Recover](https://book.pflow.xyz/ch23-the-factory.html):
+  how one designer's development loop is built from declared data, pure
+  decisions and automatic recovery (a description, not a receipt)
 
 ## Epilogue
 
-- [What the Abstraction Sits On](https://book.pflow.xyz/ch21-epilogue.html):
-  the layered architecture the book actually built, the six applications
-  seen as net types, and open problems
+- [What the Abstraction Sits On](https://book.pflow.xyz/ch24-epilogue.html):
+  the layered architecture the book built, the categorical bedrock, and what
+  stays open
 
 ## Appendices
 

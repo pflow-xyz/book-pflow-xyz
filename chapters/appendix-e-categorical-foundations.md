@@ -121,7 +121,7 @@ Every executing model in this book carries three kinds of data, and each has a t
 
 **The present is the boundary.** The marking is simultaneously the output of accumulation and the argument to every guard. Change it and a different past is relevant and a different future is enabled. Chapter 6 shows the split on a net small enough to see whole: history places past, board and turn places present, the eighteen move transitions and their enabling conditions future. (Tic-tac-toe has no guards in the contextual sense; its future is plain enabledness.)
 
-This is where the categorical reading stops and the Metamodel reading (Chapter 21) begins. The SMC is structure without execution. Execution is the same document read with tenses — and because all three tenses are data in that one document, two implementations that disagree about any of them can be caught by a byte-for-byte trace comparison (the golden trace of Chapter 20) wherever the trace exercises the disagreement, rather than by argument.
+This is where the categorical reading stops and the Metamodel reading (Chapter 24) begins. The SMC is structure without execution. Execution is the same document read with tenses — and because all three tenses are data in that one document, two implementations that disagree about any of them can be caught by a byte-for-byte trace comparison (the golden trace of Chapter 20) wherever the trace exercises the disagreement, rather than by argument.
 
 ## Net Types as Sub-SMCs
 

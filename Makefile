@@ -16,17 +16,21 @@ CHAPTERS = chapters/preface.md \
 	chapters/ch12-zero-knowledge-proofs.md \
 	chapters/ch13-topology-driven-verification.md \
 	chapters/ch14-on-chain-verification.md \
-	chapters/ch15-exponential-weights.md \
+	chapters/ch15-identity-content-ids.md \
 	chapters/ch16-declarative-infrastructure.md \
 	chapters/ch17-visual-editor.md \
 	chapters/ch18-code-generation.md \
 	chapters/ch19-go-pflow-library.md \
 	chapters/ch20-dual-implementation.md \
-	chapters/ch21-epilogue.md \
+	chapters/ch21-beatscript-language-on-nets.md \
+	chapters/ch22-grammar-syntax-graph-cut.md \
+	chapters/ch23-the-factory.md \
+	chapters/ch24-epilogue.md \
 	chapters/appendix-a-solver-reference.md \
 	chapters/appendix-b-token-grammar.md \
 	chapters/appendix-c-json-schema.md \
-	chapters/appendix-d-glossary.md
+	chapters/appendix-d-glossary.md \
+	chapters/appendix-e-categorical-foundations.md
 
 # mdBook → HTML site
 book:

@@ -34,8 +34,12 @@ func TestChapterStem(t *testing.T) {
 }
 
 func TestChapterExists(t *testing.T) {
-	if !chapterExists("ch15-exponential-weights") {
-		t.Error("ch15-exponential-weights should exist")
+	if !chapterExists("ch15-identity-content-ids") {
+		t.Error("ch15-identity-content-ids should exist")
+	}
+	// The old exponential-weights chapter was merged into ch13 and its URL redirects.
+	if chapterExists("ch15-exponential-weights") {
+		t.Error("ch15-exponential-weights should not exist (merged into ch13)")
 	}
 	if chapterExists("ch13-exponential-weights") {
 		t.Error("ch13-exponential-weights should not exist")
