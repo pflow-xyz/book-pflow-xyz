@@ -1,10 +1,12 @@
 # Game Mechanics — Tic-Tac-Toe
 
-**Learning objective**: Encode board positions, turns, and win conditions as token flow; use ODE simulation for move evaluation without game-specific heuristics.
+**Learning objective**: Encode board positions, turns, and win conditions as token flow; use ODE simulation for move evaluation without game-specific heuristics, and find where that evaluation needs an exact search behind it.
 
 The coffee shop modeled resources — fungible tokens flowing through recipes. This chapter models a game — structured tokens encoding board state, turn order, move history, and win detection. The Petri net is the same formalism, but the pattern is fundamentally different: a **GameNet** instead of a ResourceNet.
 
 The claim this chapter tests is that strategic value can be read from model topology. We don't code "prefer the center." The Petri net's structure — which positions participate in more winning patterns — produces that preference through the ODE dynamics. Blocking is where the claim starts to fail, and the second half of the chapter is about that boundary and what closes it.
+
+A second thread runs through the chapter: which rules the net holds as structure and which sit in a program beside it. The turn control section runs that question on a real example, and the last sections end with one declared net from which the evaluator, the referee and an exact player are all derived.
 
 ## The Board as Places
 
@@ -20,14 +22,11 @@ The naming convention is `P{row}{col}`, zero-indexed. `P00` is the top-left corn
 
 When a player claims a cell, the token is consumed from the position place. An empty place ($M(P_{ij}) = 0$) means the cell is occupied. This is the enabling condition in action: a move transition for cell $(i,j)$ requires $M(P_{ij}) \geq 1$. Once the token is consumed, no other transition can claim that cell. The bipartite structure of the Petri net enforces the rule "you can't play in an occupied cell" without any conditional logic.
 
-## Turn Control via Mutual Exclusion
+## Turn Control: A Constraint and a Check
 
-Tic-tac-toe alternates between X and O. A single place `Next` controls whose turn it is:
+Tic-tac-toe alternates between X and O. The first net of this chapter says so with a single place, `Next`, and that encoding enforces less than it appears to.
 
-- `Next = 0` means X's turn
-- `Next = 1` means O's turn
-
-Each X move transition produces a token into `Next`:
+In the 30-place net `Next` is a one-bit turn marker: 0 means X's turn, 1 means O's. Each X move transition produces a token into `Next`:
 
 ```
 P_ij  -->  PlayX_ij  -->  X_ij
@@ -41,9 +40,22 @@ Next  -->  PlayO_ij  -->  O_ij
 P_ij  -->
 ```
 
-X goes first (Next starts at 0, so O transitions are blocked). After X plays, Next becomes 1, enabling O. After O plays, Next returns to 0. The alternation is structural — no turn counter, no modular arithmetic, just a token bouncing between "available" and "consumed."
+X goes first (`Next` starts at 0, so O transitions are blocked). After X plays, `Next` becomes 1, enabling O. After O plays, `Next` returns to 0.
 
-This is the same mutual exclusion pattern from the traffic intersection in Chapter 1. The `Next` token is a shared resource that enforces sequential access, exactly like the shared token that prevents both lights from being green simultaneously.
+Only O's moves read `Next`, though. An X move needs only its cell token, so nothing stops X from moving twice. We ran this on go-pflow's public model of the net (v0.23.1, `examples/tictactoe/metamodel`; the DSL lowers the first letter of each name, so the runtime's IDs are `playX00` and `next`). After `playX00`, `playX01` is still enabled, and after three X moves with no O move `Next` holds 3. An exhaustive search of the move layer from the starting marking, collectors left unfired, reaches 11,411 markings; in 5,365 of them X has more than one mark more than O (up to nine), and the other 6,046 are the boards that alternating play can produce. `Next` counts X's moves minus O's: a semaphore that gates O and leaves X free, and not a lock.
+
+In the public example it is the game driver that alternates the turns. `game.go` keeps a `currentTurn` field, flips it after every move, and writes `Next` as 1 or 0 straight into the marking, so the host program and not the net enforces alternation. That is a check, a rule held in code beside the model, and any other program that fires the same net can skip it.
+
+The tournament net of the later sections encodes the turn with two places instead, `x_turn` (one token at the start) and `o_turn` (none). An X move consumes `x_turn` and produces `o_turn`; an O move does the reverse:
+
+```
+x_turn + P_ij  -->  PlayX_ij  -->  X_ij + o_turn
+o_turn + P_ij  -->  PlayO_ij  -->  O_ij + x_turn
+```
+
+Every move now hands the one turn token to the other player, which is the device of the shared `Intersection_Free` token in [Chapter 1](ch01-why-petri-nets.md), where `Intersection_Free + Green_A + Green_B = 1`. A tool can confirm it here: on the tournament net, `pflow_invariants` returns `x_turn + o_turn + win_x + win_o = 1` (the turn token, or the verdict that absorbed it, as the halting section below explains), beside one law per cell (`p00 + x00 + o00 = 1` and so on). Our own breadth-first search of that net, firing the win detectors too, reaches 7,270 markings. In none of them does X have more than one mark more than O, or fewer than O, and in none do both turn places hold a token; the move layer alone reaches 6,046. No marking puts X to move twice, so no driver has to remember to prevent it. These are checks on the net as built; they say nothing about any program that drives it.
+
+That is the distinction the book comes back to: a constraint that cannot be otherwise against a check that can be skipped. BeatScript's design notes for nets all the way down use the same device for a mixer strip, which is muted or free, "never both, never neither", `free + muted = 1` ([the design note](https://github.com/stackdump/beatscript/blob/main/docs/design/NETS-ALL-THE-WAY-DOWN.md)). That note is a design with a phase-1 proof, and it says the proof reads the sum off the marking in a test and does not prove it with the engine's invariant tools; [Chapter 21](ch21-beatscript-language-on-nets.md#nets-all-the-way-down) says what is built and what is not. Which rules belong in the marking and which are better held in the program beside it is the question of [Chapter 13: Rates from Topology, and What Belongs in the Marking](ch13-topology-driven-verification.md#what-belongs-in-the-marking).
 
 ## History Places for Pattern Detection
 
@@ -68,7 +80,7 @@ When O plays at position (0,2):
 
 The history layer doesn't change the game mechanics — it adds information without altering what moves are legal. But it enables win detection, which needs to know not just that a cell is occupied, but *which player* occupies it.
 
-It also makes visible a split that every executing model in this book has, and that this net is small enough to show whole. The history places are **write-once**: no move transition takes a token back, and only the pattern collectors of the next section consume one. They are the model's *past* — monotone, irreversible, accumulating facts that a pattern collector can AND together without ever replaying the moves. The board places and `Next` are the *present*: the marking the next step is about. The move transitions and their enabling conditions are the *future*: recomputed from the marking on every step, stored nowhere. The past is tropical, the future is predicate, and the marking is where they meet. Appendix E states this once, formally; here it is just three groups of places and transitions, all in the same document.
+The history places are **write-once**: no move transition takes a token back, and only the pattern collectors of the next section consume one. That lets us read the net in three tenses. The history places are its past, monotone and accumulating facts that a pattern collector can AND together without replaying the moves. The board and turn places are its present, the marking the next step is about. The move transitions and their enabling conditions are its future, recomputed from the marking on every step and stored nowhere. This is a way of reading, not a theorem here; [Appendix E](appendix-e-categorical-foundations.md#tropical-past-predicate-future) states the split formally.
 
 ### The Full Place Set
 
@@ -152,7 +164,7 @@ func (TicTacToe) Flows() []dsl.Flow {
 }
 ```
 
-The total model: 30 places, 34 transitions, 118 arcs (27 for X's moves, 27 for O's, 64 for the sixteen collectors; the example's README prints the same counts when it loads the net). Every rule of tic-tac-toe — valid moves, turn alternation, win conditions — encoded purely in arc structure.
+The total model: 30 places, 34 transitions, 118 arcs (27 for X's moves, 27 for O's, 64 for the sixteen collectors; the example's README prints the same counts when it loads the net, and the schema we loaded in go-pflow v0.23.1 reports 30, 34 and 118). Occupied cells and win conditions are encoded purely in arc structure. Turn alternation, as the section above found, is not.
 
 ## Win Detection Without Search
 
@@ -176,9 +188,9 @@ The 16 pattern collectors (8 for X, 8 for O) are the complete game-over detectio
 
 Each pattern collector is independent. Adding a new win condition (say, for a variant game) means adding a new transition with three input arcs and one output arc. Removing a condition means removing a transition. The rest of the model is untouched.
 
-The collectors are also the first place this book's core–observer split shows up. Every collector consumes three history tokens (four, once the halting fix below adds the turn token) and produces one, so its compression ratio $\rho$ — tokens consumed over tokens produced — is at least 3. The move transitions sit near $\rho = 1$: in this chapter's `Next`-as-a-bit encoding an X move consumes one token and produces two, an O move the reverse, and the pair of them is balanced; the symmetric two-turn-place encoding used on the blog makes each move exactly $\rho = 1$. That gap — balanced moves, compressing collectors — is what the tropical and zero-knowledge chapters detect as "observer". The collectors break nothing categorical: they are ordinary transitions with ordinary arcs, and they compose exactly as this section says. What they break is the one-producer-one-consumer property that the throughput analysis of Chapter 13 needs, and the uniformity of the circuit in Chapter 12. [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) separates that boundary from the other one — guards — which is categorical and which tic-tac-toe does not have.
+The collectors are also the first place this book's core–observer split shows up. Every collector consumes three history tokens (four, once the halting fix below adds the turn token) and produces one, so its compression ratio $\rho$, tokens consumed over tokens produced, is at least 3. That makes the collectors algebraic observers and not categorical ones: they are ordinary transitions with ordinary arcs, and they compose exactly as this section says. What they break is the one-producer-one-consumer property that throughput analysis needs and the uniformity of the circuit in [Chapter 12: A Firing, Proved — Zero-Knowledge Proofs](ch12-zero-knowledge-proofs.md). [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) states that boundary, separates it from the other one (guards, which tic-tac-toe does not have), and carries the throughput bound.
 
-This is the compositional advantage of Petri nets over procedural game logic. In code, win detection is typically a function that iterates over patterns:
+Independent collectors are the compositional advantage of a net over procedural game logic. In code, win detection is typically a function that iterates over patterns:
 
 ```go
 winPatterns := [][]string{
@@ -201,7 +213,7 @@ Each board position participates in a different number of winning patterns:
 | Corners (0,0), (0,2), (2,0), (2,2) | 3 | Row + Column + 1 Diagonal |
 | Edges (0,1), (1,0), (1,2), (2,1) | 2 | Row + Column |
 
-![Position value heatmap — incidence degree to win transitions](../figures/ch06-ttt-heatmap.svg)
+![Position value heatmap: the incidence degree of each cell to the win transitions, 4 at the center, 3 at a corner, 2 at an edge. The ODE scores printed in the figure, 0.430 : 0.316 : 0.218 for center, corner and edge, are the ones we got by running go-pflow's example on the empty board; the text below gives the run.](../figures/ch06-ttt-heatmap.svg)
 
 The center participates in 4 winning patterns. Corners participate in 3. Edges participate in 2. This structural fact — encoded in the arc connectivity — is the source of strategic value. More connections to pattern collectors means more paths to victory, which the ODE dynamics translate into higher scores.
 
@@ -251,23 +263,11 @@ The mass-action ODE advances every enabled move at once instead of choosing one.
 
 ### What the ODE Discovers
 
-**Empty board evaluation.** X evaluates all 9 positions. On the 30-place net above, go-pflow's example prints these scores in the verbose output recorded in its [README](https://github.com/pflow-xyz/go-pflow/blob/main/examples/tictactoe/README.md) (not re-run for this edition):
+On the empty board X evaluates all 9 positions. On the 30-place net above, we ran go-pflow's example in verbose mode (`go run . -v -x ode -o random` in `examples/tictactoe/cmd`, at v0.23.1; every release from v0.14.4 to v0.36.0 that we tried printed the same scores to three digits): the center (1,1) scores 0.430, the highest, because 4 pattern connections create the most flow toward WinX; the corners score 0.316, with 3 patterns each; the edges score 0.218, with 2 each. The example's [README](https://github.com/pflow-xyz/go-pflow/blob/main/examples/tictactoe/README.md) records 0.487, 0.359 and 0.248 for the same three cells, and the tic-tac-toe blog post quotes 1.27 / 0.95 / 0.63, which come from an earlier version of the net. No run of ours printed the README's scores, and we do not know what produced them. The three sets rank the cells alike, and their ratios to the edge score are close (see the integer reduction below), so we quote the scores we printed. The ODE ranks the center first with no minimax tree, no alpha-beta pruning and no opening book, only mass-action kinetics flowing through the net's topology.
 
-- Center (1,1): score 0.487 — highest, because 4 pattern connections create the most flow toward WinX
-- Corners: score 0.359 — second, 3 patterns each
-- Edges: score 0.248 — lowest, 2 patterns each
+The same evaluator reproduces more of the textbook. After X takes the center, all of O's scores are negative (X has the advantage), but the corners (-1.04) minimize X's lead better than the edges (-1.38), the defensive principle of playing a corner against the center. When X has center and a corner, the opposite corner scores best (1.39), because it creates a two-way threat, a fork that completes one diagonal while opening another; the pattern collectors amplify fork positions because they have higher connectivity. When X has two in a row, O's best move is the blocking position (0.80 against 0.74-0.77 for the other moves), because the flow toward WinX along the threatened pattern is dramatically higher and a token placed to block cuts it off. Note how thin that margin is: a forced block wins by hundredths where the opening preferences differ by tenths. Tactical necessities are second-order effects in the relaxed flow, a weakness the tournament results below make concrete.
 
-The figure above and the tic-tac-toe blog post quote 1.27 / 0.95 / 0.63 for the same three cells. Those come from an earlier version of the net, and the ranking is the same.
-
-The ODE has "discovered" the opening strategy: play the center. No minimax tree, no alpha-beta pruning, no opening book — just mass-action kinetics flowing through the net's topology.
-
-**Responding to center.** After X takes center, O evaluates defensive options. All scores are negative (X has the advantage), but corners (-1.04) minimize X's lead better than edges (-1.38). The ODE discovers the defensive principle: play corners against center.
-
-**Finding winning threats.** When X has center and a corner, the ODE identifies the opposite corner as the best move (score 1.39) because it creates a two-way threat — a fork that completes one diagonal while opening another. The pattern collectors naturally amplify fork positions because they have higher connectivity.
-
-**Blocking.** When X has two in a row, O's best move is the blocking position (score 0.80 vs. 0.74-0.77 for other moves). The ODE discovers blocking because the flow toward WinX is dramatically higher along the threatened pattern. Placing a token to block cuts off that flow. Note how thin the margin is: a forced block wins by hundredths where the opening preferences differ by tenths. Tactical necessities are second-order effects in the relaxed flow — a weakness the tournament results below make concrete.
-
-These four sets of numbers do not come from one net. The center-response and fork scores come from the same earlier version as 1.27 / 0.95 / 0.63; their magnitudes exceed 1, which a net that halts on a win cannot produce. The blocking scores, positive for O, come from the halting, draw-detecting net of the next section, in a test in a private repository. None was re-run for this edition. The rankings within each example are what we expect to carry between versions, and that has not been checked.
+These sets of numbers do not come from one net. The center-response and fork scores come from the same earlier version as 1.27 / 0.95 / 0.63; their magnitudes exceed 1, which a net that halts on a win cannot produce. The blocking scores, positive for O, come from the halting, draw-detecting net of the next section, in a test whose source is not public. Neither the center-response and fork scores nor the blocking scores were re-run for this edition. The rankings within each example are what we expect to carry between versions, and that has not been checked.
 
 ### Performance
 
@@ -288,16 +288,16 @@ How well does this evaluator actually play? Measuring that fairly requires two r
 
 What happens when a player wins? In the basic model, tokens continue flowing after a win — the ODE doesn't know the game should stop. This distorts strategic values because the simulation averages over impossible continuations.
 
-The fix is **game halting**: win transitions consume the turn token without returning it.
+The fix is **game halting**: win transitions consume the turn token without returning it. In the two-place encoding above, a line completed by X is detected just after X's move, when the turn token sits in `o_turn`, so X's detectors consume `o_turn`; O's detectors consume `x_turn`.
 
 ```
 X00 --> XRow0 --> WinX
 X01 -->
 X02 -->
-Next -->             (consume turn -- game stops)
+o_turn -->           (consume turn -- game stops)
 ```
 
-When X wins, the `XRow0` transition consumes `Next` (it was O's turn). No turn token is returned. All further move transitions are blocked because they require either an empty position token or a turn token, and the turn token is gone. The win state becomes an **absorbing state** — once reached, no further flow is possible.
+When X wins, `XRow0` consumes `o_turn` and returns no turn token. Every move transition needs a turn token (`x_play_*` takes `x_turn`, `o_play_*` takes `o_turn`), so all of them are blocked. The win state is an **absorbing state**: once reached, no further flow is possible. It is also why the invariant of the previous section reads `x_turn + o_turn + win_x + win_o = 1`, since the single turn token has become the verdict. With the one-bit `Next` this halting does not work: an X move does not read `Next`, so X could go on moving, and after O's move `Next` is 0, so an O-line detector would have no token to consume.
 
 ### Draw Detection
 
@@ -307,27 +307,25 @@ Draw detection adds a move counter. Each play transition deposits a token into `
 
 The draw transition deposits into its own `draw` place, and the scoring objective counts it for the defender: `win_x - win_o - draw`, which X maximizes and O minimizes. This encodes the principle that "a draw is a win for the defender" — tic-tac-toe is asymmetric, O cannot force a win, so O's goal is "X does not win" and a draw counts fully. (Keeping the draw in its own place, rather than crediting `WinO` directly, also keeps the outcome announceable: an application reading the marking can tell a draw from a win.)
 
-That is the discrete reading. In the ODE the weight-9 arc does not make the draw a count to nine. go-pflow's flux is the rate times each input place's marking to the first power — here $M(\texttt{move\_tokens}) \cdot M(\texttt{game\_active})$ ([`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go)) — and the weight scales only how much is consumed. So the relaxed draw starts firing from the first fractional move, as a hazard linear in `move_tokens`. Even so, adding it changes the ODE dynamics:
-
-**Without draw detection:** O's scores are always negative. The model only sees win paths, so it favors positions with more winning lines even when blocking is essential.
-
-**With draw detection:** O's scores become positive because draws count as partial victories. Blocking a threat now has measurable value — it preserves the possibility of a draw, which has positive worth.
+That is the discrete reading. In the ODE the weight-9 arc does not make the draw a count to nine. go-pflow's flux is the rate times each input place's marking to the first power — here $M(\texttt{move\_tokens}) \cdot M(\texttt{game\_active})$ ([`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go)) — and the weight scales only how much is consumed. So the relaxed draw starts firing from the first fractional move, as a hazard linear in `move_tokens`. Even so, adding it changes the ODE dynamics. Without draw detection, O's scores are always negative: the model only sees win paths, so it favors positions with more winning lines even when blocking is essential. With it, O's scores become positive because draws count as partial victories, and blocking a threat has measurable value, since it preserves the possibility of a draw, which has positive worth.
 
 ### Tournament Results
 
-With halting and draw detection in place, the complete model can play. The scoring function from earlier now reads the declared objective — `score = win_x - win_o - draw`, negated for O — and the tournament is reproducible: 100 games per matchup, the random player seeded, ODE ties broken by declared move order. The harness is [`examples/ch06-ttt-tournament/main.go`](https://github.com/pflow-xyz/book-pflow-xyz/blob/main/examples/ch06-ttt-tournament/main.go), pinned to go-pflow v0.23.1, and prints this table plus an ODE-vs-ODE game trace. The figures below are from its last recorded run; we did not re-run it for this edition.
+With halting and draw detection in place, the complete model can play. The scoring function from earlier now reads the declared objective — `score = win_x - win_o - draw`, negated for O — and the tournament is repeatable in its setup: 100 games per matchup, the random player seeded, ODE ties broken by declared move order. The harness is [`examples/ch06-ttt-tournament/main.go`](https://github.com/pflow-xyz/book-pflow-xyz/blob/main/examples/ch06-ttt-tournament/main.go), pinned to go-pflow v0.23.1, and prints this table plus an ODE-vs-ODE game trace. The tables below give the range over two runs of the shipped harness made for this edition. They differ by a few points, because the solver's floating-point summation order follows map iteration and flips near-tied ODE scores.
 
-Its net is the halting, draw-detecting construction, with three differences from the diagrams above. Two turn places, `x_turn` and `o_turn`, replace `Next`. A `game_active` token is spent by every detector and by the draw. And each detector reads its three history places catalytically, consuming and returning them, so a detected line stays on the board and the board-size sum survives the detectors. A catalytic detector consumes five tokens and produces four, so its $\rho$ is $5/4$ rather than the 4 of the halting diagram: still above 1, still on the observer side.
+Its net is the halting, draw-detecting construction on the two turn places, with two differences from the diagrams above. A `game_active` token is spent by every detector and by the draw. And each detector reads its three history places catalytically, consuming and returning them, so a detected line stays on the board and the board-size sum survives the detectors. A catalytic detector consumes five tokens and produces four, so its $\rho$ is $5/4$ rather than the 4 of the halting diagram: still above 1, still on the observer side.
+
+The book has three tic-tac-toe nets, and the numbers of any chapter belong to one of them. The 30-place net of the first half of this chapter has `Next` (30 places, 34 transitions, 118 arcs). The tournament net used from here on has 34 places, 35 transitions and 237 arcs, counted by running the harness's model builder. Serialised as JSON-LD without layout coordinates by a script of ours (the harness does not write it; the file is `examples/ch06-ttt-tournament/tournament-net.jsonld` in the book's repository), it seals under `pflow_cid` to the content ID `z4EBG9jFV6i6kMVhddKaBQtdVwnBAhZP9RsuHmJSdtc7mtaNwCx`. The third is the variant [Chapter 12](ch12-zero-knowledge-proofs.md) compiles for zero-knowledge proofs, with 33 places and 35 transitions. We computed a content ID for the tournament net only.
 
 | Matchup | X Wins | O Wins | Draws |
 |---------|--------|--------|-------|
-| ODE vs Random | ~97% | 0% | ~3% |
-| Random vs ODE | ~3% | ~88% | ~9% |
+| ODE vs Random | 96–99% | 0% | 1–4% |
+| Random vs ODE | 4% | 88–89% | 7–8% |
 | ODE vs ODE | **100%** | 0% | 0% |
 
-The ODE evaluator dominates random play from either side. As O — the seat that only exists to deny X — it converts ~88% of games into wins against a random X, which the draw-blind scorer could never do: without the draw term, blocking has no measurable value.
+The ODE evaluator dominates random play from either side. As O — the seat that only exists to deny X — it converts 88–89% of games into wins against a random X, which the draw-blind scorer could never do: without the draw term, blocking has no measurable value.
 
-The third row looks wrong and is the most instructive number in the table. Two identical players, and X wins *every* game — where a naive reading expects all draws. But "same player both sides means a tie" is a property of **perfect** players only. Two copies of an imperfect evaluator lose in whichever seat their shared weakness is punished, and tic-tac-toe's seats are not symmetric: X's job is threat *creation*, a strategic property the aggregate flow measures well, while O's job is threat *denial* — exact, discrete, forced. So the same evaluator that goes ~88% as O against random play fumbles reliably against the one opponent that punishes a single missed block every time: itself. (Measured on the draw-blind model — `score = win_x - win_o`, a tie worth zero to both sides instead of counting against X — and with unseeded tie-breaking, this matchup comes out mostly drawn. That is an artifact of the scorer, not a property of the evaluator. The move *sequences* still vary slightly between runs, because the solver's floating-point summation order follows map iteration and flips near-ties; the harness's own comment says the outcome does not.) A representative game:
+The third row looks wrong and is the most instructive number in the table. Two identical players, and X wins *every* game — where a naive reading expects all draws. But "same player both sides means a tie" is a property of **perfect** players only. Two copies of an imperfect evaluator lose in whichever seat their shared weakness is punished, and tic-tac-toe's seats are not symmetric: X's job is threat *creation*, a strategic property the aggregate flow measures well, while O's job is threat *denial* — exact, discrete, forced. So the same evaluator that goes 88–89% as O against random play fumbles reliably against the one opponent that punishes a single missed block every time: itself. (On the draw-blind model, `score = win_x - win_o`, with unseeded tie-breaking, this matchup comes out mostly drawn; that is an artifact of the scorer and not a property of the evaluator.) A representative game from an earlier run (the move sequences vary from run to run; in both runs made for this edition the game ended the same way, with X winning at ply 7 after O's move at ply 6 missed a forced block):
 
 ```
 ply 1: X takes center        ply 2: O takes corner (2,0)
@@ -337,19 +335,25 @@ ply 6: O plays (0,2) — the losing move
 ply 7: X completes column 1 at (0,1)
 ```
 
-At ply 6 the block at (0,1) is forced: X holds (1,1) and (2,1), so every other reply lets X complete column 1. Exact minimax over the same net agrees — `o_play_01` values at +1 for O (the draw) and every other move at -1 (X wins). The relaxation's own numbers at that position show why it fails: the forced block scores 0.248 while two strategically-pretty but losing corner moves score 0.275. The harness prints the trace, not these per-move values, so they are recorded here from a probe of that position and cannot be regenerated from the harness as shipped. A block's value is conditional on the opponent's *next discrete move*; in the continuous flow that conditionality is a second-order effect, and 0.027 of aggregate connectivity outweighs it. The forced block is exactly the thin-margin tactical judgment flagged earlier, and the margin goes the wrong way.
+At ply 6 the block at (0,1) is forced: X holds (1,1) and (2,1), so every other reply lets X complete column 1. The exact values agree. We gave `pflow_game_value` at [pflow.xyz/mcp](https://pflow.xyz/mcp.html), which runs alpha-beta search over a net's firing rule, the tournament net's JSON-LD with the marking after each of O's four possible replies (X at (0,0), (1,1) and (2,1), O at (2,0) and (2,2), plus the reply), with `x_play_` as the +1 side, `o_play_` as the −1 side, `win_x` worth +1 and `win_o` worth −1, and the detectors and the draw call fired automatically. The value is from X's side, so 0 is a draw and 1 an X win: the block at (0,1) gives 0 and each of the other three replies gives 1, exact in every case. The relaxation's own numbers show why it fails. The forced block scores 0.248 while two losing moves, the corner (0,2) and the edge (1,2), score 0.275 (the fourth reply, (1,0), scores −0.036). The harness prints the trace and not these per-move values; they come from a scratch probe of the position that we re-ran for this edition (0.2476 and 0.2753), so they still cannot be regenerated from the harness as shipped. A block's value is conditional on the opponent's *next discrete move*; in the continuous flow that conditionality is a second-order effect, and 0.027 of aggregate connectivity outweighs it. The forced block is the thin-margin tactical judgment flagged earlier, and the margin goes the wrong way.
 
 That exhibit is configuration-dependent in a way the failure class itself is not. This harness runs its win detectors fast (rate 720 against the plays' rate 1), so the referee dominates the relaxed flow; at uniform rates the same evaluator finds this particular block, and the margin flips back the right way. A tactic whose correctness depends on a solver rate choice was never being *seen* — it was balanced on an artifact, in whichever direction the rates happened to lean. What did not flip at any horizon, detector rate, or draw rate in a later sweep is the **double-corner fork**: X in opposite corners, O in the center, no threat on the board yet, where every corner reply loses and every edge draws. There the losing moves outscore the optimal ones on every final-state coordinate under every configuration tried (27, by the count at the time; the sweep code has since been pruned, so that count cannot be re-checked) — the fork is the relaxation's true boundary, and the missed block above is its rate-sensitive shadow.
+
+Two parts of that can be re-checked today. The exact values: `pflow_game_value` on the position (X at (0,0) and (2,2), O at the center, O to move), after each of O's six possible replies, gives 1 (X wins) for the two corner replies and 0 (a draw) for the four edge replies. And at the harness's own configuration (horizon 3, detector rate 720) the relaxation scores the two losing corner replies at win_x 0.175, win_o 0.496 and draw 0.329, against 0.224, 0.455 and 0.322 for the edge replies: the losing moves are better for O on every coordinate. The sweep over other configurations has not been re-run.
 
 That is the boundary of the relaxation used *alone*. It is a **strategic prior** derived from topology — it finds the center opening, the corner defense, forks, and most blocks, with no game knowledge anywhere — but a tactical necessity is a second-order effect in the relaxed flow, and it will occasionally miss one. The right place for a prior is not the driver's seat. Where its right seat is — and what it does there — closes this chapter, once the integer reduction has given the prior its closed form.
 
 ## The Integer Reduction
 
-The ODE scores from the empty board are suspiciously proportional. Divide each by the smallest — the public example's and the earlier net's:
+The ODE scores from the empty board are suspiciously proportional. Dividing each by the smallest gives, for the scores we printed, the README's and the earlier net's (center : corner : edge):
 
-$$0.487 : 0.359 : 0.248 \approx 1.96 : 1.45 : 1 \qquad 1.27 : 0.95 : 0.63 \approx 2.02 : 1.51 : 1$$
+| Source | Scores | Divided by the edge score |
+|--------|--------|---------------------------|
+| our run of the public example | 0.430 : 0.316 : 0.218 | 1.97 : 1.45 : 1 |
+| the example's README | 0.487 : 0.359 : 0.248 | 1.96 : 1.45 : 1 |
+| the earlier net | 1.27 : 0.95 : 0.63 | 2.02 : 1.51 : 1 |
 
-Both are close to $4 : 3 : 2 = 2 : 1.5 : 1$. The ODE is tracking three integers — not computing them exactly, since the ratios are off by a few percent, but recovering the ranking and grouping that the integers predict.
+All three are close to $4 : 3 : 2 = 2 : 1.5 : 1$. The ODE is tracking three integers — not computing them exactly, since the ratios are off by a few percent, but recovering the ranking and grouping that the integers predict.
 
 ### Incidence Degree to Terminals
 
@@ -390,23 +394,13 @@ This is the general "next step" evaluator. Given any board state:
 2. For each empty position, count the number of reachable win transitions it connects to
 3. The highest count is the strategically strongest move — which, as the tournament showed, is not always the right move when a forced tactic is on the board
 
-go-pflow's example does not package this counting procedure; what it runs is the ODE version, re-scoring every legal move each turn. sim.pflow.xyz's `sim_evaluate` tool has the closed form as its `incidence` method.
+go-pflow's example does not package this counting procedure; what it runs is the ODE version, re-scoring every legal move each turn. The count itself is a few lines over the arcs.
 
 ### The Boundary Between Counting and Simulation
 
-Tic-tac-toe reduces to `{4, 3, 2}` precisely because it is simple enough that topology is all you need. The win transitions are independent sinks. No position participates in resource competition with another. The incidence structure has no interesting dynamics — just a direct count.
+Tic-tac-toe reduces to `{4, 3, 2}` precisely because it is simple enough that topology is all you need. The win transitions are independent sinks, and no position competes with another for resources, so the incidence structure has no dynamics, just a direct count.
 
-For more complex games — poker with its multi-phase betting structure, or governance models with competing resource flows — the incidence structure is rich enough that positions do not reduce to small integers. Multiple paths interact, resource constraints create bottlenecks, and the dynamics through the net have real work to do. The ODE earns its keep in those cases.
-
-But the mechanism is identical:
-
-1. Model the system as a Petri net with terminal (win/loss/goal) transitions
-2. Inject the current state as the marking
-3. Compute the evaluation from token flow to reachable terminals
-
-For simple nets, step 3 is integer counting. For complex nets, step 3 is ODE simulation. The boundary between them is the boundary between systems where topology alone determines strategy and systems where dynamics matter.
-
-What we have is a **static evaluation function defined purely by net topology and current state**. No heuristics, no training data, no game-specific knowledge beyond the Petri net model itself. For any game or system modeled as a Petri net with designated terminal states, the function is: *for each position, how connected is it to winning?* The Petri net is the domain knowledge — the topology encodes the rules, and the incidence structure encodes the strategic prior.
+For more complex games — poker with its multi-phase betting structure, or governance models with competing resource flows — the incidence structure is rich enough that positions do not reduce to small integers. Multiple paths interact, resource constraints create bottlenecks, and the dynamics through the net have real work to do. The ODE earns its keep in those cases, and the mechanism is the same: model the system as a net with terminal (win, loss, goal) transitions, inject the current state as the marking, and compute the evaluation from token flow to reachable terminals. For simple nets that last step is integer counting; for complex nets it is ODE simulation. What we have is a static evaluation function defined purely by net topology and current state, with no training data and no game-specific knowledge beyond the net itself: *for each position, how connected is it to winning?* The net is the domain knowledge, and its incidence structure is the strategic prior.
 
 ## Oracle Play
 
@@ -436,7 +430,7 @@ Change the net — a 4x4 board, a misère rule where completing a line loses, an
 
 The static evaluator's role changes from *player* to **oracle**: its ranking decides which move the search examines first, and never what any position is worth. That division of labor is exactly what alpha-beta wants — cutoffs come from trying strong moves early, so an ordering heuristic pays in pruned subtrees while remaining unable to corrupt the answer. And the integer reduction is what makes the oracle cheap: the ranking is the incidence degree, readable off the graph, with the ODE solve needed only where topology alone stops being enough.
 
-The prior's value is measurable, not rhetorical: from the empty board, the harness reports that the exact search expands 18,297 positions taking moves in declared order, and roughly 7,000 with the prior ordering them — the same proven answer at about 2.6x less work (the precise count varies by a few percent run to run, because near-tied prior scores resolve by floating-point summation order). Trying center before edge is most of what there is to know about tic-tac-toe move ordering, and the prior knows it from the arc structure alone.
+The prior's value is measurable, not rhetorical: from the empty board, the harness reports that the exact search expands 18,297 positions taking moves in declared order, and between 7,100 and 7,300 with the prior ordering them (7,134 and 7,276 in our two runs) — the same proven answer at about 2.5x less work (the count varies by a few percent run to run, because near-tied prior scores resolve by floating-point summation order). Trying center before edge is most of what there is to know about tic-tac-toe move ordering, and the prior knows it from the arc structure alone.
 
 ### Perfect Play, Measured
 
@@ -446,9 +440,9 @@ The same tournament harness, with the oracle seated:
 |---------|--------|--------|-------|
 | Oracle vs Oracle | 0% | 0% | **100%** |
 | ODE vs Oracle | 0% | 0% | **100%** |
-| Oracle vs ODE | ~40% | 0% | ~60% |
+| Oracle vs ODE | 41–43% | 0% | 57–59% |
 
-Every game between two oracles is a draw — the "identical players tie" intuition holds the moment both players are actually perfect, and the search proves the game's value from the empty board is the draw. The oracle never loses from either seat: as O it blocks every threat the bare relaxation missed, and as X it converts the heuristic's missed blocks into wins about 40% of the time while conceding nothing. This construction — a topological prior ordering an exact search over the same net — is what a deployed bot should ship. sim.pflow.xyz's `sim_evaluate` tool ships it as its `search` method: alpha-beta minimax over the declared game, with a transposition table and the incidence ranking from the integer reduction ordering the moves ([Chapter 18: sim.pflow.xyz — From Description to Checked Model](ch18-code-generation.md)).
+Every game between two oracles is a draw — the "identical players tie" intuition holds the moment both players are actually perfect, and the search proves the game's value from the empty board is the draw. The oracle never loses from either seat: as O it blocks every threat the bare relaxation missed, and as X it converts the heuristic's missed blocks into wins about 41–43% of the time while conceding nothing. This construction — a topological prior ordering an exact search over the same net — is the player the net supports with no game code in it. The public `pflow_game_value` tool runs the search half on any net read through `sides`, `reward` and `auto`: on the tournament net's JSON-LD it reports the empty board's value as 0, the draw, exact, in 2,090 nodes. That differs from the harness's 18,297 because the tool keeps a transposition table (its published description says so), and anyone can repeat the call from the JSON-LD. [Chapter 18: From Description to Checked Model](ch18-code-generation.md) shows the route from a description to a net like this one, with its checks.
 
 ### The Objective Is a Modelling Statement
 
@@ -456,37 +450,14 @@ One detail in the harness deserves its own paragraph, because it is a lesson abo
 
 ## Declaring the Opponent
 
-Oracle play answers the question this chapter set out with, through a division of labor: structure for the prior, search for the tactics. That division turns out not to be forced, and the reason is a lesson about modelling.
+One more result is the author's and has not been checked for this edition: the experiment behind it lives in a source tree that is not public, and we did not re-run it. The relaxation's blind spot at the double-corner fork is not a tuning problem. Mass-action flow with uniform rates advances every legal continuation in proportion to availability, which reads as a mean-field version of both players moving at random, and the losing corner replies there outscore the optimal edges on every coordinate of the relaxed final state (we reproduced that at the harness's own configuration, above), so no monotone scoring function over that state can pick the right move. What the relaxation lacks is an opponent model, and an opponent model is declarable: for each win line and each of its cells, add a copy of that cell's play transition, catalyzed (read arcs only) by the opponent holding the line's other two cells. The author reports that an evaluation net derived from the declared net this way, with two fitted scalars, made no value-losing move and missed no win over every opponent line an exhaustive referee walked, in both seats, with one ODE solve per candidate and no search.
 
-The starting point is the fork boundary above, sharpened into an impossibility: at the double-corner trap, the losing corner replies *dominate* the optimal edges on every coordinate of the relaxed final state — lower opponent-win mass, higher own-win mass, higher draw mass — at every rate configuration tried. So no monotone scoring function over that final state, one that never prefers less of O's good outcomes or more of X's, can pick the right move. Whatever fixes the fork must change the net being evaluated, not the number read off it.
+What anyone can inspect is the machinery: go-pflow v0.23.1's `derive` package (`AddCatalyzedCopy`, `ReplaceWithHazard`, `WriteOnlyPlaces`, `DropPlaces`, `DropReadbacks`) and `learn` package (`Minimize`, `HingeRankLoss`). The lesson that does not depend on the number is about modelling: the declared net stays the single source of truth and the referee, and the evaluation net is a compiled artifact derived from it by transforms with stated semantics. The header of `derive.go` adds a caution that fits the integer reduction: a prior the topology already computes must not be written in again, because duplicating it measurably degrades the evaluation. Oracle play stands either way, since the search is exact over the declared net.
 
-That reframes what the evaluator was doing all along. Mass-action flow with uniform rates advances every legal continuation in proportion to availability alone, which reads as a mean-field version of *both players moving at random*. On that reading the ceiling the experiment measured for play-scoring — every game drawn as X against a minimax opponent, 93 of 100 drawn as O — is what to expect: the evaluator catches every tactic visible as a static threat and fails where the value lives in the opponent's *forced* replies. (We have not compared it against a random-playout evaluator directly.) What the relaxation lacks is an opponent model, and an opponent model is declarable.
+## What Carries to Other Games
 
-The declaration is direct. For each win line and each of its cells, add a copy of that cell's play transition, catalyzed — read arcs, nothing moved — by the opponent holding the line's other two cells. Forty-eight transitions, one shared rate. Inside the forward solve, wherever a threat exists, flow pours into the move that answers it: the simulated players stop being random and start playing *threats-are-answered*. The evaluation net is then **derived** from the declared one by mechanical transforms — delete the draw machinery (its counting semantics cannot survive the relaxation, and keeping it measurably poisons the objective), delete the places that become write-only, add the forced-reply copies — leaving two scalars, the reply bias and the defender's win-versus-survive exchange rate, both of which fall out of a two-parameter fit against minimax labels from a naive start.
+The GameNet label of [Chapter 4: The Token Language](ch04-token-language.md) comes down to a few choices made here: cells as places, history as places, a complement pair for the turn, collectors as transitions, and an evaluator read off the same net. The same shape scales to larger games by adding places and patterns, not logic. A Connect Four model would have 42 position places (7 columns × 6 rows) and more pattern collectors (horizontal, vertical, diagonal sequences of 4). A Go model would have 361 position places. When the game is simple enough, the strategic prior is a set of integers you can read off the graph without running the solver at all; whether the prior is enough to play well is the question the tournament and oracle sections answer for this game, and it has to be asked again for each new one.
 
-The verdict is stronger than any tournament: a referee walks *every* legal opponent line, both seats, and checks that the evaluator's move never worsens the position's exact game value. Over all distinct reachable decisions — 96 as X, 309 as O — it found **zero value-losing moves and zero missed wins**. One ODE solve per candidate, a linear read of the final state, no search — and it never loses a drawn position and converts every won one, against arbitrary opposition. The experiment, its fifteen findings, and the exhaustive referee live in `experiments/ode-minimax` in sim.pflow.xyz's source, which is not public; the derivation transforms and the fitting ship as general tools in go-pflow's `derive` and `learn` packages (v0.23.1). (The experiment runs on sim.pflow.xyz's shipped tic-tac-toe model. It has the harness's catalytic detectors and weight-9 draw counter, but its draw deposits into `win_o` instead of a place of its own, and the experiment measures against a minimax opponent rather than a random one, so its numbers are not this chapter's tables. The structural conclusions carry.)
+To try it, give the tournament net's JSON-LD (`examples/ch06-ttt-tournament/tournament-net.jsonld` in the book's repository) to `pflow_game_value`, `pflow_invariants` and `pflow_simulate` at [pflow.xyz/mcp](https://pflow.xyz/mcp.html), changing the marking to the position you want to ask about; the exact values quoted in this chapter came from calls of that shape.
 
-Two of those findings deserve restating here because they are about modelling, not tic-tac-toe. First, **static evaluators degrade gracefully with initiative and sharply without it**: a tempo ahead, every threat you must answer is already on the board — a fact the flow measures directly, which is why the bare relaxation was already perfect as X — while a tempo behind, the decisive danger is assembled from the opponent's forced replies and lives only in move order. When testing an evaluator on any game, instrument the defending seats first. Second, **a prior the structure already computes must not be written in again**: the integer reduction earlier in this chapter showed the topology producing the 4:3:2 incidence ranking for free, and every attempt to *also* encode those counts — into deposit weights, into detector rates, in any direction — measurably degraded play. The topology applies its prior exactly once, and every duplicate is paid for.
-
-Where does that leave oracle play? Intact, and honestly priced. The search is still the cheapest *guarantee* — a page of derived code whose answer is proven, with the prior pruning its tree. What the derived evaluator adds is the demonstration that the guarantee was never the relaxation's ceiling: hand the flow a net that declares how opponents actually behave, and the flow alone reaches the same perfection. The declared model stays the single source of truth and the referee. The evaluation net is what it was all along — a *compiled artifact*, built from the declaration by transforms with stated semantics, and the compiler is where the modelling lives.
-
-## The GameNet Pattern
-
-Tic-tac-toe demonstrates the GameNet pattern from Chapter 4:
-
-1. **Board state as places** — each cell is a place, tokens mark availability
-2. **Move history as places** — separate tracking of who played where
-3. **Turn control as a shared token** — mutual exclusion enforces alternation
-4. **Pattern collectors as transitions** — compositional win detection
-5. **ODE scoring** — strategic value emerges from topology
-6. **Integer reduction** — for simple games, the ODE collapses to incidence degree counting
-7. **Oracle play** — the prior orders an exact search over the same net; perfect play is derived, not programmed
-8. **Derived evaluation nets** — declare the opponent's policy as structure (forced-reply transitions) and the relaxation alone reaches the same perfection, no search at all
-
-The same pattern scales to more complex games. A Connect Four model would have 42 position places (7 columns × 6 rows) and more pattern collectors (horizontal, vertical, diagonal sequences of 4). A Go model would have 361 position places. The complexity is in the number of places and patterns, not in the logic. When the game is simple enough, the strategic prior is a set of integers you can read off the graph without running the solver at all; whether the prior is enough to play well is the question the tournament, oracle and derived-net sections answer for this game, and it has to be asked again for each new one.
-
-The mathematical foundation is the coffee shop's. The incidence matrix encodes all arcs, P-invariants say which weighted token sums are conserved (here, the board-size sum of the move layer), and the ODE gives the relaxed flow. The difference is interpretation: in the coffee shop, tokens are grams of beans; in tic-tac-toe, tokens are board positions and move records.
-
-> **Try it live:** The [Tic-Tac-Toe model](https://sim.pflow.xyz/whatif/?id=5a08c67862a2eb55799f5229) is in sim.pflow.xyz's catalog, where the `sim_evaluate` MCP tool scores a player's legal moves from any position — by seeded rollouts by default, or with the `search` and `incidence` methods described above (Chapter 18).
-
-The next chapter applies Petri nets to constraint satisfaction — modeling Sudoku as a system where arc weights and conservation laws enforce the puzzle's rules, and the ODE relaxation finds valid configurations. Chapter 13 returns to the integer reduction from a different angle: deriving rate constants automatically from graph connectivity, and feeding them directly into the ZK verification pipeline.
+The next chapter writes Sudoku's rules as arcs, so that a rule-breaking move cannot fire, and argues from go-pflow's generator that its collector encoding, which the relaxation would have to rank, never fires. [Chapter 13: Rates from Topology, and What Belongs in the Marking](ch13-topology-driven-verification.md) returns to the integer reduction from a different angle, deriving rate constants from graph connectivity.

@@ -1,0 +1,1976 @@
+{
+ "@context": "https://pflow.xyz/schema",
+ "@type": "PetriNet",
+ "places": {
+  "p00": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x00": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o00": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p01": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x01": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o01": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p02": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x02": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o02": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p10": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x10": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o10": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p11": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x11": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o11": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p12": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x12": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o12": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p20": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x20": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o20": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p21": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x21": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o21": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "p22": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x22": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o22": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "x_turn": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "o_turn": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "game_active": {
+   "initial": [
+    1
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "move_tokens": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "win_x": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "win_o": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "draw": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  }
+ },
+ "transitions": {
+  "x_play_00": {},
+  "o_play_00": {},
+  "x_play_01": {},
+  "o_play_01": {},
+  "x_play_02": {},
+  "o_play_02": {},
+  "x_play_10": {},
+  "o_play_10": {},
+  "x_play_11": {},
+  "o_play_11": {},
+  "x_play_12": {},
+  "o_play_12": {},
+  "x_play_20": {},
+  "o_play_20": {},
+  "x_play_21": {},
+  "o_play_21": {},
+  "x_play_22": {},
+  "o_play_22": {},
+  "x_win_row0": {},
+  "o_win_row0": {},
+  "x_win_row1": {},
+  "o_win_row1": {},
+  "x_win_row2": {},
+  "o_win_row2": {},
+  "x_win_col0": {},
+  "o_win_col0": {},
+  "x_win_col1": {},
+  "o_win_col1": {},
+  "x_win_col2": {},
+  "o_win_col2": {},
+  "x_win_diag": {},
+  "o_win_diag": {},
+  "x_win_anti": {},
+  "o_win_anti": {},
+  "call_draw": {}
+ },
+ "arcs": [
+  {
+   "source": "p00",
+   "target": "x_play_00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_00",
+   "target": "x00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_00",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_00",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p00",
+   "target": "o_play_00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_00",
+   "target": "o00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_00",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_00",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p01",
+   "target": "x_play_01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_01",
+   "target": "x01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_01",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_01",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p01",
+   "target": "o_play_01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_01",
+   "target": "o01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_01",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_01",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p02",
+   "target": "x_play_02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_02",
+   "target": "x02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_02",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_02",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p02",
+   "target": "o_play_02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_02",
+   "target": "o02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_02",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_02",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p10",
+   "target": "x_play_10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_10",
+   "target": "x10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_10",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_10",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p10",
+   "target": "o_play_10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_10",
+   "target": "o10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_10",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_10",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p11",
+   "target": "x_play_11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_11",
+   "target": "x11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_11",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_11",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p11",
+   "target": "o_play_11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_11",
+   "target": "o11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_11",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_11",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p12",
+   "target": "x_play_12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_12",
+   "target": "x12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_12",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_12",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p12",
+   "target": "o_play_12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_12",
+   "target": "o12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_12",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_12",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p20",
+   "target": "x_play_20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_20",
+   "target": "x20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_20",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_20",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p20",
+   "target": "o_play_20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_20",
+   "target": "o20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_20",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_20",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p21",
+   "target": "x_play_21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_21",
+   "target": "x21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_21",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_21",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p21",
+   "target": "o_play_21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_21",
+   "target": "o21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_21",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_21",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p22",
+   "target": "x_play_22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "x_play_22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_22",
+   "target": "x22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_22",
+   "target": "o_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_play_22",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "p22",
+   "target": "o_play_22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "o_play_22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_22",
+   "target": "o22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_22",
+   "target": "x_turn",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_play_22",
+   "target": "move_tokens",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x00",
+   "target": "x_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row0",
+   "target": "x00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x01",
+   "target": "x_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row0",
+   "target": "x01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x02",
+   "target": "x_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row0",
+   "target": "x02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row0",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o00",
+   "target": "o_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row0",
+   "target": "o00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o01",
+   "target": "o_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row0",
+   "target": "o01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o02",
+   "target": "o_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row0",
+   "target": "o02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_row0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row0",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x10",
+   "target": "x_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row1",
+   "target": "x10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x11",
+   "target": "x_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row1",
+   "target": "x11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x12",
+   "target": "x_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row1",
+   "target": "x12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row1",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o10",
+   "target": "o_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row1",
+   "target": "o10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o11",
+   "target": "o_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row1",
+   "target": "o11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o12",
+   "target": "o_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row1",
+   "target": "o12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_row1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row1",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x20",
+   "target": "x_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row2",
+   "target": "x20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x21",
+   "target": "x_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row2",
+   "target": "x21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x22",
+   "target": "x_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row2",
+   "target": "x22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_row2",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o20",
+   "target": "o_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row2",
+   "target": "o20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o21",
+   "target": "o_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row2",
+   "target": "o21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o22",
+   "target": "o_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row2",
+   "target": "o22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_row2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_row2",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x00",
+   "target": "x_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col0",
+   "target": "x00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x10",
+   "target": "x_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col0",
+   "target": "x10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x20",
+   "target": "x_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col0",
+   "target": "x20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col0",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o00",
+   "target": "o_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col0",
+   "target": "o00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o10",
+   "target": "o_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col0",
+   "target": "o10",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o20",
+   "target": "o_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col0",
+   "target": "o20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_col0",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col0",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x01",
+   "target": "x_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col1",
+   "target": "x01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x11",
+   "target": "x_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col1",
+   "target": "x11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x21",
+   "target": "x_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col1",
+   "target": "x21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col1",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o01",
+   "target": "o_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col1",
+   "target": "o01",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o11",
+   "target": "o_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col1",
+   "target": "o11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o21",
+   "target": "o_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col1",
+   "target": "o21",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_col1",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col1",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x02",
+   "target": "x_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col2",
+   "target": "x02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x12",
+   "target": "x_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col2",
+   "target": "x12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x22",
+   "target": "x_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col2",
+   "target": "x22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_col2",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o02",
+   "target": "o_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col2",
+   "target": "o02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o12",
+   "target": "o_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col2",
+   "target": "o12",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o22",
+   "target": "o_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col2",
+   "target": "o22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_col2",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_col2",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x00",
+   "target": "x_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_diag",
+   "target": "x00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x11",
+   "target": "x_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_diag",
+   "target": "x11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x22",
+   "target": "x_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_diag",
+   "target": "x22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_diag",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o00",
+   "target": "o_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_diag",
+   "target": "o00",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o11",
+   "target": "o_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_diag",
+   "target": "o11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o22",
+   "target": "o_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_diag",
+   "target": "o22",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_diag",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_diag",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x02",
+   "target": "x_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_anti",
+   "target": "x02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x11",
+   "target": "x_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_anti",
+   "target": "x11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x20",
+   "target": "x_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_anti",
+   "target": "x20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_turn",
+   "target": "x_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "x_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_win_anti",
+   "target": "win_x",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o02",
+   "target": "o_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_anti",
+   "target": "o02",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o11",
+   "target": "o_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_anti",
+   "target": "o11",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o20",
+   "target": "o_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_anti",
+   "target": "o20",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "x_turn",
+   "target": "o_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "o_win_anti",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "o_win_anti",
+   "target": "win_o",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "move_tokens",
+   "target": "call_draw",
+   "weight": [
+    9
+   ]
+  },
+  {
+   "source": "game_active",
+   "target": "call_draw",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "call_draw",
+   "target": "draw",
+   "weight": [
+    1
+   ]
+  }
+ ]
+}
