@@ -76,8 +76,8 @@ before it goes into the book.
 | 1 | Core semantics | `Tense/Net.lean`, `Tense/Tropical.lean` | **done** 2026-12-01: labelled P/T nets, ℕ markings, enabling/firing, `Conf.Step`, inductive `Trace`, bridge `LNet.toNet` (layer 2); tropical semiring `Trop` (ℕ ∪ {−∞}) with its laws and the past summary as a semiring homomorphism on finite trace sets: `sigma_union`, `sigma_cat`, `sigma_unit`, `sigma_nil`, `sigma_eq_fin_iff`; infinite sets where sups exist (`IsTropSup.union`/`.cat`, `no_tropSup_of_unbounded`) (layer 3 run) | `feat/tense-equalities` @ c8fd843, `feat/tense-canonicity` @ 11c6c60 |
 | 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
 | 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: every image-finite coalgebra has exactly one morphism into Z; Z is not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
-| 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`. **Open:** L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
-| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. `NBisim` is bisimilarity of the flattened depth-d LTS; the token-wise congruence is `TokEq ⊆ NBisim` (review 2026-12-02, M1). **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + bounded tokens (instances and black tokens) per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
+| 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`; 2026-12-02 (run d4596b8a, `fix/tense-review` @ 8db1209): `OpenBisimilar.closePart` (closing part of the boundary, cf. BCEHK Prop 5.1), `OpenBisimilar.lift`, `OpenBisimilar.compose` and **cospan congruence** `OpenBisimilar.seq` (N over I⊕J, M over J⊕K, J closed). **Open:** associativity and identity laws for `seq`; L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
+| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. `NBisim` is bisimilarity of the flattened depth-d LTS; the token-wise congruence is `TokEq ⊆ NBisim` (review 2026-12-02, M1); structural `NEq ⊆ NBisim` (`NEq.nbisim`), strictly (`NBisim.not_tokenwise`). **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + bounded tokens (instances and black tokens) per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
 | 7 | Codegen correctness | `Tense/Codegen.lean` | **in progress** 2026-12-02 (run 832213a9). It builds on layers 2–3, which the review found sound | `feat/tense-codegen` |
 | 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation done** 2026-12-01 (run 04316cb4), no `sorry` (key theorems use only propext, Quot.sound): `Ty.mark` primitive, `Has.subst`, `Has.preserve`, `Has.weaken`, `future_erases`, `no_use_counting`, `past_grade`, `past_sound`, `past_complete`, `Zip.focus_step`, `Zip.step_typed`. **Open:** dependent QTT and Atkey's QCwF semantics; a standalone `Zipper.lean` with the coinductive right context (layer 3's Z) | `feat/tense-qtt` @ 6d87c15 |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (queue 3) | — |
@@ -91,8 +91,11 @@ foundation are on `main` at `1cdb981`.
    shared context with the writers). Result: 0 blockers, 3 majors, 8 minors and
    3 nits. No theorem is false or vacuous, and every major is prose that claimed
    more than the Lean proves. This roadmap's prose is fixed. The Lean
-   docstrings, `PRIOR-WORK.md` and the closing lemma that cospan composition
-   needs (M3) are in progress on `fix/tense-review` (run d4596b8a). It checks that the statements of
+   docstrings and `PRIOR-WORK.md` were fixed on `fix/tense-review` @ 8db1209
+   (run d4596b8a), which also proved M3 away in Lean: the closing lemma
+   `OpenBisimilar.closePart` and cospan congruence `OpenBisimilar.seq`. It
+   also proved M1's structural variant: `NEq ⊆ NBisim`, strict by
+   `NBisim.not_tokenwise`. It checks that the statements of
    `Canonicity.lean`, `Nesting.lean` and `Composition.lean`'s glue congruence
    say what this roadmap claims: image-finiteness and the depth bound stated
    honestly, nothing vacuous or weakened, and definitions that match
@@ -165,7 +168,7 @@ is image-finite.
   as the limit of the terminal sequence (behaviours as compatible families of
   depth-n trees, or as ⋂ₙ of the n-step bisimilarities `~ₙ`). Image-finiteness
   makes ω steps enough (the Hennessy–Milner argument). Theorems:
-  `bisimilar_iff_unfold_eq` and `final_unique` (every coalgebra has exactly
+  `bisimilar_iff_unfold_eq` (built as `Conf.bisimilar_iff_unfoldω_eq`) and `final_unique` (every coalgebra has exactly
   one morphism into the final one).
 - **Past side:** traces and tropical summaries factor through the
   initial-algebra side, the free monoid on labels. The trace semantics is
@@ -274,7 +277,8 @@ Open nets over a common open boundary `B`, glued by sharing those places
 (parallel gluing; the boundary stays open). This is not yet cospan
 composition `I → N ← J`, `J → M ← K`, which hides the middle boundary: that
 needs a lemma that closing part of the boundary preserves open bisimilarity
-(BCEHK Prop 5.1), which is **open**. Composition glues components along
+(BCEHK Prop 5.1). Both are now proved: `OpenBisimilar.closePart` and
+`OpenBisimilar.seq` (2026-12-02, see below). Composition glues components along
 the shared boundary places (the pushout; `glue` in `InvariantLift.lean` is
 the place-gluing construction already in core Lean). Theorem:
 **bisimilarity is a congruence for gluing**: `N₁ ~ N₁'` and `N₂ ~ N₂'`
@@ -303,8 +307,15 @@ not a new theorem. The case: strong firing bisimilarity only; every boundary
 place is both input and output; the interface is places only, so there is no
 transition synchronisation; the glued net keeps all of `B` open; and the
 correspondence of open places is the identity. BCEHK §7 itself matches this
-case to its refs [27, 35]. Layer 9 must not claim congruence for cospan
-composition until the closing lemma lands.
+case to its refs [27, 35]. **Cospan composition (2026-12-02).**
+`OpenBisimilar.closePart` closes part of the boundary, `B₂` in `B₁ ⊕ B₂`, at a
+fixed marking, which then becomes internal and evolves. It maps open
+bisimilarity over `B₁ ⊕ B₂` to open bisimilarity over `B₁`. With
+`OpenBisimilar.lift`, which widens the boundary, this gives
+`OpenBisimilar.seq`. For N over `I ⊕ J` and M over `J ⊕ K`, glued with `J`
+then closed, open bisimilarity is a congruence for cospan composition. The
+same restrictions apply: strong, bidirectional open places, no transition
+synchronisation. Associativity and identity laws for `seq` are open.
 
 #### 6b. Nesting: done 2026-12-01
 
@@ -412,7 +423,7 @@ refocus changed until the refocus is settled.
 | Ch 15, *Identity: What a Content ID Names* | CIDs name **iso classes**: two models share a CID exactly when they are isomorphic | layer 8 (`canon N = canon N' ↔ NetIso N N'`), layer 2 `Isomorphic`, layer 3 `isomorphic_iff_relabel` | layer 8 |
 | **New chapter: Tense** (Matt 2026-12-02: its own chapter, not a section of Appendix E; plan below) | Rebuild around **one equality per tense** (past = trace equivalence, present = iso, future = bisimilarity, iso ⇒ bisim ⇒ trace, neither converse) with the rebuilt PflowQTT (marking as a primitive type, observers at grade 0, the grade as a cost bound) | layers 1, 2, 3 (`canonical_equalities`), 4 (`PflowQTT.lean`) | the zipper section waits on layer 4 in full; the codegen sentence waits on layer 7 |
 | Ch 20 *Dual Implementation and Verification* (ecosystem view), Ch 24 epilogue ("Where the Same Primitives Already Run"), ZK chapters 12–14 | Name **three witnesses and a fourth** (Matt 2026-12-02: "ZK is 4th"; Lean is already one of the three, not a fourth). Proposed wording below | layers 2, 3, 6a; 7 for the oracle's exactness | **taste item for Matt**, see below |
-| Composition (refocus: Ch 19 *composition and refusals*, Appendix E's composition-views evidence, Ch 4) | **Congruence for gluing and nesting**, and the decidability boundary: bisimilarity is undecidable for unbounded P/T nets (Jančar 1995), exact on bounded nets; for nesting, bounded depth alone is not finite-state | 6a `OpenBisimilar.glue`, `bisimilar_not_congruence`; 6b `NBisim.congr`, `depth_bounded_not_finiteReach`; 2 `IsBisim.restrict_reach` | layer 7 for "exact on bounded nets" as a decision procedure (today it is a finite-witness lemma); cite 6a as a mechanised re-presentation of Baldan et al. 2008 (`PRIOR-WORK.md`); **parallel gluing only:** no claim of congruence for cospan composition until the closing lemma (BCEHK Prop 5.1) lands (review M3); nested bisimilarity is described as observational (flattened), and `TokEq ⊆ NBisim` is the congruence (review M1) |
+| Composition (refocus: Ch 19 *composition and refusals*, Appendix E's composition-views evidence, Ch 4) | **Congruence for gluing and nesting**, and the decidability boundary: bisimilarity is undecidable for unbounded P/T nets (Jančar 1995), exact on bounded nets; for nesting, bounded depth alone is not finite-state | 6a `OpenBisimilar.glue`, `bisimilar_not_congruence`; 6b `NBisim.congr`, `depth_bounded_not_finiteReach`; 2 `IsBisim.restrict_reach` | layer 7 for "exact on bounded nets" as a decision procedure (today it is a finite-witness lemma); cite 6a as a mechanised re-presentation of Baldan et al. 2008 (`PRIOR-WORK.md`); cospan congruence is proved (`OpenBisimilar.seq`) in the restricted setting (strong, bidirectional open places, no transition synchronisation); state those restrictions; nested bisimilarity is described as observational (flattened), and `TokEq ⊆ NBisim` is the congruence (review M1) |
 
 #### Taste item: three witnesses and a fourth (proposed, for Matt to confirm)
 
