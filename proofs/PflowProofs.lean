@@ -6,3 +6,4 @@ import PflowProofs.Tense.Tropical
 import PflowProofs.Tense.Canonicity
 import PflowProofs.Tense.Composition
 import PflowProofs.Tense.Nesting
+import PflowProofs.Tense.PflowQTT
