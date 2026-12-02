@@ -77,7 +77,7 @@ before it goes into the book.
 | 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
 | 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: Z is terminal for image-finite coalgebras, not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
 | 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`. **Open:** L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
-| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **in progress** (run 16449609; builds on 6a's `OpenBisimilar`) | `feat/tense-nesting` |
+| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + instances per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
 | 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
 | 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation in progress** (run 04316cb4): PflowQTT rebuilt from scratch; the zipper laws come after | `feat/tense-qtt` |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
@@ -244,7 +244,7 @@ This is a mechanised re-presentation in core Lean of a published result
 (Baldan–Corradini–Ehrig–Heckel–König, LMCS 2008, Thm 4.9, where the
 environment is observed at open places), not a new theorem.
 
-#### 6b. Nesting
+#### 6b. Nesting: done 2026-12-01
 
 Nets within nets (Valk's object nets): a token is itself a net, so a place
 holds whole models. This is the ontology's *net of nets*, where each node is
@@ -270,6 +270,30 @@ autonomous firings, and synchronised firings of both.
   token-net instances per place (or the total state), and the Lean statement
   must say exactly which bound it assumes.
 - Needs 6a's congruence argument; its worker starts after 6a lands.
+
+**As proved (2026-12-01, `Tense/Nesting.lean`).** Depth-0 tokens are black
+tokens (`Tok Λ 0 = PUnit`). A depth-(d+1) token is a system net whose places
+hold lists of depth-d tokens up to permutation (`Tok Λ (d+1) = SConf Λ (Tok Λ d)`).
+Steps are system firings (which move, copy or drop consumed tokens by
+position, or create one from a template), synchronised firings, and
+autonomous token firings. `NBisim d` is defined by recursion on `d` and is
+coinductive at each level: the same system net, token multisets matched
+one-to-one up to permutation, and matched token nets in `NBisim d`. At every
+depth it is an equivalence and coincides with plain bisimilarity of the
+depth-d steps (`NBisim.spec`, `.iff_bisimOn`). At depth 1 it is exactly
+`Tense.Bisimilar` (`NBisim.one_iff`). The substance is the **congruence**:
+replacing token nets by nested-bisimilar ones keeps the system
+nested-bisimilar (`NBisim.congr`, `NBisim.replace`). **Scope:** this holds
+because system transitions never inspect token identity.
+**Decidability, honestly:** what is proved is a finite-witness lemma, not a
+decision procedure. Under an explicit finite global reachable set
+(`FiniteReach`), a nested bisimulation may be taken inside the two reachable
+lists (`NBisim.finite_witness`, after `NBisim.restrict_reach`). That bounded
+depth alone is not enough is a theorem: `depth_bounded_not_finiteReach` is a
+depth-2 copy system whose only token net has one reachable state, and it is
+still not finite-state. The prior-work verdict stands: the bounded-depth
+congruence for object nets was not found in the literature (see
+`PRIOR-WORK.md`).
 
 ### 7. Codegen correctness
 
