@@ -78,11 +78,30 @@ before it goes into the book.
 | 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: Z is terminal for image-finite coalgebras, not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
 | 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`. **Open:** L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
 | 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + instances per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
-| 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
+| 7 | Codegen correctness | `Tense/Codegen.lean` | **next** (queue 1), gated on the independent review below | `feat/tense-codegen` (later) |
 | 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation done** 2026-12-01 (run 04316cb4), no `sorry` (key theorems use only propext, Quot.sound): `Ty.mark` primitive, `Has.subst`, `Has.preserve`, `Has.weaken`, `future_erases`, `no_use_counting`, `past_grade`, `past_sound`, `past_complete`, `Zip.focus_step`, `Zip.step_typed`. **Open:** dependent QTT and Atkey's QCwF semantics; a standalone `Zipper.lean` with the coinductive right context (layer 3's Z) | `feat/tense-qtt` @ 6d87c15 |
-| 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
+| 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (queue 3) | — |
 | 5 | Quantities | `Tense/Graded.lean` | deferred (hardest); Atkey's side conditions for `Trop` now **proved** in `PflowQTT.lean` | — |
 | 9 | Book revision | chapters (on top of `refocus-2026-12`) | **gated**: layers 1–3, 6a, 6b and the layer 4 foundation are **on main** since 2026-12-01 (`1cdb981`); still waits on `refocus-2026-12` being settled; ch15's CID claim also needs layer 8 | `feat/book-revision` (later) |
+
+**Queue (Matt, 2026-12-02), in order.** Layers 1–3, 6a, 6b and the layer 4
+foundation are on `main` at `1cdb981`.
+
+0. **Independent review**, in progress (run 41cee4cc, read-only, no shared
+   context with the writers). It checks that the statements of
+   `Canonicity.lean`, `Nesting.lean` and `Composition.lean`'s glue congruence
+   say what this roadmap claims: image-finiteness and the depth bound stated
+   honestly, nothing vacuous or weakened, and definitions that match
+   `PRIOR-WORK.md`. Its findings gate everything below.
+1. Layer 7, codegen correctness, tied to pflow-rs's conformance oracle.
+2. Layer 4, the zipper as a type, built on `PflowQTT.lean`. This also bundles
+   layer 1's tropical laws into a semiring structure and `sigma` into a bundled
+   homomorphism. The laws are already proved as separate lemmas in
+   `Tropical.lean`.
+3. Layer 8, identity.
+4. Layer 5, quantities, last. If it fails, the roadmap records exactly where.
+
+Layer 9 stays gated.
 
 Priority: **3, then 6a, then 6b**, then 7, 4, 8, 5, and **9 last** (the book revision, gated on 3, 6a and 6b landing). Layer 3 turns the thesis
 into a theorem. 6a and 6b are what the ontology rests on: 6a its
