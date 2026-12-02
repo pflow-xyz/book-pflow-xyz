@@ -208,35 +208,6 @@ the full powerset 𝒫 (`Beh (n+1) = Λ → Beh n → Prop`); it coincides with
 mathlib-based CSLib. What is new here is only the core-Lean packaging for
 Petri nets.
 
-**As proved (2026-12-02, `Tense/Codegen.lean`, run 832213a9).**
-A backend is an LTS with an encoding `enc` from markings and a read-back
-`read` to markings. `Backend.Correct B g m₀` holds when some bisimulation
-between the guarded net (`LNet.GStep`: arc-enabled, the guard `g t m = true`
-in Bool, CEL-shaped, and fire) and the backend relates `m₀` to `enc m₀`, and
-reads back the marking exactly on related pairs. On every backend-reachable
-state, a correct backend:
-- accepts a label exactly when some enabled transition with that label passes
-  its guard (`accepts_iff_guard`);
-- satisfies a state predicate exactly when the net does on its reachable
-  markings (`safety_iff`);
-- keeps every P-invariant's weighted sum (`invariant`).
-
-Correctness is local (`correct_iff_local`): read-back at the start, every
-backend step is a net step, and every net step is matched. **Bounded nets:**
-the refinement iteration over a finite cover stabilises after `n₁n₂+1` rounds
-(`relIter_stable`). It equals layer 3's `~ₖ` on reachable pairs
-(`mem_relIter_iff_approx`). The resulting Bool check is sound and complete
-for `Bisimilar` and for `Correct` (`bisimilar_iff_decideBisim`,
-`correct_iff_decideCorrect`). The hypotheses are explicit: complete lists of
-transitions and places, a backend successor list, and lists covering the
-reachable states. `covers_of_closed` checks a cover with a Bool closure test.
-**Oracle tie-in** (pflow-rs `docs/conformance-v6.md`): v6 trace replay checks
-the clauses of `correct_iff_local` at the states and labels a trace visits.
-The gap to exactness is the quantifier over *all* reachable states and labels,
-and the decision procedure closes it on bounded nets. The branching gap closes
-when both sides are deterministic (`hBisimilar_of_det`), which the oracle
-assumes and does not test.
-
 ### 4. Zipper as a type
 
 **Foundation: `PflowQTT.lean`, rebuilt (2026-12-01): done.** Atkey's Quantitative
@@ -411,7 +382,7 @@ remark, not a theorem. The prior-work verdict stands: the bounded-depth
 congruence for object nets was not found in the literature (see
 `PRIOR-WORK.md`).
 
-### 7. Codegen correctness
+### 7. Codegen correctness: done 2026-12-02
 
 A backend is an LTS plus a translation from the net. Theorem: a backend
 bisimilar to its net preserves CEL guards (as state predicates closed under
@@ -420,6 +391,35 @@ finite reachable set, a finite check (partition refinement over the
 reachability graph) decides bisimilarity. So the codegen oracle (pflow-rs
 Solidity / Solana / CosmWasm backends) can be *exact* on bounded nets instead
 of approximate. Needs layers 2, 3 and 6a (and 6b for nested backends).
+
+**As proved (2026-12-02, `Tense/Codegen.lean`, run 832213a9).**
+A backend is an LTS with an encoding `enc` from markings and a read-back
+`read` to markings. `Backend.Correct B g m₀` holds when some bisimulation
+between the guarded net (`LNet.GStep`: arc-enabled, the guard `g t m = true`
+in Bool, CEL-shaped, and fire) and the backend relates `m₀` to `enc m₀`, and
+reads back the marking exactly on related pairs. On every backend-reachable
+state, a correct backend:
+- accepts a label exactly when some enabled transition with that label passes
+  its guard (`accepts_iff_guard`);
+- satisfies a state predicate exactly when the net does on its reachable
+  markings (`safety_iff`);
+- keeps every P-invariant's weighted sum (`invariant`).
+
+Correctness is local (`correct_iff_local`): read-back at the start, every
+backend step is a net step, and every net step is matched. **Bounded nets:**
+the refinement iteration over a finite cover stabilises after `n₁n₂+1` rounds
+(`relIter_stable`). It equals layer 3's `~ₖ` on reachable pairs
+(`mem_relIter_iff_approx`). The resulting Bool check is sound and complete
+for `Bisimilar` and for `Correct` (`bisimilar_iff_decideBisim`,
+`correct_iff_decideCorrect`). The hypotheses are explicit: complete lists of
+transitions and places, a backend successor list, and lists covering the
+reachable states. `covers_of_closed` checks a cover with a Bool closure test.
+**Oracle tie-in** (pflow-rs `docs/conformance-v6.md`): v6 trace replay checks
+the clauses of `correct_iff_local` at the states and labels a trace visits.
+The gap to exactness is the quantifier over *all* reachable states and labels,
+and the decision procedure closes it on bounded nets. The branching gap closes
+when both sides are deterministic (`hBisimilar_of_det`), which the oracle
+assumes and does not test.
 
 ### 8. Identity
 
