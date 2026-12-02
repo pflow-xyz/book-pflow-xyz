@@ -82,8 +82,9 @@ before it goes into the book.
 | 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation done** 2026-12-01 (run 04316cb4), no `sorry` (key theorems use only propext, Quot.sound): `Ty.mark` primitive, `Has.subst`, `Has.preserve`, `Has.weaken`, `future_erases`, `no_use_counting`, `past_grade`, `past_sound`, `past_complete`, `Zip.focus_step`, `Zip.step_typed`. **Open:** dependent QTT and Atkey's QCwF semantics; a standalone `Zipper.lean` with the coinductive right context (layer 3's Z) | `feat/tense-qtt` @ 6d87c15 |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
 | 5 | Quantities | `Tense/Graded.lean` | deferred (hardest); Atkey's side conditions for `Trop` now **proved** in `PflowQTT.lean` | — |
+| 9 | Book revision | chapters (on top of `refocus-2026-12`) | **gated**: needs layers 3, 6a, 6b **on main** (staged 36466f10) and `refocus-2026-12` settled; ch15's CID claim also needs layer 8 | `feat/book-revision` (later) |
 
-Priority: **3, then 6a, then 6b**, then 7, 4, 8, 5. Layer 3 turns the thesis
+Priority: **3, then 6a, then 6b**, then 7, 4, 8, 5, and **9 last** (the book revision, gated on 3, 6a and 6b landing). Layer 3 turns the thesis
 into a theorem. 6a and 6b are what the ontology rests on: 6a its
 snap-together views, 6b its net of nets. Layers 3 and 6a may run in parallel
 because they touch separate modules (each imports `Net` and `Equalities`
@@ -337,6 +338,36 @@ content addressing (ch15 *Identity and content IDs*). The hard direction is
 completeness of the canonical labelling, so a sorted-incidence or
 refinement-based canonical form with a proved soundness direction comes
 first.
+
+### 9. Book revision (Matt, 2026-12-01)
+
+Revise book-pflow-xyz so that its claims cite the Lean theorems here instead
+of resting on prose. **Gate:** layers 3, 6a and 6b merged to `main`. Each
+chapter revision lands only after every theorem it cites is on `main`,
+because merging `main` deploys book.pflow.xyz.
+
+**Coordinate with `refocus-2026-12`; don't fork it.** That branch (run
+1a6c722e, on workbit; finished 2026-11-30, 14 signed commits on `ed5ca54`,
+pushed, not merged) restructures the whole book: a new Chapter 15 *Identity:
+What a Content ID Names*, a new Chapter 21 on BeatScript, seven Parts, the
+Epilogue moved to 24, and `REFOCUS-2026-12.md` with 12 open questions for
+Matt. No session owns it now; it waits on Matt's answers and merge. Layer 9
+is therefore written **on top of `refocus-2026-12`** (or on `main` after it
+merges), never against the old chapter layout, and it touches no file the
+refocus changed until the refocus is settled.
+
+| Target (refocus layout) | Revision | Cites | Extra gate |
+|---|---|---|---|
+| Ch 15, *Identity: What a Content ID Names* | CIDs name **iso classes**: two models share a CID exactly when they are isomorphic | layer 8 (`canon N = canon N' ↔ NetIso N N'`), layer 2 `Isomorphic`, layer 3 `isomorphic_iff_relabel` | layer 8 |
+| Appendix E, *Tropical Past, Predicate Future* (the book's tense material; there is no tense chapter) | Rebuild around **one equality per tense** (past = trace equivalence, present = iso, future = bisimilarity, iso ⇒ bisim ⇒ trace, neither converse) with the rebuilt PflowQTT (marking as a primitive type, observers at grade 0, the grade as a cost bound) | layers 2, 3 (`canonical_equalities`), 4 (`PflowQTT.lean`) | Matt's call against the book's 2026-08-23 editorial rule, which cut the tense-logic material (`CLAUDE.md`). The refocus already reintroduced this section; whether it becomes a chapter is his decision |
+| ZK chapters 12–14 (refocus: Ch 12 *A Firing, Proved*) and Ch 20 *Dual Implementation and Verification* | Add **Lean as the fourth witness**, the one that checks that the others check the right thing | layers 2, 3, 6a; 7 for backends | The phrase "three witnesses" appears in neither the book nor the blog. Matt to confirm which three are meant (candidates: the Go engine, the JS engine and the ZK proof; or `pflow verify`, the golden trace and ZK) |
+| Composition (refocus: Ch 19 *composition and refusals*, Appendix E's composition-views evidence, Ch 4) | **Congruence for gluing and nesting**, and the decidability boundary: bisimilarity is undecidable for unbounded P/T nets (Jančar 1995), exact on bounded nets; for nesting, bounded depth alone is not finite-state | 6a `OpenBisimilar.glue`, `bisimilar_not_congruence`; 6b `NBisim.congr`, `depth_bounded_not_finiteReach`; 2 `IsBisim.restrict_reach` | layer 7 for "exact on bounded nets" as a decision procedure (today it is a finite-witness lemma); cite 6a as a mechanised re-presentation of Baldan et al. 2008 (`PRIOR-WORK.md`) |
+
+Rules for the worker: cite theorems by name and file at a pinned commit;
+state each result as strongly as the Lean does and no stronger; label known
+results as formalized, not new (`PRIOR-WORK.md`); check every ◦ citation
+before it enters a chapter; and run the book's own checks (`mdbook build`,
+`go test ./...`, which includes the refocus's link and index tests).
 
 ## Merge rules
 
