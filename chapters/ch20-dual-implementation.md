@@ -213,9 +213,17 @@ JSON-LD Model (source of truth)
     |
     +-- pflow-polyglot  --  39 implementations, one golden trace
     |
-    +-- Lean / gnark  --  Kernel-checked theorems, ZK circuits
+    +-- Lean  --  Kernel-checked theorems
+    |
+    +-- gnark  --  ZK circuits
 ```
 
 The JSON-LD model is the shared contract, and each tool processes it independently, the Go engines through the readers of [Chapter 19](ch19-go-pflow-library.md#two-shapes-one-converter). Where a parity test exists, as between pflow.xyz and go-pflow or across pflow-polyglot's implementations, agreement is checked by machine; between other pairs it is possible in principle but not yet tested. The model format is declarative ([Chapter 16: Declarative Infrastructure](ch16-declarative-infrastructure.md)), so what remains open is how each tool computes from it, and that is what a parity test checks.
 
 This is what treating the model as data pays for in practice: the two runtimes read the JSON-LD model, thirty-nine programs and a kernel-checked proof are held to `pflow-polyglot`'s one `model.json`, and whether they agree is checked by machine. The same comparison, applied to the composition and plan commands behind pflow-native's composition views, is recorded in [Appendix E: Categorical Foundations](appendix-e-categorical-foundations.md#the-composition-views-evidence). In both places the agreement complements the mathematics without replacing it: agreement shows the implementations read the specification the same way, and only checks against the mathematics show that reading is the right one.
+
+## Three Witnesses and a Fourth
+
+Three witnesses check that a model means what it says, and a fourth proves that it ran. Lean checks the net's claims in a proof kernel: its invariants, and the equalities that say when two models are the same. ODE simulation checks its quantitative behaviour by integrating its rates. The conformance oracle checks that a generated backend does what the net does, by running both and comparing what they do. The fourth witness, a zero-knowledge proof, is of another kind. It does not check the model. It proves, to someone who cannot see the marking, that a particular firing was one the model allows.
+
+The book's Lean formalization proves what would make the oracle exact, a classic finite check written down and checked in the kernel: on a bounded net, given complete lists of its transitions and places, the backend's steps as a finite list and lists covering the reachable states of both sides, the check decides whether the backend is correct, meaning bisimilar to the net with each related state reading back as the net's marking (`Backend.correct_iff_decideCorrect` in [`proofs/PflowProofs/Tense/Codegen.lean`](https://github.com/pflow-xyz/book-pflow-xyz/blob/594f225/proofs/PflowProofs/Tense/Codegen.lean), at `594f225`); today's oracle in pflow-rs ([`docs/conformance-v6.md`](https://github.com/pflow-xyz/pflow-rs/blob/0c80157/docs/conformance-v6.md)) replays bounded traces cut from a depth- and beam-limited exploration, which approximates bisimilarity and does not establish it: a fault past the bound is not seen, and agreement on traces is proved to give bisimilarity between deterministic systems (`HTraceEq.hBisimilar_of_det`) but not in general (`traceEq_not_bisimilar`), and the oracle assumes the backend's determinism without testing it.
