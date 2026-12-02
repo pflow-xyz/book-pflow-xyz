@@ -20,9 +20,15 @@ The merge captain keeps the status column current as layers land.
 `PflowProofs/Tense/`, one module per layer, each imported from
 `PflowProofs.lean`. The [`LEAN-ROADMAP.md`](LEAN-ROADMAP.md) rules hold here as
 well: a reader runs `lake build` and the claims check, and no claimed theorem
-carries an undocumented `sorry`. (The brief named a `PflowQTT.lean` holding
-Atkey's QTT over the tropical semiring. No such file exists on any host or
-branch we can reach (checked 2026-12-01), so layer 1 starts from scratch here, as a minimal reconstruction in `Tense/Net.lean`.)
+carries an undocumented `sorry`.
+
+**The original `PflowQTT.lean` was lost.** Matt's first formalization (Atkey's
+QTT instantiated with the tropical semiring: "the zipper whose hole is a
+universe") is not on any host or branch we can reach (checked 2026-12-01:
+valoper, gir, workbit, every branch of the stackdump and pflow-xyz repos).
+Matt judged it lost, and it is being **rebuilt from scratch** as
+`PflowProofs/Tense/PflowQTT.lean` (2026-12-01). Layer 1 was likewise rebuilt
+here (`Tense/Net.lean`, `Tense/Tropical.lean`) rather than reused.
 
 **Lineage.** The word *bisimulation* in this project goes back to Matt's talk
 that won 1st place at the Factom hackathon (June 2018,
@@ -71,9 +77,9 @@ before it goes into the book.
 | 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
 | 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: Z is terminal for image-finite coalgebras, not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
 | 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`. **Open:** L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
-| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **next** (priority 3; builds on 6a's `OpenBisimilar`) | `feat/tense-nesting` |
+| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **in progress** (run 16449609; builds on 6a's `OpenBisimilar`) | `feat/tense-nesting` |
 | 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
-| 4 | Zipper as a type | `Tense/Zipper.lean` | planned (priority 5) | — |
+| 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation in progress** (run 04316cb4): PflowQTT rebuilt from scratch; the zipper laws come after | `feat/tense-qtt` |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
 | 5 | Quantities | `Tense/Graded.lean` | deferred (hardest) | — |
 
@@ -172,14 +178,33 @@ Petri nets.
 
 ### 4. Zipper as a type
 
+**Foundation: `PflowQTT.lean`, rebuilt (2026-12-01).** Atkey's Quantitative
+Type Theory instantiated with the tropical (max-plus) semiring, reusing
+`Tense.Tropical`'s `Trop` as the grade semiring:
+
+- the **past universe**: graded contexts whose grades accumulate tropically
+  (⊗ = + along the history, ⊕ = max across alternatives), the left context;
+- the **future universe**: the predicate/observer layer (guards and
+  observations of what may fire next), used at grade 0 (erased, not
+  consumed), the right context;
+- the **current marking as the tense boundary**: a primitive type in the
+  syntax, not a parameter of the judgements. This is the hole.
+
+The tropical ⊕ is idempotent (max), so context addition bounds *peak* use
+rather than counting total use, and contraction becomes free. The rebuild
+must state this consequence for token counting explicitly. Targets: the
+context algebra and grade-0 weakening, a fragment with `fire` on the
+`Marking` type, and a theorem linking a well-typed past term to a firing
+sequence whose tropical summary its grade bounds.
+
 The left context is inductive (the fired prefix), the hole is a primitive
 marking, and the right context is coinductive (the behaviour from layer 3's
 final coalgebra). `plug` and `focus` come with the law that **moving the hole
 forward is firing a transition**: `focus (step z t) = fire t (focus z)`, and
 the fired transition is appended to the left context. QTT grades live on the
 left context (the past is what was used). With no `PflowQTT.lean` to
-integrate, the grade structure is defined here and layer 5 makes it
-quantitative. This relates to `LEAN-ROADMAP.md` L18 (the zipper is a comonad,
+integrate, the grade structure comes from the rebuilt `PflowQTT.lean` above,
+and layer 5 makes it quantitative. This relates to `LEAN-ROADMAP.md` L18 (the zipper is a comonad,
 parked); this layer states the zipper laws, not the comonad.
 
 ### 5. Quantities (deferred: hardest)
