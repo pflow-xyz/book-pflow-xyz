@@ -11,3 +11,6 @@ import PflowProofs.Tense.Codegen
 import PflowProofs.Tense.Zipper
 import PflowProofs.Tense.Canonical
 import PflowProofs.Tense.Graded
+import PflowProofs.Examples.Finite
+import PflowProofs.Examples.MutexNets
+import PflowProofs.Examples.Elementary

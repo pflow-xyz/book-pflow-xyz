@@ -1,0 +1,40 @@
+name: proofs
+
+on:
+  pull_request:
+    paths: ["proofs/**", ".github/workflows/proofs.yml"]
+  push:
+    branches: [main]
+    paths: ["proofs/**", ".github/workflows/proofs.yml"]
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proofs
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: No sorry
+        run: |
+          if grep -n "declaration uses 'sorry'" build.log; then exit 1; fi
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: false
+
+      - name: Generated example has not drifted from its models
+        run: tools/gen-examples.sh --check

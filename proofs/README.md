@@ -92,3 +92,79 @@ one sum type serves everywhere; a place type is *any* type with an explicit
 enumeration list, so no Fintype machinery is needed. The invariant is
 relative to the enumeration `L`; for the concrete types `Ch`, `Q6` the lists
 are complete and duplicate-free (`Q6.all_nodup`, `Q6.all_cov`).
+
+## `PflowProofs/Examples/` — an elementary net, end to end
+
+A worked example of the whole chain on one concrete net: a two-process mutual
+exclusion lock (five places, four transitions), authored as a pflow.xyz
+JSON-LD model and carried into Lean by a generator, not by hand.
+
+| File | What it is |
+|---|---|
+| `models/mutex.jsonld` | the model; `@id` is its sealed CID `z4EBG9jDEBvfZbMNz1LJGxtA8E24q9oGdJpi5TKNRhGXDfQoAoV` |
+| `models/mutex-renamed.jsonld` | the same net with other ids, listed in another order (CID `z4EBG9j2sQYA…`) |
+| `models/mutex-nolock.jsonld` | the two processes without the lock (CID `z4EBG9jD5kRL…`) |
+| `models/*.props` | extra `pflow verify` properties per model (the mutex claim) |
+| `models/*.verify.json` | go-pflow's `pflow verify --json` report for each model, committed as a receipt |
+| `tools/gen-examples.sh` | the pipeline: seal → verify → export; `--check` fails on drift, `--seal` writes a new CID into `@id` |
+| `tools/pflow2lean.py` | the exporter (Python stdlib); refuses anything not elementary: colours, inhibitor arcs, weights ≠ 1, capacity ≠ 1 |
+| `PflowProofs/Examples/Finite.lean` | hand-written, general: `FinNet`, BFS with a soundness proof, reachability from a closed cover, 1-safety, home state, liveness, and P/T = elementary-net semantics on 1-safe nets |
+| `PflowProofs/Examples/MutexNets.lean` | **generated, do not edit**: the three nets and their per-model `decide` checks |
+| `PflowProofs/Examples/Elementary.lean` | hand-written: the library's general theorems applied to the mutex |
+
+### Regenerate
+
+```bash
+cd proofs
+tools/gen-examples.sh            # needs Go and python3; fetches pinned tools via the Go proxy
+~/.elan/bin/lake build
+tools/gen-examples.sh --check    # expect: "no drift"
+```
+
+The pipeline uses pflow's own tooling, pinned: pflow-xyz `cmd/cidprobe` at
+`91e78dfa` (the Go sealer behind pflow.xyz's CIDs; `public/seal-cid.mjs`
+gives the same three CIDs) and go-pflow `v0.36.0` `pflow verify`. pflow's
+analysis of the mutex: 3 reachable states; bounded; every place ≤ 1;
+deadlock-free; L4-live; `mutex:critA,critB`; P-invariants
+`critA + critB + lock = 1`, `critA + idleA = 1`, `critB + idleB = 1`. For the
+lock-free net it refutes the mutex property (4 states). The exporter copies
+the state counts and invariants into Lean, where the kernel re-checks each.
+
+### What is proved
+
+Every statement is about all markings reachable under layer 2's step
+relation, not about a list. Generated per model (`MutexNets.lean`, by
+`decide`): the explored list is closed (so it *is* the reachable set,
+`FinNet.reach_iff`), its size matches pflow's count, 1-safety, 0/1 arc
+weights, and each pflow invariant's `yᵀC = 0` and initial value. In
+`Elementary.lean`:
+
+- elementary: `elementary` (1-safe), `marking_is_set`, `enabled_iff_en` (P/T
+  enabling is the condition/event rule), `fire_is_set_update`;
+- invariants conserved, by layer 7's `LNet.wsum_reach` (`inv_lock`, `inv_A`,
+  `inv_B`), and the lock invariant also lifted from one process component by
+  L1's `invariant_lift` (`inv_lock_lifted`);
+- `mutex` from the lock invariant with no enumeration, and
+  `mutex_by_enumeration`; `deadlock_free`; `home` (reversible); `live` (L4);
+  `nolock_violates_mutex`;
+- layer 7: a three-state `lockBackend` is `Backend.Correct`, decided
+  (`lock_correct`), with `lock_accepts_iff` and `lock_mutex` as the library's
+  corollaries; a backend with one wrong step is decided incorrect
+  (`bad_not_correct`); the mutex and the lock-free net are not bisimilar
+  (`not_bisimilar_nolock`);
+- layer 8: the renamed copy has a different pflow CID (`cids_differ`) and the
+  same `canon`, computed (`canon_renamed`) and predicted from an explicit
+  renaming (`canon_renamed'`); the computed equality proves the two
+  isomorphic (`iso_renamed`), hence bisimilar and trace-equivalent; the
+  lock-free net is not isomorphic (`not_iso_nolock`).
+
+No `sorry`, no new axioms, no `native_decide`. Axioms reported by
+`#print axioms`: `propext`, `Quot.sound`, and `Classical.choice` where layer
+7's decision, layer 8's enumeration or the `simp` proof of `toSet_fire` brings
+it in. Build cost: `MutexNets.lean` about 1 s, `Elementary.lean` about 7 s
+(mostly the kernel comparing 2,880 orderings per side for `canon_renamed`).
+
+Not covered, as the module docstring explains: pflow's CID is not `canon`;
+capacities are outside `LNet` (this net is proved never to reach them);
+guards; layer 6a/6b composition beyond L1's invariant lift; the backend is
+hand-written, not emitted by a pflow-rs code generator.
