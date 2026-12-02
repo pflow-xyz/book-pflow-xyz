@@ -1,0 +1,216 @@
+# Tense formalization roadmap
+
+> **The net is the spec up to iso; a backend is correct up to bisimulation.**
+
+Started 2026-12-01. This file covers the Lean formalization of tense type
+theory ([blog: Tense type theory](https://blog.stackdump.com/posts/tense-type-theory)):
+a running Petri net is a zipper `W(M) = 𝓛 × M × 𝓡`, with the closed past on
+the left, the marking as the hole (the present), and the open future on the
+right. Each tense comes with its own equality. The aim is to prove that each
+of those equalities is *the* canonical one for its tense, that the future
+equality survives composition, and that it is the right correctness criterion
+for generated backends.
+
+The project-datum mirror of this file is roadmap `tense-formalization-roadmap`
+(one `ImaginedWork` per layer, `alternateName: tense-formalization-roadmap`).
+The merge captain keeps the status column current as layers land.
+
+**Where the code goes.** Everything lands in this lake project (`proofs/`,
+`PflowProofs`, core Lean 4 `v4.33.0`, **no mathlib, no Std/Batteries**), under
+`PflowProofs/Tense/`, one module per layer, each imported from
+`PflowProofs.lean`. The [`LEAN-ROADMAP.md`](LEAN-ROADMAP.md) rules hold here as
+well: a reader runs `lake build` and the claims check, and no claimed theorem
+carries an undocumented `sorry`. (The brief named a `PflowQTT.lean` holding
+Atkey's QTT over the tropical semiring. No such file exists on any host or
+branch we can reach (checked 2026-12-01), so layer 1 starts from scratch here, as a minimal reconstruction in `Tense/Net.lean`.)
+
+**Lineage.** The word *bisimulation* in this project goes back to Matt's talk
+that won 1st place at the Factom hackathon (June 2018,
+[stackdump/factom-hackathon](https://github.com/stackdump/factom-hackathon), MIT).
+
+**Sources.** Only public sources whose licences allow reuse. Cited results
+(Milner, Park, Rutten, Huet, Atkey, Meseguer–Montanari, Baldan–Corradini–
+Ehrig–Heckel) are reproved here, never copied from proof text that does not
+permit reuse.
+
+## The three equalities
+
+| Tense | Zipper part | Equality | Proof principle |
+|---|---|---|---|
+| Past | left context 𝓛 | trace equivalence (same finite firing sequences) | induction |
+| Present | hole M | isomorphism of net + marking (relabelling places and transitions) | structure |
+| Future | right context 𝓡 | strong bisimilarity | coinduction |
+
+Ordering: iso ⇒ bisim ⇒ trace, and neither converse holds.
+
+## Status
+
+| # | Layer | Module | Status | Branch / commit |
+|---|---|---|---|---|
+| 1 | Core semantics | `Tense/Net.lean` (+ `Tense/Tropical.lean`) | **partial** (2026-12-01): labelled P/T nets, ℕ markings, enabling/firing, `Conf.Step`, inductive `Trace`, bridge `LNet.toNet` to InvariantLift's `Net`; the tropical summary is relational (`tprod`, `IsTropSup`). **Open:** a tropical semiring type and the past summary as a semiring homomorphism | `feat/tense-equalities` @ c8fd843 |
+| 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
+| 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | next (priority 1) | `feat/tense-canonicity` |
+| 6a | Gluing (KEY) | `Tense/Composition.lean` | next (priority 2) | `feat/tense-composition` |
+| 6b | Nesting (KEY) | `Tense/Nesting.lean` | planned (priority 3) | `feat/tense-nesting` |
+| 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
+| 4 | Zipper as a type | `Tense/Zipper.lean` | planned (priority 5) | — |
+| 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
+| 5 | Quantities | `Tense/Graded.lean` | deferred (hardest) | — |
+
+Priority: **3, then 6a, then 6b**, then 7, 4, 8, 5. Layer 3 turns the thesis
+into a theorem. 6a and 6b are what the ontology rests on: 6a its
+snap-together views, 6b its net of nets. Layers 3 and 6a may run in parallel
+because they touch separate modules (each imports `Net` and `Equalities`
+and nothing from the other). 6b gets its own worker after 6a, since nested
+bisimulation builds on 6a's congruence argument.
+
+## Layers
+
+### 1. Core semantics
+
+P/T nets with ℕ markings; `enabled t m := ∀ p, pre t p ≤ m p`;
+`fire t m := fun p => m p - pre t p + post t p`; a step relation and its
+reflexive–transitive closure `Reachable`. The tropical (max-plus) semiring
+`ℕ ∪ {−∞}` with `⊕ = max` and `⊗ = +`, plus a **past summary** that is a
+monoid homomorphism from traces (the free monoid on transitions, with
+concatenation) to the tropical multiplicative monoid, lifted to a semiring
+homomorphism from the free semiring of trace sets (with union and
+concatenation) to the tropical semiring.
+
+- Overlaps `LEAN-ROADMAP.md` L2 (firing is the incidence column) and L3
+  (invariants are conserved along runs). Reuse `Trans P` / `Net P` from
+  `InvariantLift.lean` where the `Int` encoding fits, and bridge ℕ markings to
+  it rather than keeping two firing rules.
+- Theorems: `fire_enabled_nonneg`, `summary_append` (homomorphism),
+  `summary_union` (⊕ on trace sets).
+
+### 2. The three equalities (done 2026-12-01, run 17cb00be)
+
+- **Past:** `TraceEq (N₁,m₁) (N₂,m₂)`: same set of finite firing sequences
+  (an inductive `Run`).
+- **Future:** `Bisim`: there exists a relation R that is a bisimulation
+  (transfer in both directions, with matched labels). `Bisimilar` is the union
+  of all such R; it is an equivalence.
+- **Present:** `NetIso`: bijections on places and transitions that preserve
+  pre, post and the marking.
+- Theorems: `iso_bisim : NetIso → Bisimilar`,
+  `bisim_traceEq : Bisimilar → TraceEq`, and the counterexample
+  `¬ (TraceEq → Bisimilar)` on `a.(b+c)` vs `a.b + a.c`, encoded as two small
+  labelled nets. That counterexample is the formal reason the codegen
+  oracle's bounded trace checks *approximate* bisimulation rather than
+  establish it.
+- Lemma tying in layer 1: trace-equivalent nets give the same tropical
+  summary of every trace.
+- Optional: on a finite reachable state space, a bisimulation restricted to
+  the reachable states suffices (this feeds layer 7).
+
+### 3. Canonicity (KEY)
+
+Read a net as a coalgebra `X → F X` of a step functor
+`F X = 𝒫_fin(Label × X)`. Each transition fires deterministically, so the LTS
+is image-finite.
+
+- **Future side:** bisimilarity equals equality of images in the final
+  coalgebra. Mathlib is off limits, so build the final coalgebra concretely,
+  as the limit of the terminal sequence (behaviours as compatible families of
+  depth-n trees, or as ⋂ₙ of the n-step bisimilarities `~ₙ`). Image-finiteness
+  makes ω steps enough (the Hennessy–Milner argument). Theorems:
+  `bisimilar_iff_unfold_eq` and `final_unique` (every coalgebra has exactly
+  one morphism into the final one).
+- **Past side:** traces and tropical summaries factor through the
+  initial-algebra side, the free monoid on labels. The trace semantics is
+  the unique monoid homomorphism out of it, and the tropical summary
+  factors through that. Theorem: `summary_factors_through_traces`.
+- **Present side:** iso is equality in the category of nets with a marking,
+  up to the groupoid of relabellings.
+- **Result:** each tense's equality is *the* canonical equality for that
+  tense: the kernel of the unique map to the final coalgebra (future), the
+  kernel of the unique monoid homomorphism (past), and isomorphism (present).
+  This layer turns the thesis into a theorem.
+
+### 4. Zipper as a type
+
+The left context is inductive (the fired prefix), the hole is a primitive
+marking, and the right context is coinductive (the behaviour from layer 3's
+final coalgebra). `plug` and `focus` come with the law that **moving the hole
+forward is firing a transition**: `focus (step z t) = fire t (focus z)`, and
+the fired transition is appended to the left context. QTT grades live on the
+left context (the past is what was used). With no `PflowQTT.lean` to
+integrate, the grade structure is defined here and layer 5 makes it
+quantitative. This relates to `LEAN-ROADMAP.md` L18 (the zipper is a comonad,
+parked); this layer states the zipper laws, not the comonad.
+
+### 5. Quantities (deferred: hardest)
+
+QTT grades in the tropical semiring, tied to token counts. Weighted / graded
+bisimulation, where matched steps must agree on grade. Optionally a rate /
+ODE semantics (continuous relaxation), linking to go-pflow's ODE solver. Needs
+layers 3 and 4 first.
+
+### 6. Composition (KEY), split into two layers (Matt, 2026-12-01)
+
+#### 6a. Gluing
+
+Open nets as cospans `A → N ← B` of place sets; composition glues them along
+the shared boundary places (the pushout; `glue` in `InvariantLift.lean` is
+the place-gluing construction already in core Lean). Theorem:
+**bisimilarity is a congruence for gluing**: `N₁ ~ N₁'` and `N₂ ~ N₂'`
+give `N₁ ;ₚ N₂ ~ N₁' ;ₚ N₂'`, for a boundary-respecting bisimulation (the
+boundary's interaction steps are observable). The snap-together views in
+pflow bundles rest on this. Relates to `LEAN-ROADMAP.md` L4–L6 (what
+survives gluing) and L16 (glue is the pushout).
+
+#### 6b. Nesting
+
+Nets within nets (Valk's object nets): a token is itself a net, so a place
+holds whole models. This is the ontology's *net of nets*, where each node is
+a runnable net. Steps are the system net's own firings, the token nets'
+autonomous firings, and synchronised firings of both.
+
+- **Nested bisimulation:** a recursive coinductive equality. Two nested
+  states are related when their system-level markings match step for step
+  *and* the token nets in corresponding places are themselves nested-bisimilar.
+- **Theorem:** nested bisimulation is a congruence for nesting. Replacing a
+  token net by a nested-bisimilar one leaves the whole system
+  nested-bisimilar.
+- **Scope:** bounded nesting depth (an index `d` with depth-0 tokens being
+  plain black tokens), so the relation is defined by recursion on `d` over a
+  coinductive core at each level and stays decidable under layer 7's
+  finite-state conditions.
+- **Decidability is fragile here, even when each level is bounded.**
+  Bounding every level's net is not the same as bounding the whole system.
+  Token nets can be created, copied and moved, so the number of live
+  instances, and with it the global state space, can grow without limit,
+  and for nested nets in general reachability and related questions are
+  undecidable. The decidable fragment has to bound depth *and* the number of
+  token-net instances per place (or the total state), and the Lean statement
+  must say exactly which bound it assumes.
+- Needs 6a's congruence argument; its worker starts after 6a lands.
+
+### 7. Codegen correctness
+
+A backend is an LTS plus a translation from the net. Theorem: a backend
+bisimilar to its net preserves CEL guards (as state predicates closed under
+bisimulation) and P-invariants. **Bounded-net soundness:** on a net with a
+finite reachable set, a finite check (partition refinement over the
+reachability graph) decides bisimilarity. So the codegen oracle (pflow-rs
+Solidity / Solana / CosmWasm backends) can be *exact* on bounded nets instead
+of approximate. Needs layers 2, 3 and 6a (and 6b for nested backends).
+
+### 8. Identity
+
+A canonical form for nets up to iso, so that a CID names an iso class:
+`canon N = canon N' ↔ NetIso N N'`. Ties the present-tense equality to
+content addressing (ch15 *Identity and content IDs*). The hard direction is
+completeness of the canonical labelling, so a sorted-incidence or
+refinement-based canonical form with a proved soundness direction comes
+first.
+
+## Merge rules
+
+Workers build on their own branches and report the branch to the merge
+captain; they never merge. The captain merges to `main` once
+`lake build` is green and `grep -rn sorry PflowProofs/` shows nothing
+undocumented. Every `sorry` that remains is named in this file with its
+reason. Pushing `main` deploys book.pflow.xyz (the book's in-app webhook), so
+only reviewed, building work reaches it.
