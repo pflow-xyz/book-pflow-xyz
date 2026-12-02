@@ -1,0 +1,202 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "token",
+      "target": "enter_a",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "a_resting",
+      "target": "enter_a",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "enter_a",
+      "target": "a_critical",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "exit_a",
+      "target": "token",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "a_critical",
+      "target": "exit_a",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "exit_a",
+      "target": "a_resting",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "token",
+      "target": "enter_b",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "b_resting",
+      "target": "enter_b",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "enter_b",
+      "target": "b_critical",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "exit_b",
+      "target": "token",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "b_critical",
+      "target": "exit_b",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "exit_b",
+      "target": "b_resting",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "places": {
+    "a_resting": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 100,
+      "y": 100
+    },
+    "a_critical": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "offset": 0,
+      "x": 100,
+      "y": 300
+    },
+    "b_resting": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 500,
+      "y": 100
+    },
+    "b_critical": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "offset": 0,
+      "x": 500,
+      "y": 300
+    },
+    "token": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 300,
+      "y": 200
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "enter_a": {
+      "@type": "Transition",
+      "x": 200,
+      "y": 200
+    },
+    "exit_a": {
+      "@type": "Transition",
+      "x": 0,
+      "y": 200
+    },
+    "enter_b": {
+      "@type": "Transition",
+      "x": 400,
+      "y": 200
+    },
+    "exit_b": {
+      "@type": "Transition",
+      "x": 600,
+      "y": 200
+    }
+  }
+}

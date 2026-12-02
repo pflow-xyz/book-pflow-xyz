@@ -1,0 +1,66 @@
+# go-pflow `pflow verify` (go-pflow 7bd86d9), run from proofs/examples:
+#   pflow verify mutex.jsonld -p deadlock-free -p bounded -p l4-live -p 'mutex:cs_a,cs_b' \
+#     -p 'idle_a + cs_a == 1' -p 'idle_b + cs_b == 1' -p 'cs_a + cs_b + lock == 1' \
+#     -p 'idle_a <= 1' -p 'cs_a <= 1' -p 'idle_b <= 1' -p 'cs_b <= 1' -p 'lock <= 1'
+=== Petri Net Verification ===
+
+✓ PROVED   deadlock-free
+            method: exhaustive
+            no deadlock among all 3 reachable states
+
+✓ PROVED   bounded
+            method: structural
+            every place is covered by a P-invariant, so the net is bounded for any initial marking
+            evidence: P-invariants: cs_a + cs_b + lock == 1; cs_a + idle_a == 1; cs_b + idle_b == 1
+
+✓ PROVED   l4-live
+            method: exhaustive
+            all 4 transitions stay fireable from all 3 reachable states
+            evidence: every transition fires in each of the 1 terminal strongly connected component(s)
+
+✓ PROVED   mutex:cs_a,cs_b
+            method: structural
+            cs_a + cs_b is bounded by the P-invariant cs_a + cs_b + lock == 1
+            evidence: P-invariant cs_a + cs_b + lock == 1 dominates the asserted expression, and its constant is 1 <= 1
+
+✓ PROVED   idle_a + cs_a == 1
+            method: structural
+            cs_a + idle_a is a P-invariant of the net and holds at the initial marking
+            evidence: y*C = 0 for y = cs_a + idle_a; value at initial marking = 1
+
+✓ PROVED   idle_b + cs_b == 1
+            method: structural
+            cs_b + idle_b is a P-invariant of the net and holds at the initial marking
+            evidence: y*C = 0 for y = cs_b + idle_b; value at initial marking = 1
+
+✓ PROVED   cs_a + cs_b + lock == 1
+            method: structural
+            cs_a + cs_b + lock is a P-invariant of the net and holds at the initial marking
+            evidence: y*C = 0 for y = cs_a + cs_b + lock; value at initial marking = 1
+
+✓ PROVED   idle_a <= 1
+            method: structural
+            idle_a is bounded by the P-invariant cs_a + idle_a == 1
+            evidence: P-invariant cs_a + idle_a == 1 dominates the asserted expression, and its constant is 1 <= 1
+
+✓ PROVED   cs_a <= 1
+            method: structural
+            cs_a is bounded by the P-invariant cs_a + idle_a == 1
+            evidence: P-invariant cs_a + idle_a == 1 dominates the asserted expression, and its constant is 1 <= 1
+
+✓ PROVED   idle_b <= 1
+            method: structural
+            idle_b is bounded by the P-invariant cs_b + idle_b == 1
+            evidence: P-invariant cs_b + idle_b == 1 dominates the asserted expression, and its constant is 1 <= 1
+
+✓ PROVED   cs_b <= 1
+            method: structural
+            cs_b is bounded by the P-invariant cs_b + idle_b == 1
+            evidence: P-invariant cs_b + idle_b == 1 dominates the asserted expression, and its constant is 1 <= 1
+
+✓ PROVED   lock <= 1
+            method: structural
+            lock is bounded by the P-invariant cs_a + cs_b + lock == 1
+            evidence: P-invariant cs_a + cs_b + lock == 1 dominates the asserted expression, and its constant is 1 <= 1
+
+12 proved, 0 refuted, 0 unknown

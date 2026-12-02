@@ -82,6 +82,7 @@ before it goes into the book.
 | 4 | Zipper as a type | `Tense/PflowQTT.lean`, `Tense/Zipper.lean` | **done** 2026-12-02 (run 40556422), no `sorry`, no new axioms: `W N` = inductive `Left` × `Ty.mark` hole × layer 3's `Z`; `W.Coherent`; `plug_focus` / `focus_plug` / `coherent_iff_focus` (near-definitional, as zipper laws are); `fwd_coherent_iff` and `hole_isHom` (moving forward **is** firing, both directions); `back_fwd` / `fwd_back` (un-firing); `right_derivatives`, `right_unique`, `right_eq_iff_bisimilar` (future = coinduction in Z); `Left.grade_eq_wsum` / `grade_unique` (the QTT grade is the tropical accumulation); `left_not_determined` (asymmetry). Foundation: `PflowQTT.lean` (run 04316cb4). **Open:** the comonad structure (L18); interior hole positions only via `back`; Z still not proved the final 𝒫_fin-coalgebra | `feat/tense-zipper` @ 4d44b13 |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | **done** 2026-12-02 (run f2bbf67d), no `sorry`, no new axioms: `FNet.canon` (computable, the least encoding over all orderings: brute force, exponential), `canon_eq_of_iso` (soundness, no hypotheses), `iso_of_canon_eq` / `canon_eq_iff` (completeness, given an injective label code), `Conf.canon_present_eq_iff` (any finite `Conf`), `cid_eq_of_iso`, `iso_or_collision`, `cid_eq_iff` (injective hash); 1-WL `wlInv_eq_of_iso` and `wl_not_complete` (C₆ vs two triangles). **Finding:** today's pflow CID (`seal-cid.mjs`: RDFC-1.0 + SHA-256) hashes a *named* presentation, so renaming gives a different CID; it does **not** compute `canon`. **Open:** efficient canonical labelling with proved pruning; capacities, inhibitor arcs and colours; a serialiser that hashes `canon` | `feat/tense-identity` @ 4ef6e2b |
 | 5 | Quantities | `Tense/Graded.lean` | **done** 2026-12-02 (run 07d34c3c), no `sorry`, no new axioms. Partly positive, partly a precise negative. Proved: the tropical balance equation (`grade_balance`), and the grade as a peak-cost bound (`past_grade_peak`, `runs_deficit_le_grade`). **Negative:** max-plus grades cannot give an exact count (`no_total_count`; the cause is that `⊞` is idempotent). The exact count is given by the dual numbers `ℕ[ε]/ε²` (`past_count`), at the price of a zero divisor. Graded bisimulation is an equivalence and strictly finer than plain bisimilarity (`gbisimilar_strict`). It is characterised in Z (`gbisimilar_iff_beh_eq`) and preserves cost bounds exactly (`IsGBisim.costBound_iff`). **Open:** PflowQTT over a general `SemiringStr`; a graded `Backend.Correct`. **Out of scope:** the ODE relaxation, which needs reals | `feat/tense-graded` @ 5d72430 |
+| E1 | Worked example: one elementary net | `Examples/Elementary.lean` (+ generated `Examples/Mutex.lean`, `Examples/Finite.lean`, `tools/pflow2lean.py`) | **done** 2026-12-02 (run 8c2c202b), no `sorry`, no new axioms: a two-process mutex authored as pflow JSON-LD, CID from pflow's Go sealer, checked by go-pflow `pflow verify`, exported to an `LNet` by a generator, then in the kernel: exact reachable set, 1-safe and contact-free, three P-invariants conserved via `LNet.wsum_reach`, mutex, deadlock-free, L4-live, deterministic; a renamed file has the same `FNet.canon` (so iso, bisim, trace-equivalent) but a different pflow CID; the lock-free variant is not bisimilar; a bitmask backend is `Backend.Correct` by the finite decision. **Open:** a general "elementary ⇒ bitmask backend correct" theorem; gluing/nesting not exercised; theorem statements are hand-written over generated data. See `README.md` | `feat/elementary-net-example` |
 | 9 | Book revision | chapters (on top of `refocus-2026-12`) | **done 2026-12-02** (Matt ungated it with his answers): Ch 15 states the iso-class CID as the target and that today's sealer hashes names (serialiser unchanged); Ch 20 *Three Witnesses and a Fourth* (wording as proposed); new Ch 24 *Past, Present, Future: One Equality per Tense* in Part VIII; Epilogue to Ch 25 with a redirect; Appendix E's tense section moved; `CLAUDE.md` rule amended. Lands together with the `refocus-2026-12` merge | `book/tense-identity-witnesses`, `book/tense-chapter` → `land/tense-book` |
 
 **Queue (Matt, 2026-12-02), in order.** Layers 1–3, 6a, 6b and the layer 4
@@ -564,6 +565,36 @@ state each result as strongly as the Lean does and no stronger; label known
 results as formalized, not new (`PRIOR-WORK.md`); check every ◦ citation
 before it enters a chapter; and run the book's own checks (`mdbook build`,
 `go test ./...`, which includes the refocus's link and index tests).
+
+### E1. A worked example: one elementary net (done 2026-12-02)
+
+Matt's goal: show end to end, with our own tooling, that a concrete net built
+in pflow is sound in the sense these layers give, its properties settled in
+Lean by computation and the general theorems applying to it. The net is a
+two-process mutex (`proofs/examples/mutex.jsonld`, five places, four
+transitions, three reachable markings), elementary in the strict sense: a
+marking is a set of places. `tools/pflow2lean.py` generates the Lean net from
+the file; nothing about the net is typed by hand, and the generator's own
+candidate lists are checked in the kernel rather than trusted. The full table
+of theorems, the commands to regenerate, and the tooling outputs are in
+`README.md` (section `PflowProofs/Examples/`).
+
+Which general theorems apply, and how: layer 1/7 P-invariant conservation
+(`LNet.wsum_reach`, so `mutex` needs no state enumeration); layer 2's chain
+iso ⇒ bisim ⇒ trace (from `iso_renamed`); layer 7's finite decisions
+(`covers_of_closed`, `bisimilar_iff_decideBisim`,
+`Backend.correct_iff_decideCorrect`) and, through `bit_correct`, the backend
+theorems `safety_iff`, `invariant`, `accepts_iff_guard`, and
+`HTraceEq.hBisimilar_of_det` (the net is deterministic); layer 8's
+completeness (`Conf.canon_present_eq_iff`) on a canonical form computed in the
+kernel. Which do not yet: 6a and 6b (the example is one closed net, not a
+gluing or a nesting), layer 5's grades, and any statement about the CID string
+itself, which Lean only compares.
+
+**Finding** (tested here, previously read off the source): pflow's CID
+changes under place renaming, under reordering the arcs list, and under moving
+a place's layout coordinate, so it names the document; `FNet.canon` is the same
+for the renamed file.
 
 ## Merge rules
 

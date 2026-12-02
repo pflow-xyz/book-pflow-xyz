@@ -92,3 +92,82 @@ one sum type serves everywhere; a place type is *any* type with an explicit
 enumeration list, so no Fintype machinery is needed. The invariant is
 relative to the enumeration `L`; for the concrete types `Ch`, `Q6` the lists
 are complete and duplicate-free (`Q6.all_nodup`, `Q6.all_cov`).
+
+## `PflowProofs/Examples/` — one elementary net, from a pflow model to Lean
+
+A worked example of the whole chain on one concrete net: a model built in
+pflow's own format, checked with pflow's own analysis, read into Lean by a
+generator rather than by hand, and settled in the kernel by computation, with
+the general theorems of the Tense layers instantiated on it.
+
+**The net.** `examples/mutex.jsonld` is a pflow.xyz JSON-LD model of two
+processes and a lock: places `idle_a`, `cs_a`, `idle_b`, `cs_b`, `lock`;
+transitions `enter_a`, `exit_a`, `enter_b`, `exit_b`. It is *elementary*: at
+most one token per place on every reachable marking, so a marking is a set of
+places. Two siblings: `mutex-renamed.jsonld` (the same net with places renamed
+and arcs listed in another order) and `mutex-nolock.jsonld` (no lock).
+
+**pflow's tooling, outside Lean.**
+
+| Step | Tool | Result |
+|---|---|---|
+| CID | pflow-xyz `go run ./cmd/cidprobe` (the Go sealer, `internal/seal`) | recorded in the generated module as `cid` |
+| Analysis | go-pflow `pflow verify` | `examples/mutex.verify.txt`: 12 proved (deadlock-free, bounded, L4-live, mutex, the three P-invariants, each place ≤ 1); `examples/mutex-nolock.verify.txt`: mutex refuted with trace `enter_a → enter_b` |
+
+**Generated, not hand-copied.** `tools/pflow2lean.py` (stdlib Python) reads
+the JSON-LD files and writes `PflowProofs/Examples/Mutex.lean`: one shared label
+type `Act` (the transition ids), and per model its place and transition types,
+the `LNet`, the initial marking, complete place and transition lists, the CID,
+and the exporter's candidate reachable markings with a firing path to each and
+a path back. Layout and capacities are dropped; inhibitor arcs and extra
+colours are refused, because `LNet` cannot express them.
+
+```bash
+cd proofs
+PFLOW_XYZ=~/Workspace/pflow-xyz python3 tools/pflow2lean.py          # regenerate
+PFLOW_XYZ=~/Workspace/pflow-xyz python3 tools/pflow2lean.py --check  # fail on drift
+pflow verify examples/mutex.jsonld -p deadlock-free -p 'mutex:cs_a,cs_b' ...  # go-pflow; full command in mutex.verify.txt
+```
+
+**Settled in Lean** (`PflowProofs/Examples/Elementary.lean`, reusable checks in
+`Examples/Finite.lean`). The exporter's lists are checked, not trusted: the
+reachable list is closed under firing, and every path is replayed in the
+kernel.
+
+| Theorem | Says | How |
+|---|---|---|
+| `Spec.reachable_iff`, `reach_distinct` | exactly three reachable markings: `{idle_a, idle_b, lock}`, `{cs_a, idle_b}`, `{idle_a, cs_b}` | closed cover (`covers_of_closed`) + replayed paths |
+| `Spec.safe`, `Spec.contact_free` | 1-safe, and no enabled transition marks an already-marked place it does not consume: the P/T and set-based firing rules agree | `decide` over the cover |
+| `Spec.inv_a`, `inv_b`, `inv_lock` → `conserved_*` | the three P-invariants go-pflow reports, as `yᵀC = 0`, conserved on every reachable marking | `decide` on the incidence matrix, then the general `LNet.wsum_reach` (no state enumeration) |
+| `Spec.mutex`, `mutex_enum` | never both critical | from `inv_lock`; and again by enumeration |
+| `Spec.deadlock_free`, `home`, `live` | always some transition enabled; `m0` reachable again from everywhere; every transition fireable again from everywhere (L4) | cover + replayed paths |
+| `Spec.deterministic` | one successor per label, so `HTraceEq.hBisimilar_of_det` applies: trace checks lose nothing to branching here | case split |
+| `canon_renamed` → `iso_renamed` → `bisim_renamed`, `traceEq_renamed` | the renamed file has the same `FNet.canon`, so it is isomorphic (completeness, `Conf.canon_present_eq_iff`), bisimilar and trace equivalent | `decide +kernel` over `5!·4!` orderings (about 10 s) |
+| `bisim_renamed_decide` | the same bisimilarity by layer 7's `bisimilar_iff_decideBisim` | `decide` |
+| `cid_renamed_ne` | **but pflow's two CIDs differ**: the sealer hashes a named presentation | `decide` on the recorded CIDs |
+| `NoLock.nolock_violates`, `nolock_not_bisim`, `nolock_not_iso` | without the lock both processes can be critical (`enter_a, enter_b`), and the net is not bisimilar (so not isomorphic) to the spec | replayed path; `decideBisim = false` |
+| `Spec.bit_correct` | the bitmask backend (`Examples.bitBackend`: one word of state, `(s \ pre) ∪ post`) is `Backend.Correct` for this net | `Backend.correct_iff_decideCorrect` + `decide` |
+| `Spec.bit_mutex`, `bit_conserved`, `bit_accepts` | so the backend inherits mutual exclusion, the lock invariant and guard acceptance | the general `Backend.Correct.safety_iff`, `.invariant`, `.accepts_iff_guard` |
+| `Spec.bit_not_correct_two_permits` | the same backend is not correct with two tokens on `lock` (not 1-safe) | `Backend.correct_iff_local`, read-back fails |
+
+No `sorry`, no new axioms. `#print axioms`: at most `propext`,
+`Classical.choice`, `Quot.sound` (`Classical.choice` enters only through layer
+7's `relIter_stable` and layer 8's `enumBij`, as before); `cid_renamed_ne`
+depends on none. `Elementary.lean` takes about 12 s to build, most of it
+`canon_renamed`; a clean `lake build` of the whole project goes from about
+13 s to about 24 s (valoper, 4 cores).
+
+**Findings.** The CID point of layer 8 was read off `seal-cid.mjs`; here it is
+tested on real files with the Go sealer. Renaming the places changes the CID,
+and so does listing the same arcs in reverse order, or moving one place's `x`
+by one unit (both checked with `cidprobe` on 2026-12-02, not kept as files):
+the CID names the document, while `FNet.canon` names the net.
+
+**What does not apply yet.** No general theorem says "1-safe and
+contact-free ⇒ the bitmask backend is correct": `bit_correct` is a per-model
+(D) theorem. Gluing (6a) and nesting (6b) are not exercised; the mutex is not
+presented as two processes glued along `lock`, which needs the exporter to
+read a pflow bundle into `ONet`s. Lean does not recompute the CID. The theorems
+here are hand-written over generated data; `LEAN-ROADMAP.md`'s rule that
+per-model theorems are emitted by a generator is met for the net, not yet for
+the theorem statements.

@@ -1,0 +1,154 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "idle_a",
+      "target": "enter_a",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "enter_a",
+      "target": "cs_a",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cs_a",
+      "target": "exit_a",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "exit_a",
+      "target": "idle_a",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "idle_b",
+      "target": "enter_b",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "enter_b",
+      "target": "cs_b",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "cs_b",
+      "target": "exit_b",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "exit_b",
+      "target": "idle_b",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "places": {
+    "idle_a": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 100,
+      "y": 100
+    },
+    "cs_a": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "offset": 0,
+      "x": 100,
+      "y": 300
+    },
+    "idle_b": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 500,
+      "y": 100
+    },
+    "cs_b": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "offset": 0,
+      "x": 500,
+      "y": 300
+    }
+  },
+  "token": [
+    "https://pflow.xyz/tokens/black"
+  ],
+  "transitions": {
+    "enter_a": {
+      "@type": "Transition",
+      "x": 200,
+      "y": 200
+    },
+    "exit_a": {
+      "@type": "Transition",
+      "x": 0,
+      "y": 200
+    },
+    "enter_b": {
+      "@type": "Transition",
+      "x": 400,
+      "y": 200
+    },
+    "exit_b": {
+      "@type": "Transition",
+      "x": 600,
+      "y": 200
+    }
+  }
+}

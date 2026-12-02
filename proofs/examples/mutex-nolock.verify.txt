@@ -1,0 +1,16 @@
+# go-pflow `pflow verify` (go-pflow 7bd86d9), run from proofs/examples:
+#   pflow verify mutex-nolock.jsonld -p 'mutex:cs_a,cs_b' -p deadlock-free
+=== Petri Net Verification ===
+
+✗ REFUTED  mutex:cs_a,cs_b
+            method: exhaustive
+            cs_a + cs_b <= 1 fails: cs_a + cs_b = 2 at a reachable marking
+            trace: enter_a → enter_b
+            marking: map[cs_a:1 cs_b:1 idle_a:0 idle_b:0]
+            why: cs_a + cs_b = 2 here, violating cs_a + cs_b <= 1
+
+✓ PROVED   deadlock-free
+            method: exhaustive
+            no deadlock among all 4 reachable states
+
+1 proved, 1 refuted, 0 unknown
