@@ -23,12 +23,18 @@ powerset plus a hypothesis: image-finiteness on a step-closed part
 (`ImageFinOn`, `StepClosed`), stated as a finite list covering each state's
 `a`-successors.  A net with a complete list of transitions (`FinT`) satisfies
 it (`finT_imageFin`), because each transition fires deterministically.
+The terminal sequence built below (`Beh`) is that of the **full** powerset
+functor `𝒫(Λ × -)`.  It coincides level by level with the sequence of
+`𝒫_fin(Λ × -)` only when `Λ` is finite; for infinite `Λ` the Worrell remark
+below is about a different sequence.  The theorems do not depend on this.
 
 * `IsHom.graph_isBisim`: the graph of a morphism is a bisimulation.
 * `IsHom.kernel_isBisim`: so is its kernel; `f x = f y` implies bisimilar.
 * `Approx n` is `n`-step bisimilarity `~ₙ`.  `HBisimilar.approx`: bisimilar
-  implies `~ₙ` for every `n`.  `hm_bisimilar` (Hennessy–Milner, the ω-step
-  argument): for **image-finite** systems the converse holds.
+  implies `~ₙ` for every `n`.  `hm_bisimilar` (the ω-approximation lemma,
+  `~ = ⋂ₙ ~ₙ`, often called Hennessy–Milner): for **image-finite** systems the
+  converse holds.  The modal characterisation by Hennessy–Milner logic formulas
+  is **not** formalized here.
   `bisimilar_iff_forall_approx` is the statement for net configurations whose
   net has a finite list of transitions (`FinT`).
 * Image-finiteness is essential: `InfBranch` is the standard counterexample (one
@@ -52,7 +58,8 @@ it (`finT_imageFin`), because each transition fires deterministically.
     kernel of the unique morphism into `Z`.  For net configurations:
     `Conf.bisimilar_iff_unfoldω_eq`.
 
-  What this does **not** claim.  `Z` is not itself image-finite, so the result
+  What this does **not** claim.  `Z` is not shown to be image-finite (it is
+  not expected to be, but nothing here proves it either way), so the result
   is "every image-finite coalgebra has exactly one morphism into `Z`", not
   "`Z` is a final object of the category of image-finite coalgebras".  The
   latter (the final `𝒫_fin`-coalgebra) is not formalized; reaching it through
@@ -69,10 +76,16 @@ it (`finT_imageFin`), because each transition fires deterministically.
   homomorphism from `(List Λ, ++, [])` to relations under composition, and the
   unique one extending single steps (`path_unique`).
 * `trace_iff_path`, `trace_append`: `Trace c (u ++ v) ↔ ∃ d, Path c u d ∧ Trace d v`.
-* `traceEq_iff_trace_eq`: `TraceEq` is exactly the kernel of `c ↦ Trace c`.
+* `traceEq_iff_trace_eq`: `TraceEq` is the kernel of `c ↦ Trace c`.  This is
+  near-definitional (function extensionality on the definition of `TraceEq`).
+  The monoid homomorphism is `Path`, not `Trace`; `TraceEq` is, by definition,
+  equality of the languages `w ↦ ∃ e, Path c w e` (`trace_iff_path`).  This is
+  the free-monoid half of the Kleisli trace semantics (Hasuo–Jacobs–Sokolova);
+  nothing Kleisli is formalized.
 * `summary_factors_through_traces`: the tropical past summary is a function
-  of the trace set; see `Tense/Tropical.lean` for the semiring homomorphism and
-  exactly where it holds.
+  of the trace set (by the definition of `PastSummary`); see
+  `Tense/Tropical.lean` for the semiring homomorphism and exactly where it
+  holds.
 
 ## PRESENT: the relabelling groupoid
 
@@ -153,7 +166,7 @@ theorem IsHom.kernel_bisimilar {s₁ : S₁ → Λ → S₁ → Prop} {s₂ : S�
     HBisimilar s₁ s₁ x y :=
   ⟨_, hf.kernel_isBisim, h⟩
 
-/-! ## FUTURE, part 2: n-step bisimilarity and Hennessy–Milner -/
+/-! ## FUTURE, part 2: n-step bisimilarity and the ω-approximation lemma -/
 
 /-- `n`-step bisimilarity `~ₙ`. -/
 def Approx (s₁ : S₁ → Λ → S₁ → Prop) (s₂ : S₂ → Λ → S₂ → Prop) :
@@ -227,8 +240,9 @@ theorem List.exists_forall_of_antitone {α : Type u} (P : Nat → α → Prop)
       obtain ⟨x, hx, hp⟩ := List.exists_forall_of_antitone P anti l this
       exact ⟨x, List.mem_cons_of_mem _ hx, hp⟩
 
-/-- **Hennessy–Milner (ω-approximation).**  On image-finite, step-closed parts of
-two transition systems, `n`-step bisimilarity for every `n` is bisimilarity. -/
+/-- **The ω-approximation lemma** (Hennessy–Milner style).  On image-finite,
+step-closed parts of two transition systems, `n`-step bisimilarity for every `n`
+is bisimilarity.  The modal logic (HML) is not formalized. -/
 theorem hm_bisimilar {Q₁ : S₁ → Prop} {Q₂ : S₂ → Prop}
     (c₁ : StepClosed s₁ Q₁) (c₂ : StepClosed s₂ Q₂)
     (f₁ : ImageFinOn s₁ Q₁) (f₂ : ImageFinOn s₂ Q₂)
@@ -330,7 +344,9 @@ end InfBranch
 
 /-! ## FUTURE, part 3: the terminal sequence and its limit -/
 
-/-- Depth-`n` behaviours: `Beh 0 = 1`, `Beh (n+1) = 𝒫(Λ × Beh n)`. -/
+/-- Depth-`n` behaviours: `Beh 0 = 1`, `Beh (n+1) = 𝒫(Λ × Beh n)`, the terminal
+sequence of the full powerset functor (the same as `𝒫_fin`'s when `Λ` is
+finite). -/
 def Beh (Λ : Type) : Nat → Type
   | 0 => Unit
   | n+1 => Λ → Beh Λ n → Prop
@@ -675,7 +691,7 @@ theorem finT_imageFin : ImageFinOn (Conf.Step (Λ := Λ)) fun c => FinT c.N := b
 /-- Net configurations, as one big coalgebra, behaviour map into `Z`. -/
 noncomputable def Conf.beh (c : Conf Λ) : Final Λ := unfoldω Conf.Step c
 
-/-- **Hennessy–Milner for nets.** -/
+/-- **The ω-approximation lemma for nets.** -/
 theorem Conf.bisimilar_iff_forall_approx {c d : Conf Λ} (hc : FinT c.N)
     (hd : FinT d.N) : Bisimilar c d ↔ ∀ n, Approx Conf.Step Conf.Step n c d :=
   hbisimilar_iff_forall_approx finT_stepClosed finT_stepClosed finT_imageFin
@@ -783,8 +799,10 @@ theorem Trace.prefix {c : Conf Λ} {u v : List Λ} (h : Trace c (u ++ v)) : Trac
   obtain ⟨d, hp, _⟩ := trace_append.mp h
   exact trace_iff_path.mpr ⟨d, hp⟩
 
-/-- **PAST canonicity.**  Trace equivalence is exactly the kernel of
-`c ↦ Trace c` (the language of `c`, the image of the free-monoid semantics). -/
+/-- **PAST canonicity.**  Trace equivalence is the kernel of `c ↦ Trace c` (the
+language of `c`).  Near-definitional: function extensionality on the definition
+of `TraceEq`.  The unique monoid homomorphism is `Path` (`path_unique`), and
+`Trace c w ↔ ∃ e, Path c w e` (`trace_iff_path`). -/
 theorem traceEq_iff_trace_eq {c d : Conf Λ} : TraceEq c d ↔ Trace c = Trace d :=
   ⟨fun h => funext fun w => propext (h w), fun h _ => h ▸ Iff.rfl⟩
 
@@ -793,7 +811,8 @@ def PastSummary (wt : Λ → Nat) (c : Conf Λ) (k : Nat) : Prop :=
   IsTropSup (Trace c) wt k
 
 /-- The past summary factors through the trace set: it is a function of
-`Trace c` alone, so it is constant on `TraceEq`-classes. -/
+`Trace c` alone (by the definition of `PastSummary`), so it is constant on
+`TraceEq`-classes. -/
 theorem summary_factors_through_traces (wt : Λ → Nat) :
     ∃ Φ : (List Λ → Prop) → Nat → Prop, ∀ c : Conf Λ, PastSummary wt c = Φ (Trace c) :=
   ⟨fun S => IsTropSup S wt, fun _ => rfl⟩
