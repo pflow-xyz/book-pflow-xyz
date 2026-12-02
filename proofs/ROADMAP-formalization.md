@@ -202,9 +202,8 @@ marking, and the right context is coinductive (the behaviour from layer 3's
 final coalgebra). `plug` and `focus` come with the law that **moving the hole
 forward is firing a transition**: `focus (step z t) = fire t (focus z)`, and
 the fired transition is appended to the left context. QTT grades live on the
-left context (the past is what was used). With no `PflowQTT.lean` to
-integrate, the grade structure comes from the rebuilt `PflowQTT.lean` above,
-and layer 5 makes it quantitative. This relates to `LEAN-ROADMAP.md` L18 (the zipper is a comonad,
+left context (the past is what was used). The grade structure comes from
+the rebuilt `PflowQTT.lean` above, and layer 5 makes it quantitative. This relates to `LEAN-ROADMAP.md` L18 (the zipper is a comonad,
 parked); this layer states the zipper laws, not the comonad.
 
 ### 5. Quantities (deferred: hardest)
