@@ -1,0 +1,109 @@
+{
+  "verdicts": [
+    {
+      "property": {
+        "kind": "bounded",
+        "name": "bounded"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "every place is covered by a P-invariant, so the net is bounded for any initial marking",
+      "evidence": "P-invariants: critA + critB + lock == 1; critA + idleA == 1; critB + idleB == 1"
+    },
+    {
+      "property": {
+        "kind": "deadlock-free",
+        "name": "deadlock-free"
+      },
+      "status": "proved",
+      "method": "exhaustive",
+      "detail": "no deadlock among all 3 reachable states"
+    },
+    {
+      "property": {
+        "kind": "l4-live",
+        "name": "l4-live"
+      },
+      "status": "proved",
+      "method": "exhaustive",
+      "detail": "all 4 transitions stay fireable from all 3 reachable states",
+      "evidence": "every transition fires in each of the 1 terminal strongly connected component(s)"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "idleA \u003c= 1",
+        "expr": "idleA \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "idleA is bounded by the P-invariant critA + idleA == 1",
+      "evidence": "P-invariant critA + idleA == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "critA \u003c= 1",
+        "expr": "critA \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "critA is bounded by the P-invariant critA + idleA == 1",
+      "evidence": "P-invariant critA + idleA == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "lock \u003c= 1",
+        "expr": "lock \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "lock is bounded by the P-invariant critA + critB + lock == 1",
+      "evidence": "P-invariant critA + critB + lock == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "idleB \u003c= 1",
+        "expr": "idleB \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "idleB is bounded by the P-invariant critB + idleB == 1",
+      "evidence": "P-invariant critB + idleB == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "critB \u003c= 1",
+        "expr": "critB \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "critB is bounded by the P-invariant critB + idleB == 1",
+      "evidence": "P-invariant critB + idleB == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "mutual-exclusion",
+        "name": "mutex:critA,critB",
+        "places": [
+          "critA",
+          "critB"
+        ],
+        "bound": 1
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "critA + critB is bounded by the P-invariant critA + critB + lock == 1",
+      "evidence": "P-invariant critA + critB + lock == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    }
+  ],
+  "proved": 9,
+  "refuted": 0,
+  "unknown": 0,
+  "ok": true,
+  "state_count": 3,
+  "truncated": false
+}

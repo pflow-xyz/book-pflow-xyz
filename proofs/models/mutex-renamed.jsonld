@@ -1,0 +1,209 @@
+{
+  "@context": "https://pflow.xyz/schema",
+  "@id": "z4EBG9j2sQYAULUiHdFqpBtTf9PGiE1d1kBYYeaxzzmmA6mWhKH",
+  "@type": "PetriNet",
+  "@version": "1.1",
+  "arcs": [
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "p0",
+      "target": "t2",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "p0",
+      "target": "t3",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "p1",
+      "target": "t0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "p2",
+      "target": "t1",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "p3",
+      "target": "t2",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "p4",
+      "target": "t3",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "t0",
+      "target": "p0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "t0",
+      "target": "p3",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "t1",
+      "target": "p0",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "t1",
+      "target": "p4",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "t2",
+      "target": "p1",
+      "weight": [
+        1
+      ]
+    },
+    {
+      "@type": "Arrow",
+      "inhibitTransition": false,
+      "source": "t3",
+      "target": "p2",
+      "weight": [
+        1
+      ]
+    }
+  ],
+  "places": {
+    "p0": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 300,
+      "y": 200,
+      "label": "lock free"
+    },
+    "p1": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "offset": 0,
+      "x": 100,
+      "y": 300,
+      "label": "A critical"
+    },
+    "p2": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        0
+      ],
+      "offset": 0,
+      "x": 500,
+      "y": 300,
+      "label": "B critical"
+    },
+    "p3": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 100,
+      "y": 100,
+      "label": "A idle"
+    },
+    "p4": {
+      "@type": "Place",
+      "capacity": [
+        1
+      ],
+      "initial": [
+        1
+      ],
+      "offset": 0,
+      "x": 500,
+      "y": 100,
+      "label": "B idle"
+    }
+  },
+  "transitions": {
+    "t0": {
+      "@type": "Transition",
+      "x": 0,
+      "y": 200,
+      "label": "exit A"
+    },
+    "t1": {
+      "@type": "Transition",
+      "x": 600,
+      "y": 200,
+      "label": "exit B"
+    },
+    "t2": {
+      "@type": "Transition",
+      "x": 200,
+      "y": 200,
+      "label": "enter A"
+    },
+    "t3": {
+      "@type": "Transition",
+      "x": 400,
+      "y": 200,
+      "label": "enter B"
+    }
+  }
+}

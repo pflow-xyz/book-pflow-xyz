@@ -83,6 +83,7 @@ before it goes into the book.
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | **done** 2026-12-02 (run f2bbf67d), no `sorry`, no new axioms: `FNet.canon` (computable, the least encoding over all orderings: brute force, exponential), `canon_eq_of_iso` (soundness, no hypotheses), `iso_of_canon_eq` / `canon_eq_iff` (completeness, given an injective label code), `Conf.canon_present_eq_iff` (any finite `Conf`), `cid_eq_of_iso`, `iso_or_collision`, `cid_eq_iff` (injective hash); 1-WL `wlInv_eq_of_iso` and `wl_not_complete` (C₆ vs two triangles). **Finding:** today's pflow CID (`seal-cid.mjs`: RDFC-1.0 + SHA-256) hashes a *named* presentation, so renaming gives a different CID; it does **not** compute `canon`. **Implemented (2026-12-02, run 467b2a0e):** `shape_cid`, an additive name for the iso class beside the unchanged document `cid`: pflow-rs `pflow-canon` (183056e, 38783f1; spec `docs/shape-cid.md`) and a Go port in pflow-xyz `internal/shape` (91e78df, live). Not `H (canon F)`: individualisation-refinement; completeness tested (793,585 nets agree with a port of `canon`), not proved. Book Ch 15 says so. **Open:** proved pruning; capacities, inhibitor arcs and colours in the Lean | `feat/tense-identity` @ 4ef6e2b |
 | 5 | Quantities | `Tense/Graded.lean` | **done** 2026-12-02 (run 07d34c3c), no `sorry`, no new axioms. Partly positive, partly a precise negative. Proved: the tropical balance equation (`grade_balance`), and the grade as a peak-cost bound (`past_grade_peak`, `runs_deficit_le_grade`). **Negative:** max-plus grades cannot give an exact count (`no_total_count`; the cause is that `⊞` is idempotent). The exact count is given by the dual numbers `ℕ[ε]/ε²` (`past_count`), at the price of a zero divisor. Graded bisimulation is an equivalence and strictly finer than plain bisimilarity (`gbisimilar_strict`). It is characterised in Z (`gbisimilar_iff_beh_eq`) and preserves cost bounds exactly (`IsGBisim.costBound_iff`). **Open:** PflowQTT over a general `SemiringStr`; a graded `Backend.Correct`. **Out of scope:** the ODE relaxation, which needs reals | `feat/tense-graded` @ 5d72430 |
 | 9 | Book revision | chapters (on top of `refocus-2026-12`) | **done 2026-12-02** (Matt ungated it with his answers): Ch 15 states the iso-class CID as the target and that today's sealer hashes names (serialiser unchanged); Ch 20 *Three Witnesses and a Fourth* (wording as proposed); new Ch 24 *Past, Present, Future: One Equality per Tense* in Part VIII; Epilogue to Ch 25 with a redirect; Appendix E's tense section moved; `CLAUDE.md` rule amended. Lands together with the `refocus-2026-12` merge | `book/tense-identity-witnesses`, `book/tense-chapter` → `land/tense-book` |
+| E1 | Worked example: an elementary net, end to end | `Examples/Finite.lean`, `Examples/MutexNets.lean` (generated), `Examples/Elementary.lean` | **done** 2026-12-02 (run 629250e8), no `sorry`, no new axioms: a two-process mutex authored as a pflow.xyz model, sealed by pflow-xyz's sealer, analysed by go-pflow's `pflow verify`, exported by `tools/pflow2lean.py`; proved 1-safe, P/T = elementary-net semantics, invariants conserved (`wsum_reach`, and lifted by `invariant_lift`), mutual exclusion from the invariant, deadlock-free, reversible, live; a 3-state backend decided `Backend.Correct`; not bisimilar to the lock-free net (decided); a renamed copy has another pflow CID and the same `canon`, which proves it isomorphic. Also closes layer 7's "computing the reachable list" for finite nets (`FinNet.reach_iff`). See README, *Examples* | `feat/elementary-example` |
 
 **Queue (Matt, 2026-12-02), in order.** Layers 1–3, 6a, 6b and the layer 4
 foundation are on `main` at `1cdb981`.
@@ -454,6 +455,26 @@ The gap to exactness is the quantifier over *all* reachable states and labels,
 and the decision procedure closes it on bounded nets. The branching gap closes
 when both sides are deterministic (`hBisimilar_of_det`), which the oracle
 assumes and does not test.
+
+### E1. Worked example: an elementary net (done 2026-12-02)
+
+Shows the layers above applying to one concrete net built with pflow's own
+tooling. `tools/gen-examples.sh` seals each model with pflow-xyz's Go sealer
+(`cmd/cidprobe`, pinned commit), runs go-pflow `pflow verify --json` (pinned
+`v0.36.0`) and exports with `tools/pflow2lean.py`; `--check` regenerates and
+fails on drift. The generated `MutexNets.lean` holds the per-model `decide`
+checks (closed reachable list, pflow's state count, 1-safety, pflow's
+P-invariants), in line with `LEAN-ROADMAP.md`'s rule that D-theorems are
+emitted, not typed. `Elementary.lean` applies the general theorems: L1
+`invariant_lift`, layer 7 `wsum_reach`, `correct_iff_decideCorrect` and its
+corollaries, `bisimilar_iff_decideBisim`, layer 2 `Isomorphic.bisimilar` /
+`Bisimilar.traceEq`, layer 8 `canon_eq_of_iso` and `canon_present_eq_iff`.
+**What it does not show:** that today's pflow CID names an iso class (it
+does not: `cids_differ`); capacity semantics (capacities are outside `LNet`;
+this net is proved never to reach them); guards; layer 6a/6b congruences;
+that a pflow-rs-generated backend is correct (the backend here is written by
+hand). `canon` is brute force: the 5-place, 4-transition net costs about 4 s
+of kernel time, and a 7-place net would not be practical.
 
 ### 8. Identity
 
