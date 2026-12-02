@@ -75,23 +75,8 @@ The two proof forms are the weakest fit for the functor reading. The Groth16 com
 
 ## Tropical Past, Predicate Future
 
-The free SMC $\mathcal{F}(N)$ says which compositions are valid. It has no privileged present: every marking is just another object. Execution needs one — the marking a simulation reads on every step — and it can be added as a reading of what the net's own document already contains, rather than as a second structure beside the net.
-
-Every executing model in this book carries three kinds of data, and each has a tense:
-
-| Data | Tense | Algebra | Property |
-|------|-------|---------|----------|
-| Write-once places and the event log | Past | Boolean semiring; in timed nets, $(\max, +)$ | Monotone: no move takes a token back |
-| The marking $M \in \mathbb{N}^P$ | Present | Free commutative monoid | The state the step is *about* |
-| Guards and enabledness | Future | Predicates on $M$ | Recomputed on every step, never stored |
-
-**The past is tropical.** History places (Chapter 6) are write-once: no move transition takes a token back, and the only transitions that consume one are the pattern collectors that turn a completed line into a verdict. Under the moves, a set of write-once places behaves as the boolean semiring — OR to accumulate, AND to detect a pattern — which is the degenerate case of the tropical semiring $(\max,+)$ that timed nets use to accumulate longest paths (the blog post [*Tropical Petri Nets*](https://blog.stackdump.com/posts/tropical-petri-nets)). The same monotonicity is what makes the event log replayable (Chapter 20) and the schema safe to grow (Chapter 16): a fact, once absorbed, never changes.
-
-**The future is predicate.** A guard is a question — *am I enabled?* — answered from the current marking and discarded, never a value held in the model. Nothing about the future is stored, which is why nothing about it can drift: the only way two implementations disagree about what fires next is to disagree about $M$.
-
-**The present is the boundary.** The marking is simultaneously the output of accumulation and the argument to every guard. Change it and a different past is relevant and a different future is enabled. Chapter 6 shows the split on a net small enough to see whole: history places past, board and turn places present, the eighteen move transitions and their enabling conditions future. (Tic-tac-toe has no guards in the contextual sense; its future is plain enabledness.)
-
-This is where the categorical reading stops and the Metamodel reading (Chapter 24) begins. The SMC is structure without execution. Execution is the same document read with tenses — and because all three tenses are data in that one document, two implementations that disagree about any of them can be caught by a byte-for-byte trace comparison (the golden trace of Chapter 20) wherever the trace exercises the disagreement, rather than by argument.
+The tense reading of an executing model, its three kinds of data and the equality that fits each (traces for the past, isomorphism for the present, bisimilarity for the future), now has its own chapter: [Chapter 24: Past, Present, Future — One Equality per Tense](ch24-one-equality-per-tense.md), which cites the Lean theorems behind it.
+This is where the categorical reading stops and the Metamodel reading ([Chapter 25](ch25-epilogue.md)) begins: the SMC is structure without execution, and execution is the same document read with tenses.
 
 ## Net Types as Sub-SMCs
 
@@ -126,7 +111,7 @@ Every chapter that splits a net into a *core* and an *observer* (Chapters 6 and 
 
 The two worked examples in this book sit in the two off-diagonal cells, which is what makes the boundaries easy to conflate: each example breaks exactly one thing. The ERC-20 balance guard of Chapter 12 (the overdraft guard of Chapter 4) is categorically an observer and algebraically core; the tic-tac-toe pattern collectors of Chapter 6 are algebraically observers and categorically core.
 
-In tense terms, the contextual boundary is where the predicate future lives. A read arc *is* a predicate on the marking that $C$ cannot express, recomputed every step — which is why guards sit outside $\mathcal{F}(N)$ rather than inside it.
+In tense terms, the contextual boundary is where the predicate future lives. A read arc *is* a predicate on the marking that $C$ cannot express, recomputed every step — which is why guards sit outside $\mathcal{F}(N)$ rather than inside it. ([Chapter 24](ch24-one-equality-per-tense.md#tropical-past-predicate-future) gives the tense reading, and says that its theorems cover nets without read or inhibitor arcs.)
 
 **The circuit dissolves one boundary and not the other.** The standard encoding of a read arc as a self-loop (consume, then produce back) is inequivalent under partial-order semantics: it serializes firings the read arc allowed to be concurrent, so the unfolding changes (Vogler, Semenov & Yakovlev, 1998). Under interleaving semantics the reachability set is identical. A Groth16 proof certifies one firing, and one firing has only interleaving semantics; so inside the circuit the self-loop is exact, and a guard pulled into the proof as a range check on an auxiliary witness is a faithful encoding. The $\rho$ boundary survives compilation unchanged, because the circuit is a compilation of $C$.
 

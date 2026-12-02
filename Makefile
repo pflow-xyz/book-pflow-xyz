@@ -25,7 +25,8 @@ CHAPTERS = chapters/preface.md \
 	chapters/ch21-beatscript-language-on-nets.md \
 	chapters/ch22-grammar-syntax-graph-cut.md \
 	chapters/ch23-the-factory.md \
-	chapters/ch24-epilogue.md \
+	chapters/ch24-one-equality-per-tense.md \
+	chapters/ch25-epilogue.md \
 	chapters/appendix-a-solver-reference.md \
 	chapters/appendix-b-token-grammar.md \
 	chapters/appendix-c-json-schema.md \

@@ -46,9 +46,13 @@
 
 - [The Factory — Declare, Derive, Recover](ch23-the-factory.md)
 
+# Part VIII: What Is Proved
+
+- [Past, Present, Future — One Equality per Tense](ch24-one-equality-per-tense.md)
+
 # Epilogue
 
-- [What the Abstraction Sits On](ch24-epilogue.md)
+- [What the Abstraction Sits On](ch25-epilogue.md)
 
 ---
 
