@@ -10,3 +10,4 @@ import PflowProofs.Tense.PflowQTT
 import PflowProofs.Tense.Codegen
 import PflowProofs.Tense.Zipper
 import PflowProofs.Tense.Canonical
+import PflowProofs.Tense.Graded
