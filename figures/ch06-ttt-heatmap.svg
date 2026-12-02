@@ -58,7 +58,8 @@
   </g>
 
   <!-- ODE scores annotation -->
-  <text x="330" y="328" text-anchor="middle" font-size="10" fill="#888">ODE scores:</text>
-  <text x="330" y="342" text-anchor="middle" font-size="10" fill="#888">1.27 : 0.95 : 0.63</text>
-  <text x="330" y="356" text-anchor="middle" font-size="10" fill="#888">(ratio ~ 4 : 3 : 2)</text>
+  <text x="330" y="328" text-anchor="middle" font-size="10" fill="#888">ODE scores, empty board:</text>
+  <text x="330" y="342" text-anchor="middle" font-size="10" fill="#888">0.430 : 0.316 : 0.218</text>
+  <text x="330" y="356" text-anchor="middle" font-size="10" fill="#888">center : corner : edge</text>
+  <text x="330" y="370" text-anchor="middle" font-size="10" fill="#888">(ratio ~ 4 : 3 : 2)</text>
 </svg>

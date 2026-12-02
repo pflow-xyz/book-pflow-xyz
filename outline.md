@@ -1,250 +1,438 @@
 # Petri Nets as a Universal Abstraction
 ## A Practitioner's Guide to Modeling with pflow
 
+This is the master table of contents. `genindex.py` generates it from `chapters/SUMMARY.md`, each chapter's `**Learning objective**:` line and its second-level headings, and the build's test fails when it departs from a chapter's objective. Chapter numbers are the positions in `SUMMARY.md` and match the file names; `REFOCUS-2026-12.md` says what changed in the December 2026 refocus and why.
+
 ---
 
+## Front matter
+
 ### Preface
-- Who this book is for
-- How to read this book (theory track vs. hands-on track)
-- The pflow ecosystem at a glance
+
+**Learning objective**: what the book is for (models you can check and music you can play, on one foundation), two readers with a reading track each, the five ideas under both, and what the book claims and does not
+
+Sections:
+- Who This Book Is For
+- How to Read This Book
+- The Foundation Under Both
+- What This Book Claims, and What It Does Not
+- The Ecosystem
+- Conventions
+- Acknowledgments
+- License
 
 ---
 
 ## Part I: Foundations
 
-### Chapter 1: Why Petri Nets?
-**Learning objective**: Understand what Petri nets offer over flowcharts, state machines, and ad-hoc modeling.
+### Chapter 1: A Model You Can Check
 
-- The problem with informal models
-- A brief history (Carl Adam Petri, 1962)
-- Places, transitions, arcs, tokens — the four primitives
-- Your first net: a traffic stoplight
-- Small models, not large language models
-- **Source material**: blog/ode-to-petri, blog/small-models-not-llms, go-pflow/docs/concepts/petri-nets.md
+**Learning objective**: Read a net as places, transitions, arcs and tokens, fire a traffic light by hand, and see how far a check reaches: consistent and re-runnable, not correct.
+
+Sections:
+- The Problem with Informal Models
+- A Brief History
+- Places, Transitions, Arcs, Tokens
+- Your First Net: A Traffic Stoplight
+- Small Models, and Who Writes Them
 
 ### Chapter 2: The Mathematics of Flow
-**Learning objective**: Read and write the formal notation; understand firing rules and state equations.
 
-- Formal definition (5-tuple)
-- Markings and the state vector
-- Firing rules and reachability
-- Incidence matrices
-- P-invariants and conservation laws
-- **Source material**: go-pflow/docs/mathematics.md
+**Learning objective**: Read and write the formal notation: firing rules, the incidence matrix and its input/output pair, the state equation and invariants.
+
+Sections:
+- The Formal Definition
+- Markings and the State Vector
+- Firing Rules and Reachability
+- The Incidence Matrix
+- P-Invariants and Conservation Laws
+- What the Matrix Decides, and What It Does Not
 
 ### Chapter 3: From Discrete to Continuous
-**Learning objective**: Convert a Petri net into an ODE system and understand why this is powerful.
 
-- Why discrete event simulation hits walls
-- Mass-action kinetics: chemistry meets computer science
-- The continuous relaxation
-- Numerical integration (Tsit5, RK45)
-- Equilibrium detection and what it means
-- **Source material**: blog/declarative-differential-models, go-pflow/docs/concepts/ode-simulation.md
+**Learning objective**: Convert a net into an ODE system, and learn which constructs the continuous reading cannot express.
+
+Sections:
+- Why Discrete Event Simulation Hits Walls
+- Mass-Action Kinetics
+- The Continuous Relaxation
+- Numerical Integration
+- Equilibrium Detection
+- When the Relaxation Doesn't Apply
 
 ### Chapter 4: The Token Language
-**Learning objective**: Use the pflow DSL to define nets with guards, roles, and typed arcs.
 
-- The four-term primitive: cell, func, arrow, guard
-- S-expression syntax
-- Guards and conditional firing
-- Weighted arcs and inhibitor arcs
-- Categorical net types (Workflow, Resource, Game, Computation, Classification)
-- **Source material**: blog/token-language, blog/categorical-net-types, go-pflow/tokenmodel/
+**Learning objective**: Write a model as text that compiles to a net, with guards, invariants and typed state, and compose typed nets by links.
+
+Sections:
+- The Four Primitives
+- S-Expression Syntax
+- Guards and Conditional Firing
+- Weighted Arcs and Inhibitor Arcs
+- Tokens vs. Data
+- Net Types and Typed Links
+- The Execution Pipeline
+- Which Notation When
 
 ---
 
 ## Part II: Applications
 
 ### Chapter 5: Resource Modeling — The Coffee Shop
-**Learning objective**: Model inventory, throughput, and bottlenecks as token flow.
 
-- Defining the net: ingredients, recipes, orders
-- Weighted arcs as recipes
-- ODE simulation for capacity planning
-- Bottleneck analysis from equilibrium
-- From model to running application
-- **Source material**: blog/coffeeshop-model, sim-pflow-xyz/services/coffeeshop.json, go-pflow/examples/coffeeshop/
+**Learning objective**: Model inventory as token flow, read the depletion order from recipe arithmetic and an ODE run, and see why a conservation law still holds when the run fails.
+
+Sections:
+- The Problem
+- Defining the Net
+- Weighted Arcs as Recipes
+- ODE Simulation for Capacity Planning
+- Bottleneck Analysis from Equilibrium
+- Restocking and Capacity Limits
+- Full Day Simulation
+- From Model to Application
 
 ### Chapter 6: Game Mechanics — Tic-Tac-Toe
-**Learning objective**: Encode game rules, turn control, and win detection as net structure.
 
-- The grid layer: 9 places, 18 transitions
-- Turn control via mutual exclusion
-- History places for pattern detection
-- Win detection without search
-- ODE-guided strategy: heatmaps from topology
-- **Source material**: blog/tic-tac-toe-model, go-pflow/examples/tictactoe/, sim-pflow-xyz/services/tic-tac-toe.json
+**Learning objective**: Encode board, turn and win rules as token flow, score moves by ODE simulation with no game heuristics, and see where that needs an exact search behind it.
+
+Sections:
+- The Board as Places
+- Turn Control: A Constraint and a Check
+- History Places for Pattern Detection
+- Win Detection Without Search
+- ODE-Guided Strategy
+- Game Halting and Draw Detection
+- The Integer Reduction
+- Exact Search over the Declared Net
+- Declaring the Opponent
+- What Carries to Other Games
 
 ### Chapter 7: Constraint Satisfaction — Sudoku
-**Learning objective**: Express constraints as token conservation and solve via continuous relaxation.
 
-- Cell places and digit transitions
-- Row, column, box constraints as inhibitor structure
-- ODE prediction for move ordering
+**Learning objective**: Write a puzzle's rules as arcs so that a rule-breaking move cannot fire, and see why a collector wired as one conjunction never fires.
+
+Sections:
+- The Puzzle
+- Rules as Arcs
+- The Same Rules as Collectors
 - Scaling from 4×4 to 9×9
-- **Source material**: blog/sudoku-petri-net-model, go-pflow/examples/sudoku/
+- What Carries Over
 
 ### Chapter 8: Optimization — The Knapsack Problem
-**Learning objective**: Solve NP-hard problems approximately via mass-action kinetics.
 
-- The 0/1 knapsack as a Petri net
-- Item efficiency encoded in transition rates
-- Continuous relaxation and rounding
-- Exclusion analysis for sensitivity
-- Comparison with branch-and-bound
-- **Source material**: blog/knapsack-model, go-pflow/examples/knapsack/
+**Learning objective**: See why a continuous relaxation of a knapsack net cannot read item values, and what a one-at-a-time exclusion pass, a technique that works on any net, adds.
+
+Sections:
+- The 0/1 Knapsack as a Petri Net
+- Why Every Item Is Taken Equally
+- Continuous Relaxation and Rounding
+- Exclusion Analysis for Sensitivity
+- Comparison with Branch-and-Bound
 
 ### Chapter 9: Biochemistry — Enzyme Kinetics
-**Learning objective**: See how Petri nets naturally model chemical reactions, recovering classical equations.
 
-- Substrate, enzyme, product: three transitions
-- Mass-action kinetics as the native semantics
-- Emergent Michaelis-Menten behavior
-- Conservation laws from P-invariants
-- Parameter exploration and sensitivity
-- **Source material**: blog/enzyme-kinetics-model, sim-pflow-xyz/services/enzyme-kinetics.json
+**Learning objective**: See a reaction written as places and transitions give its rate equations and two conservation laws with no one typing them, and where Michaelis-Menten enters.
+
+Sections:
+- Substrate, Enzyme, Product
+- The Petri Net
+- Mass-Action Kinetics as Native Semantics
+- Michaelis-Menten as an Approximation
+- Conservation Laws from P-Invariants
+- Parameter Exploration and Sensitivity
+- Beyond Chemistry
 
 ### Chapter 10: Complex State Machines — Texas Hold'em
-**Learning objective**: Model multi-player, multi-phase systems with roles and guards.
 
-- Phase places: preflop → flop → turn → river → showdown
-- Turn tokens and role-based access
-- Betting conditions as guard expressions
-- Event sourcing for audit trails
-- ODE analysis of game flow
-- **Source material**: blog/texas-holdem-model, sim-pflow-xyz/services/texas-holdem.json
+**Learning objective**: Read what a five-seat, four-street process holds in its arcs, phase order and turn order, and where the structure stops: guards, chips and roles.
+
+Sections:
+- The Challenge
+- Phase Places
+- Turn Tokens
+- Betting Conditions as Guard Expressions
+- The Model Structure
+- Event Sourcing for Audit Trails
+- Hand Strength Lives Outside the Net
+- Compositional Design
 
 ---
 
-## Part III: Advanced Topics
+## Part III: A Net, Read Other Ways
 
 ### Chapter 11: Process Mining
-**Learning objective**: Discover Petri net models from event logs and use them for prediction.
 
-- From event logs to process models
-- Timing extraction and rate learning
-- Predictive monitoring with SLA tracking
-- The hospital ER case study
-- **Source material**: go-pflow/mining/, go-pflow/docs/concepts/process-mining.md, go-pflow/examples/monitoring_demo/
+**Learning objective**: Recover an executable model from an event log, measure how far the log and the model agree, and read the model as a language that the log only samples.
 
-### Chapter 12: Zero-Knowledge Proofs
-**Learning objective**: Prove a state transition is valid without revealing the state.
+Sections:
+- Event Logs: The Raw Material
+- Process Discovery
+- Timing Analysis and Rate Learning
+- Predictive Monitoring
+- What the Hospital Case Does and Does Not Show
+- Conformance Checking
+- Generator and Recognizer: Net and Language
 
-- Why privacy matters for Petri nets
-- State commitment via MiMC hashing
-- Topology as circuit constants
-- Groth16 proofs with gnark
-- ZK Tic-Tac-Toe: a complete example
-- Applications beyond games
-- **Source material**: blog/zk-petri-nets, blog/zk-tic-tac-toe-model, go-pflow/docs/petri-to-gnark.md
+### Chapter 12: A Firing, Proved — Zero-Knowledge Proofs
 
-### Chapter 13: Exponential Weights and Scoring Systems
-**Learning objective**: Design scoring systems using power-of-2 encoding in net structure.
+**Learning objective**: Turn one firing of a net into a statement a third party can check without seeing the marking, and say what it leaves visible and does not establish.
 
-- Binary dominance and lexicographic ordering
-- Poker hand ranking as a case study
-- The boundary between net and external logic
-- Lessons from the poker experiment
-- **Source material**: blog/exponential-scoring
+Sections:
+- The Statement Being Proven
+- State Commitment via MiMC Hashing
+- The Circuit in Five Steps
+- Topology as Circuit Constants
+- Groth16 Proofs
+- ZK Tic-Tac-Toe: A Complete Example
+- Beyond Games: Token Transfers
+- What ZK Doesn't Hide
+- Generating the Circuit
 
-### Chapter 14: Declarative Infrastructure
-**Learning objective**: Use JSON-LD and semantic vocabularies to make nets self-describing and composable.
+### Chapter 13: Rates from Topology, and What Belongs in the Marking
 
-- Three vocabularies: pflow.xyz, schema.org, ActivityStreams
-- Monotonic expansion and canonicalization
-- Content addressing for reproducibility
-- Category theory view of @context
-- **Source material**: blog/json-ld-declarative-infrastructure
+**Learning objective**: Read a net's wiring as a graph to derive rate constants and rankings, and decide whether a number belongs in the net's marking or outside it.
 
----
+Sections:
+- From Graph Connectivity to Rate Constants
+- What Belongs in the Marking
 
-## Part IV: Building with pflow
+### Chapter 14: On-Chain Verification
 
-### Chapter 15: The Visual Editor — pflow.xyz
-**Learning objective**: Design nets visually, export to JSON, and iterate on models interactively.
+**Learning objective**: Read how guards, invariants and a Merkle tree become ZK constraints and what a contract compares on-chain, and see where the generated Go source does not build.
 
-- The editor interface
-- Drawing nets: click-to-place workflow
-- Export formats: JSON, SVG, tokenmodel DSL
-- Sharing and embedding models
-- **Source material**: pflow-xyz project
-
-### Chapter 16: sim.pflow.xyz — From Description to Checked Model
-**Learning objective**: Store a Petri net model in a hosted service, run it as a seeded what-if, and get verdicts about it that someone else can re-check.
-
-- The surfaces: MCP server (`sim_*` tools), HTTP API, consoles
-- Content-addressed, immutable models; strict decoding; models from descriptions and code
-- Seeded scenarios and shared-seed comparison on go-pflow's engines; the ODE's refusal of gated nets
-- Diagnosis, verification (proved / refuted / unknown), receipts and witnesses
-- **Source material**: sim-pflow-xyz/README.md, sim-pflow-xyz/web/sim-landing/llms.txt, sim-pflow-xyz/docs/engine-selection.md
-
-### Chapter 17: The go-pflow Library
-**Learning objective**: Use the core Go library for simulation, analysis, and integration.
-
-- Package overview and decision tree
-- Building a net programmatically
-- Running simulations and reading results
-- Solver presets and tuning
-- Reachability analysis and verification
-- **Source material**: go-pflow/README.md, go-pflow/CLAUDE.md
-
-### Chapter 18: Dual Implementation and Verification
-**Learning objective**: Achieve specification parity between Go and JavaScript implementations.
-
-- Why dual implementation matters
-- State root parity as proof of unambiguous spec
-- Browser verification of server-side logic
-- Event sourcing: `State(t) = fold(apply, initialState, events[0..t])`
-- **Source material**: workspace CLAUDE.md patterns, go-pflow + pflow-xyz parity
+Sections:
+- Guard Compilation
+- Merkle State Commitment
+- State Invariants in Circuits
+- What the Chain Checks
+- ZK Hold'em: Topology-Derived Payouts
+- Two Games, Two Sources of Value
 
 ---
 
-## Epilogue: What the Abstraction Sits On
-**Learning objective**: Name the layered architecture the book built, see the applications through the net type taxonomy, identify the categorical structure that makes it all cohere, and identify the open problems.
+## Part IV: Models as Values
 
-- The four-layer stack: graph theory → Petri net semantics → ODE dynamics → ZK verification
-- Six applications, five types — retrospective taxonomy table (Coffee Shop=ResourceNet, TTT=GameNet, Sudoku=ClassificationNet, Knapsack=ComputationNet, Enzyme=ComputationNet, Hold'em=GameNet)
-- What the book proved: small models beat black boxes, one format / multiple tools, topology is primary
-- What the book didn't solve: multi-hop connectivity, weighted targets, dynamic rates, circuit scaling, composition verification
-- The structure underneath: transitions as morphisms in a symmetric monoidal category, two composition modes (sequential and parallel), the SMC as the reason techniques transfer across chapters
-- The premise revisited: the Petri net is a layer, not the foundation — the topology was always there
-- **Source material**: Ch 1 (opening premise), Ch 4 (net taxonomy), Ch 13 (graph theory insight, limitations), blog/symmetric-monoidal-categories
+### Chapter 15: Identity — What a Content ID Names
+
+**Learning objective**: Say what a content ID commits to for a model and for a program, recompute one yourself, and know where the name stops.
+
+Sections:
+- What a Content ID Names
+- How pflow Seals a Model
+- How BeatScript Names a Program
+- What the Name Does Not Promise
+- What Holds the Implementations Together
+
+### Chapter 16: Declarative Infrastructure
+
+**Learning objective**: Read a model file as one declared document that the editor, solver, renderer and seal derive from, and see why a context that only grows keeps old models valid.
+
+Sections:
+- A Model Is a Declared Document
+- Purely Declarative
+- Monotonic Expansion
+- Identity Is Read From the Document
+- What @context Does
+- Practical Implications
+
+---
+
+## Part V: Building with pflow
+
+### Chapter 17: The Visual Editor — pflow.xyz
+
+**Learning objective**: Draw a net, or describe a system and have an assistant build it, then export it as JSON-LD and iterate on it in the browser.
+
+Sections:
+- The Editor Interface
+- Describing Instead of Drawing
+- Drawing Nets: Click-to-Place Workflow
+- From Visual to Formal
+- In-Browser Simulation
+- Export Formats
+- Sharing and Embedding Models
+- The Editor as a Design Tool
+
+### Chapter 18: From Description to Checked Model
+
+**Learning objective**: Turn a plain-language description into a model that an engine checks and anyone can re-run, and say which claims are checked and which are only judged.
+
+Sections:
+- From a Sentence to a Net
+- What the Engine Decides
+- One Sentence, Two Nets
+- What Stays with the Reader
+- Refusing Rather Than Guessing
+- Seeded Runs, Re-Run by Anyone
+- The Same Stance in a Smaller Language
+- What the Retired Service Did
+
+### Chapter 19: The go-pflow Library
+
+**Learning objective**: Know what the engine behind pflow.xyz computes and refuses to compute, how separately written nets compose, and how far its higher-level packages reach.
+
+Sections:
+- Package Overview
+- Two Shapes, One Converter
+- Building Nets
+- Running Simulations
+- Reading Results
+- Reachability Analysis
+- What the Engine Refuses
+- What a Verdict Reaches
+- Composing Nets
+- Higher-Level Abstractions
+- The Rest of the Tour
+- Which Type Each Package Reads
+
+### Chapter 20: Dual Implementation and Verification
+
+**Learning objective**: Say what agreement between independent implementations of one specification checks, and where it stops.
+
+Sections:
+- Why Two Implementations?
+- What the Parity Tests Compare
+- The Tsit5 Algorithm — Twice
+- Event Sourcing
+- The Verification Loop
+- Token Model Equivalence
+- What Parity Proves
+- From Two to Thirty-Nine
+- The Ecosystem View
+
+---
+
+## Part VI: A Second Language on the Same Nets
+
+### Chapter 21: BeatScript — A Language on the Same Nets
+
+**Learning objective**: Read a BeatScript program as text and as the nets it compiles to, and say what is built, what is only designed, and where a content ID stops.
+
+Sections:
+- What bitwrap and BeatScript Are For
+- A First Beat
+- From Text to Nets
+- Text and Net: Two Faces of One Object
+- Same Song, Different Text
+- The Laws the Canonical Form Keeps
+- Nets All the Way Down
+- A Small Language Above the Nets
+- What Is Built and What Is Designed
+
+### Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut
+
+**Learning objective**: Read a grammar as a graph, say what a person decides in a block editor and what the grammar supplies, and tell a structural constraint from a skippable check.
+
+Sections:
+- The Grammar as a Graph
+- The Cut
+- What Fits Where
+- A View of the Text, Not a Second Language
+- Why the Cut Is Structural
+- Three Typed Gluings
+- What Is Built and What Is Not
+
+---
+
+## Part VII: The Factory
+
+### Chapter 23: The Factory — Declare, Derive, Recover
+
+**Learning objective**: Apply the book's line between structure and skippable checks to the process that builds the software, and see which parts of that account a reader can verify.
+
+Sections:
+- What the Factory Is For
+- A Description, Not a Receipt
+- Order as Data
+- A Decision That Is a Function
+- Judgment Behind Structure
+- Recovery
+- Where the Factory Is a Net
+- Where the Gates Stop
+- What Would Change If It Were Public
+
+---
+
+## Epilogue
+
+### Chapter 24: What the Abstraction Sits On
+
+**Learning objective**: Say what pflow and BeatScript stand on in common (structure that cannot be otherwise, a text and a net, a computed name) and how far each check of it reaches.
+
+Sections:
+- Two Products on One Foundation
+- Structure and Check
+- Text and Net
+- Symmetry Made Canonical
+- One Grammar, Many Views
+- Where the Same Primitives Already Run
+- Agreement, and Where It Stops
+- What the Small Nets Held
+- A Model Is a Value
+- What Is Still Open
 
 ---
 
 ## Appendices
 
 ### Appendix A: Solver Parameter Reference
-- Tsit5, RK45 presets
-- Dt, steps, tolerance tuning
-- When to use which solver
+
+**Learning objective**: solver methods, tolerances and presets in go-pflow, and how adaptive stepping fails quietly
+
+Sections:
+- Solver Methods
+- Configuration Parameters
+- Option Presets
+- Equilibrium Detection
+- When to Use Which Solver
 
 ### Appendix B: Token Language Grammar
-- Complete S-expression syntax reference
-- Guard expression language
 
-### Appendix C: JSON Schema Reference
-- Model format specification
-- Results format for analysis output
+**Learning objective**: the token-language grammar, its defaults and traps, and a grammar that is a copy set against one that is a source
+
+Sections:
+- The Grammar
+- Defaults and Traps
+- Complete Examples
+- Equivalence with JSON
+- A Grammar That Is a Source Versus a Grammar That Is a Copy
+
+### Appendix C: Model Format Reference
+
+**Learning objective**: the metamodel JSON: places, transitions, arcs, constraints, views, parameters, identity and change
+
+Sections:
+- Top-Level Structure
+- Places
+- Transitions
+- Arcs
+- Constraints
+- Views
+- Parameters and Other Fields
+- Simulation
+- Identity and Change
+- Minimal Example
 
 ### Appendix D: Glossary
-- Place, transition, arc, token, marking, firing, reachability, P-invariant, ...
+
+**Learning objective**: definitions from arc to zero-knowledge proof, including BeatScript, content-ID and grammar vocabulary
+
+Sections:
+- Ecosystem Vocabulary
 
 ### Appendix E: Categorical Foundations
-- Symmetric monoidal categories: definition and coherence
-- The free SMC theorem (Sassone, Meseguer-Montanari)
-- Three functors: ODE, ZK, and analysis as monoidal functors
-- Lenses in monoidal categories and product decomposition
-- Net types as sub-SMCs; typed links as functors
-- The 2-categorical view: assume-guarantee as 2-cell composition
-- **Source material**: blog/symmetric-monoidal-categories, blog/categorical-net-types
 
----
+**Learning objective**: the structure the book stands on, what composition keeps and loses, the evidence for the composition claim, and the shapes BeatScript shares with it
 
-## Estimated Scope
-
-- **18 chapters + epilogue + 5 appendices**
-- **~60,000–80,000 words** target
-- **Existing material covers ~70%** of outlined content
-- **Gaps to write from scratch**: Ch 15 (editor walkthrough), Ch 18 (dual implementation), narrative transitions, exercises
+Sections:
+- Symmetric Monoidal Categories
+- Petri Nets as Free SMCs
+- Functors: Structure-Preserving Maps
+- Tropical Past, Predicate Future
+- Net Types as Sub-SMCs
+- Where the Free Structure Stops: Two Boundaries
+- Composition Preserves Safety, Not Liveness
+- The Composition-Views Evidence
+- The Same Shapes in BeatScript
+- References

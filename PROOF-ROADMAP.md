@@ -1,3 +1,7 @@
+> **Status (2026-12):** written 2026-08 and kept as a record. The `sim_*` tools named below were retired with
+> sim.pflow.xyz in 2026-11 (Chapter 18 keeps the record); the live tools are `pflow_verify`, `pflow_invariants` and
+> `pflow_bundle_*` at pflow.xyz/mcp. The item statuses below are unchanged.
+
 # Proof Roadmap — from computed to proved
 
 Started 2026-08-22. The book (Appendix E) and the blog make categorical

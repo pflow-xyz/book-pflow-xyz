@@ -22,7 +22,7 @@ func TestFullFromEmbeddedSources(t *testing.T) {
 	s := string(out)
 	for _, want := range []string{
 		"Source: " + BaseURL + "/preface.html",
-		"Source: " + BaseURL + "/ch21-epilogue.html",
+		"Source: " + BaseURL + "/ch24-epilogue.html",
 		"Source: " + BaseURL + "/appendix-e-categorical-foundations.html",
 		"](" + BaseURL + "/ch13-topology-driven-verification.html)",
 	} {

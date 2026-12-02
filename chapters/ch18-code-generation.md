@@ -1,165 +1,168 @@
-# sim.pflow.xyz — From Description to Checked Model
+# From Description to Checked Model
 
-**Learning objective**: Store a Petri net model in a hosted service, run it as a seeded what-if, and get verdicts about it that someone else can re-check.
+**Learning objective**: Turn a plain-language description into a model that an engine checks and anyone can re-run, and say which claims are checked and which are only judged.
 
-The visual editor ([Chapter 17](ch17-visual-editor.md)) produces a model. The Go library ([Chapter 19](ch19-go-pflow-library.md)) analyzes it. Between the two sits a practical question: once a model exists, where does it run, and how does someone who did not build it decide whether to believe what it says? [sim.pflow.xyz](https://sim.pflow.xyz/) is a hosted answer. You give it a model, written by hand or derived from a plain-language description or from source code, and it stores the model under a content address. You can then run seeded scenarios against it, compare them on a shared seed, rank its knobs by measured influence, and verify structural properties, with every verdict saying how far it reaches.
+The visual editor ([Chapter 17: The Visual Editor — pflow.xyz](ch17-visual-editor.md)) shows a model you drew, or one an assistant built from your words, and the Go library ([Chapter 19: The go-pflow Library](ch19-go-pflow-library.md)) analyzes it. Between the two sits a path: someone writes down what a system should do, a model is built from the words, and an engine answers questions about the model. The path has two halves that look alike on the page. An engine decides what is true of the model: whether it can deadlock, which sums it conserves, what a seeded run does. Whether the model says what the words meant is a judgment, made by a person or by another model, and no engine reaches it. The rules of the chapter come from keeping the halves apart. Unknown is never a pass. An input the tool cannot honour is refused, not guessed at. Every check says how far it reaches.
 
-This chapter describes that service: its surfaces, the path a model takes through it, and the line it draws between what an engine can read and what it refuses to guess. The engines underneath are go-pflow's, at v0.34.0, the version sim's `go.mod` pins: the discrete and continuous simulators in [`stochastic`](https://github.com/pflow-xyz/go-pflow/tree/v0.34.0/stochastic), the model type in [`metamodel`](https://github.com/pflow-xyz/go-pflow/tree/v0.34.0/metamodel), the property checker in [`verify`](https://github.com/pflow-xyz/go-pflow/tree/v0.34.0/verify). sim's own source is not public, so the chapter cites its tools and HTTP routes, which anyone can call, and links go-pflow where go-pflow does the work. Tool behaviour is quoted from the tool descriptions the MCP server publishes; the example outputs below are real calls against the live service, rounded for the page.
+A hosted service that tried this path, sim.pflow.xyz, has since been retired, and the section [What the Retired Service Did](#what-the-retired-service-did) keeps its record. The live ground is the tool server at `https://pflow.xyz/mcp`. It speaks the Model Context Protocol (MCP), the protocol by which an assistant calls the tools a server lists; on the wire that is JSON-RPC over HTTP POST, one request per call (a browser's GET gets a 405). The tools are listed at [pflow.xyz/mcp.html](https://pflow.xyz/mcp.html) and [pflow.xyz/llms.txt](https://pflow.xyz/llms.txt). Each tool runs go-pflow's engines on the net passed in the call, and only `pflow_save` and the tools that drive a linked editor page need a sign-in. No tool in the list of 45 we fetched on 2026-11-30 calls a language model or returns a fidelity verdict, going by their descriptions, and we know of none that does, so building the net from words, and judging whether it fits them, belong to the assistant the person brings ([Chapter 17](ch17-visual-editor.md) shows the editor used with one). Every output below comes from our own calls on that date, on public data and without an account. The calls are printed so that anyone with `curl` and `jq` can repeat them, and the box at the end is the short route for doing so from Claude.
 
-## The Surfaces
+## From a Sentence to a Net
 
-sim.pflow.xyz is one service with three ways in:
-
-| Surface | Where | What it is for |
-|---------|-------|----------------|
-| MCP server | `https://sim.pflow.xyz/mcp` | `sim_*` tools for an LLM client: store, run, diagnose, verify, prove, publish |
-| HTTP API | `https://sim.pflow.xyz/api/...` | The same reads per model (`/api/models/{id}/scenario`, `/diagnose`, `/verify`, …), CORS-open |
-| Consoles | [`/whatif/?id={id}`](https://sim.pflow.xyz/whatif/), [`/build/`](https://sim.pflow.xyz/build/) | A generic what-if console for any stored model, and a guided builder |
-
-Connecting an MCP client is one line:
+Take one sentence: "Customers queue at a lunch counter. Two cooks; a free cook takes the next customer, makes the order, and is free again." An assistant turns it into a net with `pflow_edit`, which takes an ordered list of edits and applies all of them or none. One reading of the sentence is the request below, printed whole: the JSON-RPC envelope (`method` is `tools/call`, `params.name` the tool) and then the tool's `arguments`, here the list of edits. It runs as it stands in a shell with `curl` and `jq`, saves the answer in `open.json` and prints the part of it that matters.
 
 ```bash
-claude mcp add --transport http sim https://sim.pflow.xyz/mcp
+curl -s https://pflow.xyz/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d @- -o open.json <<'EOF'
+{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+ "params": {"name": "pflow_edit", "arguments": {"ops": [
+  {"op": "add_place", "id": "queue"},
+  {"op": "add_place", "id": "cook", "initial": 2},
+  {"op": "add_place", "id": "making"},
+  {"op": "add_place", "id": "served"},
+  {"op": "add_transition", "id": "arrive"},
+  {"op": "add_transition", "id": "start", "rate": 2},
+  {"op": "add_transition", "id": "finish"},
+  {"op": "add_arc", "source": "arrive", "target": "queue"},
+  {"op": "add_arc", "source": "queue", "target": "start"},
+  {"op": "add_arc", "source": "cook", "target": "start"},
+  {"op": "add_arc", "source": "start", "target": "making"},
+  {"op": "add_arc", "source": "making", "target": "finish"},
+  {"op": "add_arc", "source": "finish", "target": "cook"},
+  {"op": "add_arc", "source": "finish", "target": "served"},
+  {"op": "set_details", "name": "lunch-counter", "description": "Customers queue at a lunch counter. Two cooks; a free cook takes the next customer, makes the order, and is free again."}
+]}}}
+EOF
+jq '.result.structuredContent | {applied, cid, summary}' open.json
 ```
 
-Read tools (listing and fetching models, scenarios, comparisons, diagnosis, verification, invariants, reachability, witness checks) work without signing in, and the ones that run an engine are rate-limited per client. Storing a model also works without signing in, but the model is then stored unowned. Every other tool asks for OAuth the first time it is used: those that store something under your name, call an LLM or publish to Google Sheets, and also `sim_receipt`, `sim_canonical` and `sim_prove`. The service's [llms.txt](https://sim.pflow.xyz/llms.txt) lists every tool and route; this chapter covers the ones that make up the main path.
+The answer is the net in the editor's JSON-LD ([Chapter 17](ch17-visual-editor.md)), a size (four places, three transitions, seven arcs) and the net's CID, `z4EBG9j4BH9CFiimRXKkmeEeFbtnJDtwmABnHBf2isEaAK98GD8`. Nothing is stored. The same call returned the same CID each time we sent it, because the same edits build the same document, layout included; [Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md#how-pflow-seals-a-model) says what that CID names. The sentence is part of the document: the `description` field is sealed with everything else, so a call without it gives a different CID, and so does one whose description lacks the final full stop.
 
-## The Pipeline
+Every later call has the same envelope, so from here on only the arguments are printed, and a small shell function sends the rest. It takes a tool's name and its arguments as JSON and prints the answer (or, for a refusal, the tool's message). The second line keeps the net just built, because the analysis tools take the net as an argument and store nothing between calls:
 
-```
-description / source code / hand-written JSON
-        |
-        |  sim_generate, sim_code_to_flow, /build/, POST /api/models
-        v
-model (JSON, content-addressed, immutable)
-        |
-        +--> sim_scenario, sim_compare        seeded runs, shared-seed comparison
-        +--> sim_diagnose                      knobs ranked against a noise floor
-        +--> sim_verify, sim_invariants        proved / refuted / unknown
-        +--> sim_crosscheck                    independent readings, agreement or divergence
-        +--> sim_receipt                       a signed run anyone can replay
-        +--> sim_publish_app, sim_publish      a single-file app, a Google Sheet
-```
-
-Every arrow out of the model is a read. Running a scenario cannot change the model, and a changed model is a different model.
-
-### Step 1: The Model
-
-A model is a go-pflow [`metamodel.Model`](https://github.com/pflow-xyz/go-pflow/blob/v0.34.0/metamodel/schema.go) in JSON: places, transitions and arcs, plus optional blocks that sim's engines read, such as capacities on places, rates, `stages` and a `schedule` on transitions, declared `parameters`, and a `simulation.objective`. [Appendix C](appendix-c-json-schema.md) documents the format.
-
-```json
-{
-  "name": "toggle",
-  "places": [{"id": "off", "initial": 1}, {"id": "on"}],
-  "transitions": [{"id": "switch", "rate": 1.0}],
-  "arcs": [{"from": "off", "to": "switch"}, {"from": "switch", "to": "on"}]
+```bash
+call() {  # call TOOL 'ARGUMENTS AS JSON'
+  curl -s https://pflow.xyz/mcp \
+    -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+    -d "$(jq -nc --arg name "$1" --argjson args "$2" \
+      '{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:$name,arguments:$args}}')" |
+    jq 'if .result.isError then .result.content[0].text else .result.structuredContent end'
 }
+NET=$(jq -c '.result.structuredContent.net' open.json)
 ```
 
-It is stored with `sim_create_model` or `POST /api/models`. Signed in, `sim_create_model` stores it as yours; without sign-in, either route stores it unowned for good: reachable by anyone holding its id, listed for nobody, and deletable by nobody. The id is a content address: the first 24 hex characters (96 bits) of the sha256 of the model's canonical JSON. Two uploads of the same model are the same model, an id can be cached forever, and nothing is mutated. Editing a model means storing a new one; `sim_extend` records the edit with lineage, and `sim_supersede_model` points the listing at the successor without moving anything else.
+The builder refuses what a hand-written document might slip past. Appended after the fifteen edits above, an arc to a node that does not exist came back as `ops[15] (add_arc): "nowhere" is not a place or transition`, and an edit of an unknown kind came back with the list of kinds there are.
 
-Storing refuses rather than guesses. The decoder reads the legal keys from go-pflow's Go type by reflection and refuses any key the model schema does not define, naming each with its path and the key it most likely meant: `places[0].intial` comes back with a suggestion of `initial`. The reason is written into the decoder: Go's JSON decoder silently drops an unknown key, so a misspelt `initial` would have stored a net with an empty place, and every run of it would have reported zeros with full confidence. Structural validation then reports every defect at once instead of the first one: a model with no name, places or transitions, a duplicated id, an arc whose endpoint does not exist, and go-pflow's own checks on arcs, parameters and schedules. It gates structure, not quality. A well-formed net is storable whether or not it is a good model of anything.
+## What the Engine Decides
 
-### Step 2: Getting a Model Without Writing JSON
+The assistant asks `pflow_verify` for three properties: that the net is bounded, that it cannot deadlock, and that `cook + making == 2`, the law the sentence implies, since each of two cooks is either free or busy. The arguments are the net and a list of properties, each a `kind` and, for an invariant, an expression (`jq` puts the saved net in the `net` field):
 
-Three routes produce a model from something less formal. All three end in the same store, under the same validation.
-
-**From a description.** `sim_generate` asks the deployment's LLM to write a net from plain-language requirements ("a lunch counter with two cooks and a ten-seat queue"). Each answer is checked as it arrives: it must decode, pass the validator, and then pass behavioural checks for disconnected parts, transitions that never fire, places nothing fills, and any place ids the caller required. Whatever is wrong is shown back to the LLM, and it answers again, up to `retries` times (0–4, default 2). `best_of` (1–5) starts again from scratch when a sample still has problems and stops at the first clean one. `selfcheck` asks the LLM to play its own net forward and replays that play against the net, which catches inconsistency, though not a wrong idea. A net that decodes and validates is stored even when behavioural problems remain. The response says whether it is `clean` and lists the `problems`, so a stored model is not a passed model.
-
-**From source code.** `sim_code_to_flow` takes a code snippet, a language hint and a focus (`control-flow`, the default, or `state-machine`, `resources` or `concurrency`) and derives a net from it with the same LLM. The answer goes through the same decoder as a hand-written model, then a stricter validator that also explores the net's reachable states with go-pflow's [`reachability`](https://github.com/pflow-xyz/go-pflow/tree/v0.34.0/reachability) package. When the answer validates, it is stored as a new model; when it does not, the raw JSON and the validation errors come back so the caller can fix it and store it by hand.
-
-**Interactively.** The [builder](https://sim.pflow.xyz/build/) is a guided conversation that edits a draft. After each turn it explores the draft's reachable markings through go-pflow's own firing rule (`Model.Enabled` and `Fire` in [`metamodel/firing.go`](https://github.com/pflow-xyz/go-pflow/blob/v0.34.0/metamodel/firing.go)), so its findings about dead transitions, unreachable places, deadlocks and unbounded growth are the engine's answer and not a second reading of the arcs. The exploration is bounded by a state count, a time budget and the request. When a bound is hit, claims that need the whole space ("this never fires") are withheld rather than guessed.
-
-Both LLM routes are only as good as the model they call, and both need a deployment with an LLM provider configured. The checks bound what a wrong net can get away with structurally. They cannot tell whether the net describes the process the caller had in mind. That is what the instruments in the next steps are for.
-
-### Step 3: Run It
-
-`sim_scenario` runs a seeded what-if: marking overrides ("three staff instead of two"), rate overrides, piecewise rate schedules, and values for the model's declared structural parameters. Unset fields default to 8 hours, 16 realizations and seed 20260809. The service refuses, and does not clamp, more than 200 realizations, 10,000 hours or 5,000 samples. The result carries the trajectory (mean and standard deviation per place on a sample grid), final marking, time-weighted metrics, the places that ran out, contention, and the caveats and assumptions the engine wants the reader to see.
-
-The default engine is go-pflow's discrete stochastic simulator (`stochastic.Simulate`, Gillespie's algorithm), which fires one event at a time. `"engine": "ode"` asks for the continuous mass-action reading (`stochastic.Forecast`) instead, and this is where the rule from [Chapter 3](ch03-discrete-to-continuous.md) becomes an API: `Forecast` checks the model's gating (`Model.Gating()` in [`metamodel/firing.go`](https://github.com/pflow-xyz/go-pflow/blob/v0.34.0/metamodel/firing.go)) and refuses a net with, among other things, a read arc, an inhibitor, a reachable capacity, a guard or a non-kinetic arc, because the ODE has no firing instant at which to test any of them. Asking for the ODE on the café in sim's catalog returns a refusal, not a curve:
-
-```
-diverged: true
-reason: this model constrains firing in ways a continuous solution cannot
-express, so the ODE would silently model an unconstrained system. Use the
-discrete engine (Simulate). Specifically: 17 non-kinetic input arc(s) gate
-and consume without scaling the rate; ... capacity is declared on
-[pantry/coffee_beans pantry/milk pantry/cups] but is a post-firing bound,
-which has no continuous analogue
+```bash
+call pflow_verify "$(jq -nc --argjson net "$NET" '{net: $net, properties: [
+  {kind: "bounded"},
+  {kind: "deadlock-free"},
+  {kind: "invariant", expr: "cook + making == 2"}]}')"
 ```
 
-`sim_compare` runs up to 20 scenarios against one model on one seed. The server enforces the shared seed, so a difference between two results comes from the scenarios and not from the random numbers. On the same café, which stores two tokens on `staff/available`, the scenarios `[{"name":"two staff"},{"name":"three staff","marking":{"staff/available":3}}]` with the default eight hours and 16 realizations give:
+Every verdict is proved, refuted or unknown, with a method that says how far it reaches:
 
-| Scenario | Orders complete | Walked out | Staff utilization |
-|----------|-----------------|------------|-------------------|
-| two staff (as stored) | 169 ± 6 | 89 ± 13 | 0.80 |
-| three staff | 217 ± 12 | 43 ± 14 | 0.68 |
+| Property | Verdict | Method | The engine's detail |
+|----------|---------|--------|---------------------|
+| bounded | refuted | witness | place(s) queue grow without bound |
+| deadlock-free | unknown | partial | no deadlock in the 2000 states explored, but the state space was truncated |
+| `cook + making == 2` | proved | structural | cook + making is a P-invariant of the net and holds at the initial marking |
 
-The ± figures are the spread across realizations at the horizon, which the result reports beside each mean. The run also says what it assumed: every step takes an exponentially distributed time, the most erratic a shop can be for a given average, so the result labels its queues and walkouts as the bad case rather than the typical one.
+The three verdicts reach three different distances. The refutation comes with a firing sequence, and `pflow_fire` replays it, with arguments `{"net": …, "sequence": ["arrive", "arrive"]}`: firing `arrive` twice leaves two customers in the queue and both cooks free. The unknown is a budget. The default search stops at 2000 states and this net has infinitely many, so the verdict stays unknown; the tool's description says that unknown means the search hit its state budget, not a pass. The proof is structural. It comes from the incidence matrix of [Chapter 2: The Mathematics of Flow](ch02-mathematics-of-flow.md), where weights of 1 on `cook` and `making` give yᵀC = 0, so the sum is 2 in every marking reachable from this one without searching any of them. It says nothing about whether two is the number of cooks anyone wanted.
 
-### Step 4: Diagnose It
+`pflow_reachability` on the same net answers `bounded` with `unknown: the search stopped at max_states`, where `pflow_verify` refuted it. The two do not conflict. The reachability tool reports what its search covered and notes that a claim about every state holds only when `complete` is true, and the verify tool went looking for the one sequence that settles the question. The reachability tool's own description puts the rule in a sentence: a search stopped by its budget answers unknown, never yes.
 
-A comparison answers a question the modeler thought to ask. `sim_diagnose` asks every such question at once: what one more of each resource, and a change in each rate, is worth to the outcome, each ranked against a measured noise floor. The ranking is derived from the net, so a new model gets its fitness checks by existing, with no test written first. The report also covers generic gates (mass balance, dormant sources, a staffing knee, whether any knob binds at all) and structural readings that need no run: T-invariants, siphons and traps with deadlock witnesses, and lumpability.
+## One Sentence, Two Nets
 
-The sample size adapts. Leave `realizations` unset, and the diagnosis starts with 24, doubling while the baseline outcome sits inside its own noise floor, up to 200. The report records where it settled and why. An explicit count is used exactly. The service's documentation reports that this pass has found capacity that does nothing (a café's pantry stock, a hospital's emergency bays) and, in a software-team model, capacity past which more engineers make the objective worse. Those are claims about specific catalog models, not general laws, but they are the kind of finding the tool exists to produce: "add more" gets measured instead of assumed. How a knob's influence is scored depends on what the model counts as success, which `sim_diagnose` infers from place tags or reads from a declared `simulation.objective`.
+The refutation points at something the sentence left open. "Customers queue" can mean that customers keep arriving without limit, which is the net above: `arrive` has no input place, so nothing bounds the queue. It can also mean a fixed group of three who come in, are served, leave and may come back. The second reading is the same call with three changes: the fourth place is `{"op": "add_place", "id": "outside", "initial": 3}` in place of `served`, the seventh arc runs from `finish` to `outside`, and an eighth arc from `outside` to `arrive` comes just before `set_details`. Its CID is `z4EBG9j1cNPFAi3VqNF4fSVgedb1BjSrgmE3j8MvRERFXF15aAD`. Written out in full as the arguments of a `call`, which keeps the answer in `closed.json` and the net in `$CLOSED`:
 
-### Step 5: Verify It
+```bash
+call pflow_edit '{"ops": [
+  {"op": "add_place", "id": "queue"},
+  {"op": "add_place", "id": "cook", "initial": 2},
+  {"op": "add_place", "id": "making"},
+  {"op": "add_place", "id": "outside", "initial": 3},
+  {"op": "add_transition", "id": "arrive"},
+  {"op": "add_transition", "id": "start", "rate": 2},
+  {"op": "add_transition", "id": "finish"},
+  {"op": "add_arc", "source": "arrive", "target": "queue"},
+  {"op": "add_arc", "source": "queue", "target": "start"},
+  {"op": "add_arc", "source": "cook", "target": "start"},
+  {"op": "add_arc", "source": "start", "target": "making"},
+  {"op": "add_arc", "source": "making", "target": "finish"},
+  {"op": "add_arc", "source": "finish", "target": "cook"},
+  {"op": "add_arc", "source": "finish", "target": "outside"},
+  {"op": "add_arc", "source": "outside", "target": "arrive"},
+  {"op": "set_details", "name": "lunch-counter", "description": "Customers queue at a lunch counter. Two cooks; a free cook takes the next customer, makes the order, and is free again."}
+]}' > closed.json
+CLOSED=$(jq -c '.net' closed.json)
+```
 
-Simulation samples behaviour. Verification makes claims about all of it, and sim keeps the two apart.
+The verify call above, run with `$CLOSED` in place of `$NET`, gives:
 
-`sim_verify` checks declared properties: deadlock-free, bounded, live, terminating, conserves, mutual exclusion, a linear invariant over place counts, and reachable or unreachable target markings. It runs through go-pflow's `metamodel/metapetri` bridge, which converts the model into an analysable net and records what the conversion could not express, and go-pflow's [`verify`](https://github.com/pflow-xyz/go-pflow/tree/v0.34.0/verify) package. Each verdict is `proved`, `refuted` or `unknown`. Unknown is never a pass, and the report's `ok` is true only when every property is proved. Each verdict also carries a method, which says how far it reaches:
+| Property | Open reading | Closed reading |
+|----------|--------------|----------------|
+| bounded | refuted (witness) | proved (structural): every place is covered by a P-invariant |
+| deadlock-free | unknown (partial): 2000 states, truncated | proved (exhaustive): no deadlock among all 9 reachable states |
+| `cook + making == 2` | proved (structural) | proved (structural) |
 
-| Method | Meaning |
-|--------|---------|
-| `structural` | From the incidence matrix with no state search; a structural `bounded` holds for every initial marking |
-| `exhaustive` | Every state reachable from this initial marking |
-| `witness` | A firing sequence found by targeted search, decisive for this marking |
-| `partial` | The search was truncated, so only a refutation is sound |
+Both columns are answers about the net each was given. The closed column reaches further, because nine states can be searched to the end, and "exhaustive" then means every state reachable from this initial marking and not one more. Neither column says which net the sentence meant.
 
-Run with the defaults (bounded and deadlock-free) on the same café, it returns one of each kind you would rather not see:
+## What Stays with the Reader
+
+Which reading is the lunch counter is a question about the description, not about either net, and we know of no check that decides it. (An earlier hosted service listed a tool for a fidelity verdict; [What the Retired Service Did](#what-the-retired-service-did) says what is known of it.) Today the judgment is made by the person reading the net, or by the assistant, which is a model, so what it says about fit is a model's output and belongs under that label. The server's own instructions to a client lean the same way: they tell the assistant not to hand-write a page that shows a net's verdicts, because those verdicts "would be your own rather than the engine's".
+
+What an assistant can do is turn the sentences of the description into properties, check them, and say which sentence each came from. "Two cooks" became `cook + making == 2`, and it was proved. "Customers queue" became the question above, which no property settles, so the useful move is to ask the person which reading was meant and keep the answer beside the model. A net that passes every property written from its description agrees with those properties, which is as far as the check reaches; whether the properties capture the intent is the part that stays judged. The sentence belongs in the document for the same reason that it is in the CID: the CID names the model together with the words it was built from, and says nothing about whether the two match.
+
+## Refusing Rather Than Guessing
+
+A check that guesses is worse than one that fails, because its answer looks the same either way. The clearest case is the rule of [Chapter 3: From Discrete to Continuous](ch03-discrete-to-continuous.md): a continuous solver has no instant at which to test an inhibitor arc or a reachable capacity, so it must refuse such a net or model it wrongly. To see it, we passed the closed net back to `pflow_edit` with one more edit, `{"op": "add_arc", "source": "queue", "target": "arrive", "inhibit": true}`, so that no customer arrives while anyone waits. `pflow_sde`, the continuous-noise engine, refused:
 
 ```
-bounded        refuted   witness   counter/pending_espresso grows without bound
-                                   trace: [counter/order_espresso]
-deadlock-free  unknown   partial   no deadlock in the states explored, but the
-                                   state space was truncated
+sde refused: this model constrains firing in ways continuous diffusion cannot
+express, so the SDE would silently model an unconstrained system. Use the
+discrete engine (Simulate). Specifically: 1 inhibitor arc(s) block a firing
+above a threshold; a continuous solver cannot test them
 ```
 
-Both verdicts are correct. Customer arrivals are a transition with no input place, so the net is open and its queue has no structural bound. The model relies on abandonment rates, not on structure, to keep the queue short, and the verifier says so with a one-step counterexample. The unbounded queue also means the state space cannot be exhausted, so deadlock freedom stays unknown and is not reported as a pass. The caveats list the three pantry capacities, carried into the analysis as post-firing bounds.
+`pflow_simulate`, which asks for the mass-action ODE, did not refuse but ran the net on the discrete engine instead, as a mean of 20 seeded paths, and said so in three fields, `engine`, `gates` and `why`: "the net has gates a continuous solver cannot test, so it ran on the discrete engine the page uses". Either way the answer names the engine that produced it, so the reader knows what the numbers are numbers of. The editor's own code takes the same stance toward its assistant: its [engine guard](https://github.com/pflow-xyz/pflow-xyz/blob/main/public/petri-engine-guard.js) refuses a plan or tool call that asks for the ODE on a net only the discrete engine can read, and its comments say why. A live test had run the ODE on such a net and "returned a confident, wrong ranking", and a prompt does not fix that. We read the file and did not run it.
 
-`sim_invariants` returns the algebra on its own: the P-invariants (conservation laws, from Farkas' algorithm), the T-invariants (firing cycles), and the minimal siphons and traps, including any siphon empty at the initial marking, which proves every transition that needs it permanently disabled. The P-invariants are the conservation laws of [Chapter 2](ch02-mathematics-of-flow.md), computed for whatever model you stored.
+The discipline stops short at the tools that read a document. We took the closed net, spelt `initial` as `intial` on the place `outside`, and handed the document to the tools. `pflow_check` answered `ok: true`, with four places, three transitions and eight arcs. `pflow_info` listed the place with `initial: null` and a marking of zero. `pflow_validate` called the net valid, warned that `arrive` could not fire for lack of tokens in `outside`, and reported the conservation law `making + outside + queue == 0`, where the net we meant has 3. Nothing was refused. The connector page says, of compositions, that fields a tool does not know are ignored, and the single-net tools behaved the same way. An arc to a node that does not exist passed `pflow_check` as well, and `pflow_validate` read it as a new transition. Each answer was right about the document as the tool read it, and the document it read had lost three tokens. The description of `pflow_check` points to the editor's Check net for the strict check; we did not run it. This is a gap in the checking tools, and we count it as theirs to close, not as care that a person should supply: a misspelt key ought to be refused, as `pflow_edit` refuses an arc to a missing node. Until it is, two habits keep the gap from reaching a conclusion. Build with `pflow_edit` where possible, since the builder refuses what the document readers accept. And have the assistant read back what the tool read (`pflow_info` echoes the marking and the arcs it understood) before it reports what `pflow_validate` concluded.
 
-`sim_crosscheck` runs every applicable reading of a model against the others: discrete means against the mean-field solve, derived conservation laws against simulated means and, for game models, the closed-form incidence ranking against rollouts and exact search. A divergence is a finding, not an error, and the tool names its likely cause, such as a small-count mean-field gap or a heavy arc weight, which gets a different rate law under each engine. Gated nets have no ODE reading to compare against at all.
+## Seeded Runs, Re-Run by Anyone
 
-### Step 6: Results Someone Else Can Check
+A verdict is about every state, and a run is about one sample; the discipline is to say which. `pflow_what_if` runs the closed net as it is and again with one more token in a place, both arms on one seed, so the difference measures the change and not the dice. The arguments name the net, the `place` to add to, the number of tokens (`delta`), the horizon `t_end`, the `runs` per arm and the `seed`, and the answer's `finals` holds one table per arm, the net as it is and then the changed one:
 
-Three mechanisms let someone other than the modeler check a result.
+```bash
+call pflow_what_if "$(jq -nc --argjson net "$CLOSED" \
+  '{net: $net, place: "cook", delta: 1, t_end: 8, runs: 16, seed: 7}')" |
+  jq -c '.finals[].rows[] | select(.[0] == "queue") | {mean: .[1], sd: .[2]}'
+```
 
-**Determinism.** Models are immutable and scenarios are pure, seeded reads, so the same scenario body against the same model id on the same surface returns the same answer, byte for byte. The HTTP and MCP surfaces fill unset fields differently (an HTTP scenario defaults to one hour, one realization and seed 0, and an HTTP comparison to seed 1), so a comparison across surfaces must set them explicitly.
+With one more cook, a horizon of 8, 16 runs per arm and seed 7, the mean number of customers still waiting at the end fell from 0.69 to 0.31, with a standard deviation of 0.46 in both arms. Every final value was 0 or 1, so those means are 11 and 5 of the 16 runs. Sending the call twice returned the same answer byte for byte. What we hold is a seeded sample of 16, a reading and not an interval, for rates we chose for the example (`start` at 2, the others at the default of 1) and never compared with a real counter.
 
-**Receipts.** `sim_receipt` (signed in) or `POST /api/models/{id}/receipt` (anonymous) runs a scenario and returns, with the result, an Ed25519 signature over the model id, the scenario as run (defaults filled in), a hash of the result, and the service revision. The signature can be checked offline against the public key at `/api/receipts/key`, which shows the service reported this result. `POST /api/receipts/verify` with `"replay": true` replays the run and confirms that the result hash reproduces, which shows the result was not invented. Neither check needs an account.
+What lets someone else re-run it is a short chain: the edits build one document, the document has one CID ([Chapter 15](ch15-identity-content-ids.md) says what that CID names), and the seed fixes the run, so a reader holding the call can reproduce the CID and the table. The CID ties a result to the model it was computed from. It does not say the result is right.
 
-**Witnesses.** The structural tools record their claims as edges with evidence that can be re-checked. `sim_canonical` computes an isomorphism-invariant id from a model's exact automorphism orbits, so two differently labelled copies of one net can be recognised. `sim_prove` decides `isomorphicTo`, `subnetOf`, `preservesInvariant` or `refines` between two stored models. A proof is stored with a witness: a map, a map with an invariant cover, or a simulation relation. A refutation carries a counterexample, and a search that runs out of budget answers unknown and records nothing. `sim_reach` asks whether one marking can be reached from another in a stored net. It answers no with a separating P-invariant or an exhaustive search, yes with a replayable firing trace, or unknown, listing which budget stopped it. `sim_check_witness` re-checks any of these against the stored models, without searching again.
+## The Same Stance in a Smaller Language
 
-## From Model to Application
+BeatScript, the small language of [Chapter 21: BeatScript — A Language on the Same Nets](ch21-beatscript-language-on-nets.md), refuses a mistake in the same way: the whole program, with a place to look. In the five-line `first-beat` program of that chapter, a deck line with `snarre` where the role `snare` belongs came back from BeatScript's checker as `ok: false` with no CID, an error at line 3, column 48, and the eight roles it expected. The language reference says a mistake is an error with "a line, a column, what was expected and the nearest name"; this case gave the first three and no nearest name, though a misspelt voice, `inst=sub-bas`, is only a warning whose help line names `sub-bass`. Chapter 21's section [Same Song, Different Text](ch21-beatscript-language-on-nets.md#same-song-different-text) shows the other half of the stance, a comparison made on compiled nets and not on text.
 
-A model in go-pflow's format can carry a `view`: prose, addressed to whoever builds an application on the model, that says what the application should be ("let two players play on the board; a click fires that cell's move transition"). Nothing executes it. It is part of the model's content hash because the same net presented as a game and as a dashboard is two different artifacts, and the id should say which one you have.
+## What the Retired Service Did
 
-`sim_publish_app` publishes the single-file HTML application written from that view, by a person or an LLM, and serves it at `https://sim.pflow.xyz/app/{id}`. The intended starting point is the runtime, not a blank page: `/lib/app-template.html` is a working console composed of the same web components the generic console runs, so an application built from them inherits the console's role derivation, influence ranking and caveats instead of reimplementing them. The app is served in a sandboxed origin with no cookies and no session, under a Content-Security-Policy that confines scripts, styles and fetches to sim's own origin, so it can reach only the public API. The upload checks refuse an empty or oversized document, one that never mentions its model id, and one that loads scripts or styles from elsewhere. Whether the app does what the view says is not checked; that responsibility stays with whoever wrote it.
+Earlier editions of this chapter described sim.pflow.xyz, a hosted store and runner built on go-pflow's engines, with 60 tools by the count in the pflow-xyz ROADMAP of 2026-11-01. It is gone. On 2026-11-30, `GET https://sim.pflow.xyz/` answered 301 to `https://pflow.xyz/`, and `/mcp` and `/api/models` answered 410 with a body saying the service is retired and its models archived. Its source is private, so what follows is the author's record from when it ran, stated and not re-checked, and cites tools and routes only.
 
-For readers who would rather have a spreadsheet than an app, `sim_publish` and `sim_publish_compare` write a scenario or a shared-seed comparison into the caller's own Google Sheet, with charts.
+It put the two halves in two places. `sim_generate` asked a language model to write a net from a description and then ran the engine over the answer: the net had to decode, pass structural validation, and pass behavioural checks for disconnected parts, transitions that never fire and places nothing fills, with the problems sent back for a bounded number of retries. The response said whether the stored model was clean and listed what was left, so a stored model was not a passed model, and none of the checks could tell whether the net described the process the caller had in mind. Its decoder refused any key the model schema did not define and named the key it most likely meant, because Go's JSON decoder drops an unknown key silently, and a misspelt `initial` would have stored an empty place whose every run reported zeros with full confidence. That is the failure we reproduced above on the live connector. Its verdicts were proved, refuted or unknown with the same four methods (structural, exhaustive, witness, partial), and its continuous engine refused gated nets in nearly the words `pflow_sde` uses now. It also issued receipts, a signature over a result plus a replay of the run: the signature shows who reported the result, and the replay shows that it was not invented. And it listed a tool for a fidelity verdict, `sim_fidelity_verdict`, which we have not checked. The public [pflow-xyz ROADMAP](https://github.com/pflow-xyz/pflow-xyz/blob/7675452/ROADMAP.md) of 2026-11-01 puts it in a proposed triage under the tools to leave behind, with the reason "The fidelity verdict stays out unless what the engine decided and what a model judged can be told apart".
 
-## The Complete Workflow
+What the connector carries over is narrower. The ROADMAP's triage found that, as of 2026-11-01, listing the library, seeded scenario runs, side-by-side comparison and ranked diagnosis had no equivalent on pflow.xyz, and the tool list we fetched has `pflow_what_if` (two arms on one seed), `pflow_rate_scan` and `pflow_optimize`, and no tool for ranked diagnosis, for comparing a list of scenarios, or for receipts. The connector page describes `pflow_bundle_prove` and `pflow_bundle_check_proof`, which judge what each link in a composition does to the parts it joins and re-check the record by replaying its counterexamples; we did not call them. None of these tools decides whether a net matches its description. That half is still judged.
 
-A typical session with sim.pflow.xyz:
-
-1. **Describe** — write the model as JSON, or derive it with `sim_generate`, `sim_code_to_flow` or the builder
-2. **Store** — `sim_create_model` or `POST /api/models`; read every reason the validator gives at once
-3. **Verify** — `sim_verify` and `sim_invariants`; read the method on each verdict, and treat unknown as unknown
-4. **Run** — `sim_scenario` on the discrete engine; ask for the ODE and read the refusal if the net is gated
-5. **Compare and diagnose** — `sim_compare` on a shared seed, `sim_diagnose` for the knobs you did not think to ask about
-6. **Hand it over** — a `sim_receipt` for the run that matters, a published app or sheet for the people who will use the answer
-
-The model is the contract here too. Every run, verdict and receipt names the model's content id, so a reader can always ask which net an answer came from, and get the same net back.
-
-> **Try it live:** The [catalog](https://sim.pflow.xyz/) lists every model in the commons, each with a what-if console. The [Café](https://sim.pflow.xyz/whatif/?id=3ab9e15cde5c02b463c31354) used in this chapter, the [Vet Clinic](https://sim.pflow.xyz/whatif/?id=ae6ab5aeb95dd994bc561479) and [Tic-Tac-Toe](https://sim.pflow.xyz/whatif/?id=5a08c67862a2eb55799f5229) are good starting points.
+> **Try it now.** No account is needed except for `pflow_save` and the tools that drive a linked editor page, and saved models are public, so save nothing private.
+>
+> 1. *Connect.* In Claude on the web or desktop (the menu names are as we saw them on 30 November 2026 and not re-checked since), open Customize, then Connectors, add a custom connector and paste `https://pflow.xyz/mcp`. In Claude Code, run `claude mcp add --transport http pflow https://pflow.xyz/mcp`. With neither, the `curl` calls above reach the same server.
+> 2. *Ask.* Give the assistant the chapter's sentence and the questions that follow it: "Customers queue at a lunch counter. Two cooks; a free cook takes the next customer, makes the order, and is free again. Use pflow to build this as a net, check whether it is bounded and deadlock-free, and tell me which reading of 'customers queue' each answer depends on." We did not run this prompt in an assistant for this chapter; it asks for what the calls above did.
+> 3. *Check next.* Read each verdict's method before its status: a `partial` or an `unknown` is a budget that ran out, not a pass. Then ask for the closed reading, three customers who come back, and compare. The assistant's CID will match ours only if it builds the same document, which the same edits in the same order do, because the layout is sealed with the rest of the document ([Chapter 15](ch15-identity-content-ids.md#how-pflow-seals-a-model)).
+> 4. *Go on.* [Chapter 19: The go-pflow Library](ch19-go-pflow-library.md) covers the Go library whose engines these tools run.

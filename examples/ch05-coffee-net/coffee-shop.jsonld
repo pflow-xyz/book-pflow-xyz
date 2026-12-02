@@ -1,0 +1,361 @@
+{
+ "@context": "https://pflow.xyz/schema",
+ "@type": "PetriNet",
+ "places": {
+  "coffee_beans": {
+   "initial": [
+    1000
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "beans_used": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "milk": {
+   "initial": [
+    5000
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "milk_used": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "water": {
+   "initial": [
+    10000
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "water_used": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "cups": {
+   "initial": [
+    100
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "cups_used": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "syrup": {
+   "initial": [
+    500
+   ],
+   "capacity": [
+    0
+   ]
+  },
+  "syrup_used": {
+   "initial": [
+    0
+   ],
+   "capacity": [
+    0
+   ]
+  }
+ },
+ "transitions": {
+  "make_espresso": {},
+  "make_americano": {},
+  "make_latte": {},
+  "make_cappuccino": {},
+  "make_mocha": {}
+ },
+ "arcs": [
+  {
+   "source": "coffee_beans",
+   "target": "make_espresso",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "make_espresso",
+   "target": "beans_used",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "water",
+   "target": "make_espresso",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "make_espresso",
+   "target": "water_used",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "cups",
+   "target": "make_espresso",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "make_espresso",
+   "target": "cups_used",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "coffee_beans",
+   "target": "make_americano",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "make_americano",
+   "target": "beans_used",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "water",
+   "target": "make_americano",
+   "weight": [
+    200
+   ]
+  },
+  {
+   "source": "make_americano",
+   "target": "water_used",
+   "weight": [
+    200
+   ]
+  },
+  {
+   "source": "cups",
+   "target": "make_americano",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "make_americano",
+   "target": "cups_used",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "coffee_beans",
+   "target": "make_latte",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "make_latte",
+   "target": "beans_used",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "water",
+   "target": "make_latte",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "make_latte",
+   "target": "water_used",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "milk",
+   "target": "make_latte",
+   "weight": [
+    180
+   ]
+  },
+  {
+   "source": "make_latte",
+   "target": "milk_used",
+   "weight": [
+    180
+   ]
+  },
+  {
+   "source": "cups",
+   "target": "make_latte",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "make_latte",
+   "target": "cups_used",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "coffee_beans",
+   "target": "make_cappuccino",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "make_cappuccino",
+   "target": "beans_used",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "water",
+   "target": "make_cappuccino",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "make_cappuccino",
+   "target": "water_used",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "milk",
+   "target": "make_cappuccino",
+   "weight": [
+    120
+   ]
+  },
+  {
+   "source": "make_cappuccino",
+   "target": "milk_used",
+   "weight": [
+    120
+   ]
+  },
+  {
+   "source": "cups",
+   "target": "make_cappuccino",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "make_cappuccino",
+   "target": "cups_used",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "coffee_beans",
+   "target": "make_mocha",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "make_mocha",
+   "target": "beans_used",
+   "weight": [
+    18
+   ]
+  },
+  {
+   "source": "water",
+   "target": "make_mocha",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "make_mocha",
+   "target": "water_used",
+   "weight": [
+    30
+   ]
+  },
+  {
+   "source": "milk",
+   "target": "make_mocha",
+   "weight": [
+    150
+   ]
+  },
+  {
+   "source": "make_mocha",
+   "target": "milk_used",
+   "weight": [
+    150
+   ]
+  },
+  {
+   "source": "syrup",
+   "target": "make_mocha",
+   "weight": [
+    2
+   ]
+  },
+  {
+   "source": "make_mocha",
+   "target": "syrup_used",
+   "weight": [
+    2
+   ]
+  },
+  {
+   "source": "cups",
+   "target": "make_mocha",
+   "weight": [
+    1
+   ]
+  },
+  {
+   "source": "make_mocha",
+   "target": "cups_used",
+   "weight": [
+    1
+   ]
+  }
+ ]
+}

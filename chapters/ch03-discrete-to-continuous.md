@@ -1,22 +1,22 @@
 # From Discrete to Continuous
 
-**Learning objective**: Convert a Petri net into an ODE system and understand why this is powerful.
+**Learning objective**: Convert a net into an ODE system, and learn which constructs the continuous reading cannot express.
 
-The previous chapter gave you a toolkit for analyzing Petri nets: incidence matrices, state equations, P-invariants. All of that works by tracking integer tokens through discrete firing events. This chapter shows what happens when you let go of the integers — when tokens become real-valued concentrations and transitions fire continuously at rates determined by the net's structure. The state equation becomes a differential equation, and the entire apparatus of calculus becomes available.
+The previous chapter gave you a toolkit for analyzing nets: incidence matrices, state equations, P-invariants. All of that works by tracking integer tokens through discrete firing events. This chapter shows what happens when you let go of the integers — when tokens become real-valued concentrations and transitions fire continuously at rates determined by the net's structure. The state equation becomes a differential equation, and the entire apparatus of calculus becomes available.
 
 ## Why Discrete Event Simulation Hits Walls
 
 Discrete Petri net simulation is straightforward. Pick an enabled transition. Fire it. Update the marking. Repeat.
 
-For small nets this works fine. But as systems grow, three problems compound:
+For small nets this works fine. But as systems grow, three problems compound.
 
-**Event volume scales with population.** A hospital ER with 10 patients might generate 50 events (arrivals, triages, consultations, discharges). The same ER with 10,000 patients generates 500,000 events. Each event must be processed sequentially — check which transitions are enabled, choose one, fire it, update the marking, record the event. The cost scales linearly with the number of tokens moving through the system.
+First, event volume scales with population. A hospital ER with 10 patients might generate 50 events (arrivals, triages, consultations, discharges). The same ER with 10,000 patients generates 500,000 events. Each event must be processed sequentially — check which transitions are enabled, choose one, fire it, update the marking, record the event. The cost scales linearly with the number of tokens moving through the system.
 
-**State space explodes.** The reachability set $R(M_0)$ grows combinatorially with the number of tokens and places. If a net's transitions can spread 100 tokens over 10 places in every possible way, there are $\binom{109}{9} \approx 4.3 \times 10^{12}$ reachable markings (a stars-and-bars count, derived by hand rather than enumerated). Enumerating them becomes infeasible long before the model is "large" by real-world standards.
+Second, the state space explodes. The reachability set $R(M_0)$ grows combinatorially with the number of tokens and places. If a net's transitions can spread 100 tokens over 10 places in every possible way, there are $\binom{109}{9} \approx 4.3 \times 10^{12}$ reachable markings (a stars-and-bars count, derived by hand rather than enumerated). Enumerating them becomes infeasible long before the model is "large" by real-world standards.
 
-**Individual identity is usually irrelevant.** Discrete simulation tracks which specific token moved where. But for capacity planning, bottleneck analysis, or throughput estimation, you don't care about Patient 47. You care about how many patients are waiting, on average, and how fast the queue drains. Tracking individuals is expensive bookkeeping for information you don't need.
+Third, individual identity is usually irrelevant. Discrete simulation tracks which specific token moved where. But for capacity planning, bottleneck analysis, or throughput estimation, you don't care about Patient 47. You care about how many patients are waiting, on average, and how fast the queue drains. Tracking individuals is expensive bookkeeping for information you don't need.
 
-The continuous approach addresses all three. Tokens become real numbers — concentrations, not counts. Transitions fire continuously at rates determined by the current state. The evolution of the system is described by a set of ordinary differential equations (ODEs), one per place, and the cost of solving them does not grow with the number of tokens the way event-by-event simulation does.
+The continuous approach addresses all three. Tokens become real numbers — concentrations, not counts. Transitions fire continuously at rates determined by the current state. The evolution of the system is described by a set of ordinary differential equations (ODEs), one per place, and the cost of solving them depends on the number of places and on how quickly the rates change the marking, not on the number of tokens as such. The qualification matters: with product rate laws, very large token counts can make the system stiff, and [Chapter 5](ch05-resource-modeling.md#time-units-and-a-run-that-fails-quietly) shows a run that fails without saying so.
 
 ## Mass-Action Kinetics
 
@@ -53,7 +53,7 @@ Chemistry discovered this in the 19th century. The same logic applies to any sys
 
 ## The Continuous Relaxation
 
-With mass-action rates defined, we can write the ODE system for any Petri net. Recall the incidence matrix $C$ from Chapter 2, where $C[i,j]$ is the net change in place $p_i$ when transition $t_j$ fires. Collect all transition rates into a vector:
+With mass-action rates defined, we can write the ODE system for any Petri net. Recall the incidence matrix $C$ from [Chapter 2](ch02-mathematics-of-flow.md), where $C[i,j]$ is the net change in place $p_i$ when transition $t_j$ fires. Collect all transition rates into a vector:
 
 $$v(M) = [v(t_1, M), v(t_2, M), \ldots, v(t_m, M)]^T$$
 
@@ -99,7 +99,7 @@ The conservation law still holds — $M(p_1) + M(p_2) + M(p_3) = 10$ for all tim
 
 The continuous relaxation changes the execution model (real-valued tokens, rate-based firing) but preserves the structural properties:
 
-- **Conservation laws** still hold. If $w^T \cdot C = \vec{0}$ in the discrete case, the same identity holds in the continuous case, and the weighted token sum is constant for all time.
+- **Conservation laws** still hold. If $y^T \cdot C = \vec{0}$ in the discrete case, the same identity holds in the continuous case, and the weighted token sum is constant for all time.
 - **The incidence matrix** is identical. The structure of the net doesn't change.
 - **Boundedness** from P-invariants still applies.
 
@@ -111,36 +111,9 @@ What you lose is individual identity. Token 47 no longer exists. You have 4.3 to
 
 Most ODE systems can't be solved analytically. Even the three-place chain above has a closed-form solution only because it's linear. Add a synchronization transition (two inputs) and the system becomes nonlinear — the rate depends on the product of two state variables, and closed forms are generally no longer available.
 
-Instead, we solve numerically: start at the initial marking, compute the derivatives, step forward in time, repeat.
+Instead, we solve numerically: start at the initial marking, compute the derivatives $f(t, M) = C \cdot v(M)$, step forward in time, repeat. The methods differ in how many derivative evaluations a step uses and how fast the error falls as the step shrinks; [Appendix A](appendix-a-solver-reference.md#order-and-error) states the orders and what they cost.
 
-### Euler's Method (and Why It's Not Enough)
-
-The simplest numerical method is Euler's method:
-
-$$M_{n+1} = M_n + h \cdot f(t_n, M_n)$$
-
-Where $h$ is the timestep and $f(t, M) = C \cdot v(M)$ is the derivative function. Compute the slope, take a step in that direction.
-
-Euler's method works but is inaccurate. Its global error is $O(h)$ — to halve the error, you must halve the timestep and double the work. For Petri net simulations with rates spanning several orders of magnitude, tiny timesteps are needed, making Euler impractically slow.
-
-### Runge-Kutta Methods
-
-The standard remedy is to evaluate the derivative at multiple points within each step and combine them for a better approximation. These are **Runge-Kutta methods**, and they're classified by their *order* — the power of $h$ in the error term.
-
-A 4th-order method (RK4) has local error $O(h^5)$ per step and global error $O(h^4)$; a 5th-order method has local error $O(h^6)$. Higher order means fewer steps for the same accuracy.
-
-### Tsit5: What go-pflow Uses
-
-The default solver in go-pflow is **Tsit5** — a 5th-order Runge-Kutta method published by Charalampos Tsitouras in 2011 ([`solver/tsit5.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/tsit5.go) carries the reference and the coefficients). go-pflow evaluates its seven stages every step to compute both a 5th-order solution and an embedded 4th-order one. The difference between them estimates the error.
-
-This error estimate enables **adaptive timestep control**. In go-pflow's `Solve` ([`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go)) each step goes like this:
-
-1. Compute both the 5th-order and 4th-order solutions
-2. Scale each place's error estimate by $s_p = \text{Abstol} + \text{Reltol} \cdot \max(|M_n(p)|, |M_{n+1}(p)|)$, the larger of its values before and after the step, and take the largest: $\varepsilon = \max_p |M_5(p) - M_4(p)| \,/\, s_p$
-3. If $\varepsilon \le 1$: accept the step and grow the next one by $0.9\,\varepsilon^{-1/6}$, at most fivefold and never past `Dtmax` (0.1 under `DefaultOptions`)
-4. If $\varepsilon > 1$: reject the step and retry with a smaller one (a step already at `Dtmin` is accepted regardless)
-
-The solver takes large steps where the solution is smooth and small steps where it changes rapidly. You specify the error tolerance, not the timestep, so one solver covers both a slow-draining reservoir and fast kinetics without hand-tuning the step, provided the system is not stiff. Tsit5 is an explicit method, so time scales that differ by orders of magnitude force it into very small steps; for that case [`solver/implicit.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/implicit.go) provides the implicit methods `ImplicitEuler` and `TRBDF2`, which default to `StiffOptions`.
+go-pflow's default is **Tsit5**, a 5th-order Runge-Kutta method published by Charalampos Tsitouras in 2011 ([`solver/tsit5.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/tsit5.go) carries the reference and the coefficients). It is adaptive, so you state an error tolerance rather than a timestep and the solver takes large steps where the solution is smooth and small ones where it changes quickly. As an explicit method it needs very small steps when time scales differ by orders of magnitude; for that case go-pflow provides implicit methods in [`solver/implicit.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/implicit.go). [Appendix A: Solver Parameter Reference](appendix-a-solver-reference.md) has the method table, the step-control rule, the option presets and the equilibrium settings.
 
 In code, the three-place chain above:
 
@@ -159,36 +132,7 @@ final := sol.GetFinalState()
 // closed form at t = 50: p1 ≈ 0.0005, p2 ≈ 0.13, p3 ≈ 9.87
 ```
 
-The builder calls are those in go-pflow's [`petri/builder.go`](https://github.com/pflow-xyz/go-pflow/blob/main/petri/builder.go), and `NewProblem` builds the mass-action derivative from the net's arcs. We have not re-run this snippet for the book; the comment gives the closed-form values at $t = 50$, which `DefaultOptions()` (relative tolerance $10^{-3}$) should reproduce to about that precision. The caller specifies the net, the rates and the time span; the solver chooses the steps.
-
-### Other Solvers
-
-go-pflow provides several Runge-Kutta methods for different use cases:
-
-| Solver | Order | Use Case |
-|--------|-------|----------|
-| `Tsit5()` | 5(4) | Default — Tsitouras's 5(4) pair |
-| `RK45()` | 5(4) | Dormand-Prince — the classic MATLAB `ode45` |
-| `BS32()` | 3(2) | Bogacki-Shampine — faster per step, less accurate |
-| `RK4()` | 4 | Classic fixed-step — no adaptive control |
-| `Euler()` | 1 | Forward Euler — teaching and debugging |
-
-For most Petri net simulations, Tsit5 is the right choice. On a simple decay, go-pflow's `TestSolverMethodsProduceSimilarResults` ([`solver/solver_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/solver_test.go)) requires Tsit5, RK45 and BS32 to agree within 5%. `RK4()` and `Euler()` carry no error estimator, so under adaptive options they run at a fixed step of `Dt`. The lower-order methods exist for comparison and for systems where function evaluations are extremely expensive.
-
-### Solver Presets
-
-Rather than manually tuning tolerances, go-pflow provides presets for common scenarios:
-
-```go
-solver.DefaultOptions()    // General purpose (Dt=0.01, Reltol=1e-3)
-solver.FastOptions()       // Game AI, interactive (Dt=0.1, Reltol=1e-2)
-solver.AccurateOptions()   // Research, publishing (Dt=0.001, Reltol=1e-6)
-solver.JSParityOptions()   // As Default, but Dtmax=1.0; mirrored in pflow.xyz's petri-learn.js
-```
-
-`DefaultOptions()` has the same values as the defaults of pflow.xyz's browser solver ([`public/petri-solver.js`](https://github.com/pflow-xyz/pflow-xyz/blob/main/public/petri-solver.js)), so it is the preset that reproduces an editor plot. `JSParityOptions()` differs from it only in a larger `Dtmax` and matches `jsParityOptions()` in [`public/petri-learn.js`](https://github.com/pflow-xyz/pflow-xyz/blob/main/public/petri-learn.js); [Appendix A: Solver Parameter Reference](appendix-a-solver-reference.md) tabulates every preset.
-
-The `FastOptions` preset trades precision for speed, for game AI where you need many evaluations per second; its doc comment in `solver/ode.go` estimates a tenfold speedup, and `TestFastOptionsSpeed` checks only that it takes fewer steps than `AccurateOptions` on an SIR net. `AccurateOptions` tightens tolerances for publication-quality results. `ode.go` defines further presets (`StiffOptions`, `EpidemicOptions`, `WorkflowOptions` and others).
+The builder calls are those in go-pflow's [`petri/builder.go`](https://github.com/pflow-xyz/go-pflow/blob/main/petri/builder.go), and `NewProblem` builds the mass-action derivative from the net's arcs. We ran this snippet unchanged against go-pflow commit `2a9a0e5` (29 November 2026). It printed p1 = 0.00045, p2 = 0.13385 and p3 = 9.8657, which agree with the closed form derived earlier in this chapter (the comment in the code rounds it: $10e^{-10} = 0.00045$ and $20(e^{-5} - e^{-10}) = 0.13385$, both worked by hand). The caller specifies the net, the rates and the time span; the solver chooses the steps.
 
 ## Equilibrium Detection
 
@@ -212,44 +156,9 @@ reaches equilibrium when $k_1 \cdot M(p_1) = k_2 \cdot M(p_2)$ — the flow from
 
 ### Why Equilibrium Matters
 
-Equilibrium tells you the long-run behavior of the system:
+Equilibrium tells you the long-run behavior of the system, and three uses recur. In capacity planning, a hospital ER at equilibrium has stable queue lengths, and those lengths tell you whether you have enough doctors, whether patients wait too long, whether the system is overloaded. For bottleneck identification, tokens accumulate before the slowest transition at equilibrium, so a place with a high equilibrium concentration is a bottleneck: work piles up there because the downstream transition can't keep up. And for optimization, the equilibrium value of an objective function (profit, throughput, win probability) tells you how good a configuration is: change a rate constant, re-solve to equilibrium, compare.
 
-**Capacity planning.** A hospital ER at equilibrium has stable queue lengths. Those lengths tell you whether you have enough doctors, whether patients wait too long, whether the system is overloaded.
-
-**Bottleneck identification.** At equilibrium, tokens accumulate before the slowest transition. A place with a high equilibrium concentration is a bottleneck — work piles up there because the downstream transition can't keep up.
-
-**Optimization.** The equilibrium value of an objective function (profit, throughput, win probability) tells you how good a configuration is. Change a rate constant, re-solve to equilibrium, compare.
-
-### In Code
-
-go-pflow can solve until equilibrium is detected, stopping early instead of integrating to an arbitrary end time:
-
-```go
-prob := solver.NewProblem(net, initialState, [2]float64{0, 1000}, rates)
-
-sol, result := solver.SolveUntilEquilibrium(
-    prob,
-    solver.Tsit5(),
-    solver.DefaultOptions(),
-    solver.DefaultEquilibriumOptions(),
-)
-
-if result.Reached {
-    fmt.Printf("Equilibrium at t=%.2f\n", result.Time)
-    fmt.Printf("Final state: %v\n", result.State)
-    fmt.Printf("Max rate of change: %e\n", result.MaxChange)
-}
-```
-
-The equilibrium detector in [`solver/equilibrium.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/equilibrium.go) checks the maximum absolute derivative across all places at regular intervals of accepted steps, once a minimum time has passed. When that maximum is below a tolerance (default $10^{-6}$) at several consecutive checks, the solver declares equilibrium and stops. Presets control the sensitivity:
-
-```go
-solver.DefaultEquilibriumOptions()  // Tolerance 1e-6, 5 consecutive checks, every 10 steps
-solver.FastEquilibriumOptions()     // Tolerance 1e-4, 3 checks, every 5 steps
-solver.StrictEquilibriumOptions()   // Tolerance 1e-9, 10 checks, every step
-```
-
-`TestSolveUntilEquilibrium` in `solver/solver_test.go` exercises this on a single decaying place, with its own looser settings (tolerance $10^{-4}$, 3 checks every 5 steps), and requires equilibrium to be declared before the end of the time span.
+go-pflow can stop a solve once it detects equilibrium rather than integrating to an arbitrary end time, with `solver.SolveUntilEquilibrium` in [`solver/equilibrium.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/equilibrium.go). [Appendix A](appendix-a-solver-reference.md#equilibrium-detection) describes the detector, what it returns and its settings, and [Chapter 5](ch05-resource-modeling.md) uses it on the coffee shop.
 
 ## When the Relaxation Doesn't Apply
 
@@ -264,9 +173,13 @@ result, err := stochastic.Forecast(model, marking, stochastic.Options{})
 // express... Use the discrete engine (Simulate).
 ```
 
-The refusal is deliberate: the ODE has no instant at which to ask the question. A model with a capacity that the net's own transitions can actually reach needs the discrete engine, `stochastic.Simulate`, which fires one event at a time and can check the bound at the instant it matters. Chapter 5 shows both sides of this line. The go-pflow coffee shop net built there declares no capacities and no guards, so the relaxation applies to it; the café model in sim.pflow.xyz's catalog, which declares pantry capacities that its restock transitions can reach, is the kind `Forecast` refuses (Chapter 18 shows the refusal). Chapter 5's "A Caveat About the ODE" works through the difference.
+The refusal is deliberate: the ODE has no instant at which to ask the question. It comes back inside the result, with `Diverged` set, an empty `Final` and the `Reason`, and a nil `err`, so a caller that tests only `err` receives an empty answer (we read this in `stochastic.go` on go-pflow's main branch on 30 November 2026, and [Chapter 19](ch19-go-pflow-library.md#what-the-engine-refuses) reports the same). A model with a capacity that the net's own transitions can actually reach needs the discrete engine, `stochastic.Simulate`, which fires one event at a time and can check the bound at the instant it matters. [Chapter 5: Resource Modeling — The Coffee Shop](ch05-resource-modeling.md) shows both sides of this line. The go-pflow coffee shop net built there declares no capacities and no guards, so the relaxation applies to it; the same shop with a declared capacity that its refill can reach is the kind `Forecast` refuses, and `pflow_simulate` answers such a net by running the discrete engine instead (Chapter 5 shows the call). Chapter 5's "A Caveat About the ODE" works through the difference.
+
+The refusal lives in the engines of the `stochastic` package. The lower-level `solver.Solve`, which the chain snippet above calls, does not look at arc kinds: a net with an inhibitor arc is integrated as if that arc were an ordinary input. We checked this against go-pflow commit `2a9a0e5` (29 November 2026). A place `p1` holding 10 tokens feeds `p2` through a transition of rate 0.2, and an inhibitor arc of weight 1 runs from a place `blocker` holding 5 tokens to the same transition. Integrated to $t = 20$ with `Tsit5()` and `DefaultOptions()`, the net ends at $p_1 = 5.0$, $p_2 = 5.0$ and `blocker` $= 0$: the inhibitor's source was drained like a consumed input. Without the arc, the same net ends at $p_1 \approx 0.18$, $p_2 \approx 9.82$ and `blocker` $= 5$. To get the refusal, a gated net has to go through `Forecast` or `SimulateSDE`; handed straight to the solver, it yields numbers and no warning. [Chapter 19](ch19-go-pflow-library.md#what-the-engine-refuses) reports the same behaviour from a second probe, and [Chapter 18](ch18-code-generation.md#refusing-rather-than-guessing) shows the refusal as pflow.xyz's tools return it.
 
 Below the gating constructs, a second and separate question is population size. On an ungated net whose input arcs all have weight 1, the discrete engine's *average* over many runs follows the ODE: exactly when every transition has a single input (the chain), and approximately when a transition multiplies two inputs together, with the gap shrinking as the population grows. go-pflow's [`stochastic/consistency_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/stochastic/consistency_test.go) checks both: the linear chain against its closed form, and an SIR epidemic at 1,000 and 10,000 individuals, where the gap between the discrete mean and the ODE must stay within 5% of the population at 1,000, within 2% at 10,000, and be smaller at the larger size. A thousand customers served one at a time behave like a smooth curve; the discreteness averages out. Three baristas and a milk supply that runs dry five orders into a rush are a different regime. There, the *variance* is the answer you're after — how often does the shop actually run dry, not what it does on average — and the ODE has no ran-dry event to count. The rule of thumb: large populations and you want the average, use the ODE; small counts and you want the distribution of outcomes, or "how often does X happen," run the discrete engine and look at the spread across realizations.
+
+Both the discrete engine and the SDE take a seed, and a zero seed picks a fixed one rather than a random one, so the same model, marking and options replay the same realizations on one machine; the ODE is deterministic and needs none. The spread we read is therefore re-runnable there, not a fresh draw. We do not claim the same realizations across machines: at go-pflow v0.36.0, four tests in the `stochastic` package, among them `TestParityCoffeeshopSeed42` and `TestPortableNormalVectors`, fail on macOS arm64 (`go test ./stochastic/`, Go 1.25.6, which we ran).
 
 An arc weight above 1 gives the two engines different rate laws, not one law computed with different precision. The ODE's mass-action rate multiplies the input place's concentration into the flux once per input arc, no matter the weight — a transition that consumes 20g of beans per firing still contributes $M(\text{beans})$ to the rate, not $M(\text{beans})^{20}$ or any combinatorial term in 20. The discrete engine's propensity, by contrast, uses the full combinatorial count, $k \cdot \prod_p \binom{M(p)}{w_p}$ — the number of distinct ways to draw 20 indistinguishable tokens from however many are on hand, which is the stochastic (Gillespie) form of chemical mass action (the package comment at the top of [`stochastic/stochastic.go`](https://github.com/pflow-xyz/go-pflow/blob/main/stochastic/stochastic.go) states both laws). The two conventions coincide exactly at weight 1, where there's only one way to draw one token, and diverge for any recipe that consumes more than a single unit of an ingredient per firing. Neither is wrong — "what does the concentration do on average" and "how many indistinguishable tokens can I draw" are different questions once more than one token is consumed per firing — but don't expect a weight-20 arc to produce quantitatively matching numbers from both engines, even on a net the ODE doesn't refuse. go-pflow pins this disagreement in a test: on the dimerisation $2A \to B$ with 200 tokens of $A$, `TestConsistencyPreconditionIsHonest` requires the discrete mean and the ODE to differ by more than one token.
 
@@ -276,26 +189,13 @@ A third engine sits between the two. The chemical Langevin equation — a stocha
 
 | Your model has... | Use |
 |---|---|
-| a read arc, inhibitor, reached capacity, or guard | the discrete engine (or the ODE, and read the refusal) |
+| a read arc, inhibitor, reached capacity, or guard | the discrete engine; `Forecast` and `SimulateSDE` refuse such a net, and the low-level solver does not warn |
 | large populations, no gating, you want the average | the ODE |
 | small counts, you want the distribution or "how often does X happen" | the discrete engine |
 | any input arc with weight > 1 | expect the two engines to disagree quantitatively — decide which rate law your model actually means |
 | exogenous continuous uncertainty (price, demand) on top of the ODE | the volatility layer, not the relaxation itself |
 | intrinsic firing noise, cheap enough to sweep | the chemical Langevin SDE |
 
-## The Full Picture
+The incidence matrix and every P-invariant carry over to the continuous form unchanged, because the relaxation changes how fast transitions flow and not what a firing does. What does not carry over is whatever $C$ cannot see. Read arcs, inhibitors and guards are the contextual constructs that [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) puts outside the free structure, and a declared capacity is a bound that $C$ does not record either ([Chapter 4: The Token Language](ch04-token-language.md) shows the complementary-place form that does). That is why `Forecast` and `SimulateSDE` refuse nets that use them, and the relaxation fits the nets whose behavior $C$ describes in full. Where it applies, the continuous form is cheaper to simulate at large populations and opens the way to equilibrium analysis, sensitivity analysis and gradient-based optimization.
 
-The continuous relaxation transforms the Petri net from a discrete-event system into a dynamical system. The incidence matrix becomes the stoichiometry matrix. The firing rule becomes mass-action kinetics. The state equation becomes a differential equation.
-
-The incidence matrix and every P-invariant carry over unchanged. Read arcs, inhibitors, reachable capacities and guards do not, which is why the engines above refuse nets that use them. Where it applies, the continuous form is much cheaper to simulate at large populations and opens the door to equilibrium analysis, sensitivity analysis, and gradient-based optimization.
-
-The pattern for using continuous Petri nets is:
-
-1. **Build the net** — places, transitions, arcs (same as discrete)
-2. **Assign rates** — a rate constant $k$ for each transition
-3. **Solve the ODE** — from initial marking to final time or equilibrium
-4. **Read the results** — token trajectories, equilibrium values, conservation checks
-
-The remaining chapters in this book use this pattern extensively. The coffee shop in Chapter 5 uses equilibrium analysis for capacity planning. The knapsack problem in Chapter 8 uses continuous relaxation to approximate discrete optimization. The enzyme kinetics in Chapter 9 recover classical biochemistry equations directly from the net's structure.
-
-In each case the mathematics is $dM/dt = C \cdot v(M)$; what changes from chapter to chapter is the net and its rates.
+The remaining chapters use it where it applies. The coffee shop in [Chapter 5](ch05-resource-modeling.md) uses equilibrium analysis for capacity planning, the knapsack problem in [Chapter 8](ch08-optimization.md) reads what a continuous relaxation settles at (35.71 against the integer optimum 38), and the enzyme kinetics in [Chapter 9](ch09-enzyme-kinetics.md) recover classical biochemistry equations directly from the net's structure.

@@ -34,8 +34,12 @@ func TestChapterStem(t *testing.T) {
 }
 
 func TestChapterExists(t *testing.T) {
-	if !chapterExists("ch15-exponential-weights") {
-		t.Error("ch15-exponential-weights should exist")
+	if !chapterExists("ch15-identity-content-ids") {
+		t.Error("ch15-identity-content-ids should exist")
+	}
+	// The old exponential-weights chapter was merged into ch13 and its URL redirects.
+	if chapterExists("ch15-exponential-weights") {
+		t.Error("ch15-exponential-weights should not exist (merged into ch13)")
 	}
 	if chapterExists("ch13-exponential-weights") {
 		t.Error("ch13-exponential-weights should not exist")
@@ -62,9 +66,10 @@ func TestRedirectTargetsAreInSitemap(t *testing.T) {
 }
 
 // Author identity, stamped on every HTML page through theme/head.hbs. The
-// strings are byte-identical across the six properties (pflow.xyz,
-// book.pflow.xyz, sim.pflow.xyz, beats.bitwrap.io, cdn.stackdump.com,
-// blog.stackdump.com); change them everywhere or nowhere.
+// strings are byte-identical across the live properties (pflow.xyz,
+// book.pflow.xyz, beats.bitwrap.io, cdn.stackdump.com, blog.stackdump.com;
+// sim.pflow.xyz carried them until it was retired); change them everywhere or
+// nowhere.
 var authorIdentity = []string{
 	`<meta name="author" content="Matt York">`,
 	`<link rel="me" href="https://github.com/stackdump">`,

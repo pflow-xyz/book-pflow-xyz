@@ -1,4 +1,4 @@
-.PHONY: build build-web book epub pdf run serve test clean
+.PHONY: build build-web book epub pdf run serve test clean index
 
 # Chapter source files in SUMMARY.md order (for Pandoc)
 CHAPTERS = chapters/preface.md \
@@ -16,17 +16,21 @@ CHAPTERS = chapters/preface.md \
 	chapters/ch12-zero-knowledge-proofs.md \
 	chapters/ch13-topology-driven-verification.md \
 	chapters/ch14-on-chain-verification.md \
-	chapters/ch15-exponential-weights.md \
+	chapters/ch15-identity-content-ids.md \
 	chapters/ch16-declarative-infrastructure.md \
 	chapters/ch17-visual-editor.md \
 	chapters/ch18-code-generation.md \
 	chapters/ch19-go-pflow-library.md \
 	chapters/ch20-dual-implementation.md \
-	chapters/ch21-epilogue.md \
+	chapters/ch21-beatscript-language-on-nets.md \
+	chapters/ch22-grammar-syntax-graph-cut.md \
+	chapters/ch23-the-factory.md \
+	chapters/ch24-epilogue.md \
 	chapters/appendix-a-solver-reference.md \
 	chapters/appendix-b-token-grammar.md \
 	chapters/appendix-c-json-schema.md \
-	chapters/appendix-d-glossary.md
+	chapters/appendix-d-glossary.md \
+	chapters/appendix-e-categorical-foundations.md
 
 # mdBook → HTML site
 book:
@@ -90,6 +94,10 @@ serve:
 toolchain:
 	@for t in mdbook mdbook-katex pandoc xelatex go; do \
 	  printf '%-14s' $$t; command -v $$t >/dev/null && ([ $$t = go ] && go version || $$t --version 2>&1 | head -1) || echo MISSING; done
+
+# Regenerate outline.md and the chapter entries of llms.txt from the chapters' learning objectives.
+index:
+	python3 genindex.py
 
 test:
 	mdbook test 2>/dev/null || true
