@@ -269,6 +269,39 @@ are proved, not recalled (`grade_add_eq_zero`, `grade_mul_eq_zero` in
 `PflowQTT.lean`), and `no_use_counting` settles that grades bound cost rather
 than count tokens.
 
+**As proved (2026-12-02, `Tense/Graded.lean`, run 07d34c3c, branch
+`feat/tense-graded`).** No `sorry`, no new axioms. *Grades and tokens.* On
+one history (the zipper's left context) the tropical grade at weight
+`pre · p` is the number of tokens taken from `p`, and the **tropical balance
+equation** `grade_balance` holds: `fin (m p) ⊠ grade_pre = fin (base p) ⊠
+grade_post` (from `Fires.balance`, the state equation). On a past term with
+choice the grade is the **maximum** over its histories (`past_grade_peak`),
+which bounds every run's net loss and gain at `p`
+(`runs_deficit_le_grade`, `runs_surplus_le_grade`). **Negative:** a total
+count is not a function of the grade (`no_total_count`, Lean counterexample
+`fire true x` vs `fire true x ⊕ fire false x`, both graded `fin 1`, totals 1
+and 2). What breaks is the idempotence of `⊞`; Atkey's conditions do not.
+**The exact-count grading** is the dual numbers `ℕ[ε]/ε²` (`Dual`, Eisner's
+expectation semiring): `past_count` (grade = number of histories, total
+tokens). It costs two things, both proved: a zero divisor (`ε² = 0`), so
+Atkey's second condition holds only on the realisable subsemiring
+(`Dual.mul_eq_zero_of_real`), and the count is not a function of the trace
+set (`dsum_not_setlike`). `Has` is not re-instantiated at `Dual`.
+*Graded bisimulation* (`GBisimilar`, matched steps carry equal grades):
+it is plain bisimilarity over `(label, grade)`
+(`gbisimilar_iff_bisimilar_graded`). It is an equivalence, it implies plain
+bisimilarity (`GBisimilar.bisimilar`), and the inclusion is strict at the
+token-cost grading (`gbisimilar_strict`: a self-loop vs an arc-free
+transition). Layer 3: `gbisimilar_iff_beh_eq` (equality in `Z` over `Λ × ℕ`).
+Layer 7: `IsGBisim.costBound_iff` (a graded-bisimilar backend meets exactly
+the net's cost bounds), which plain bisimilarity does not give
+(`bisimilar_not_costBound`), and a `≤` cost-simulation variant
+(`IsCostSim.costBound`). `GBisimilar.grades_agree`: same label words with the
+same left-context grades. **Open:** PflowQTT generalized over a
+`SemiringStr` (so that `Has` runs at `Dual`); a graded `Backend.Correct` in
+`Codegen.lean`. The rate / ODE relaxation is out of scope (it needs reals,
+and mathlib is off limits).
+
 ### 6. Composition (KEY), split into two layers (Matt, 2026-12-01)
 
 #### 6a. Gluing: done 2026-12-01

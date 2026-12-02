@@ -9,3 +9,4 @@ import PflowProofs.Tense.Nesting
 import PflowProofs.Tense.PflowQTT
 import PflowProofs.Tense.Codegen
 import PflowProofs.Tense.Zipper
+import PflowProofs.Tense.Graded
