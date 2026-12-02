@@ -36,6 +36,20 @@ relation `ts`; `TStep d` ties the knot by recursion on the depth.
 * **Autonomous token firing**: a token in some place makes one of its own steps
   (label: the token's label), and nothing else changes.
 
+### Deviations from Valk and Lomazova
+
+This is a variant of object nets, and the congruence below is for this variant.
+
+* **No horizontal synchronisation.**  Two tokens in the same place never
+  synchronise with each other; the only synchronisation is vertical (a system
+  transition with the token it consumes).
+* **Autonomous token steps are observable**, with the token's own label.  In
+  the object-net literature they are usually internal (object-autonomous)
+  events of the token net.
+* **Value semantics.**  A depth-`d` token is a value; moving or copying it copies
+  its whole state.  There is no reference semantics (several places pointing at
+  one object net, as in Valk's reference semantics).
+
 ## Nested bisimulation
 
 `NBisim d` is defined by recursion on `d` over a coinductive core at each level:
@@ -43,17 +57,26 @@ relation `ts`; `TStep d` ties the knot by recursion on the depth.
 * depth 0: black tokens are all equal (`NBisim.zero_iff`);
 * depth `d+1` (`NBisimG`): there is a relation `R` such that related system
   configurations match each other's steps with equal labels, and the results
-  are related by `R` **up to `TokEq (NBisim d)`**: same system net, and in
-  every place the tokens correspond one-to-one (after a permutation) with
-  corresponding token nets nested-bisimilar at depth `d` (`Lift`).
+  are related by `R` **up to `TokEq (NBisim d)`**.  `TokEq ρ` means: same
+  system net, and in every place the tokens correspond one-to-one (after a
+  permutation) with corresponding token nets related by `ρ` (`Lift`).
 
-So the definition compares the token nets explicitly, recursively, as the
-brief asks. Results:
+`TokEq` is only the *up-to* closure.  Pairs related by `R` need not share a
+system net, nor have token multisets in one-to-one correspondence.  By
+`NBisim.spec`, `NBisim d` **is strong bisimilarity of the flattened depth-`d`
+transition system** `TStep d`: an observational equivalence of the whole
+system, not a structural, token-by-token recursive equality.  Token-wise
+correspondence is what the congruence *assumes* (`NBisim.congr`), not what
+`NBisim` *requires*: `NBisim.not_tokenwise` relates one copy of a dead token net
+to two copies.  The structural, token-wise notion is `NEq` (same system net,
+tokens matched one-to-one, recursively), and `NEq.nbisim` proves it is included
+in `NBisim`. Results:
 
 * `NBisim.spec`: at every depth, `NBisim d` is an equivalence, is itself a
   bisimulation of the depth-`d` transition system, and coincides with plain
-  (flattened) bisimilarity `BisimOn (TStep d)`. So the "up to nested token
-  equality" in the definition costs nothing: it is canonical.
+  (flattened) bisimilarity `BisimOn (TStep d)`.
+* `NEq.nbisim`, `NBisim.not_tokenwise`: structural nested equality implies
+  nested bisimilarity, and the inclusion is strict.
 * `NBisim.congr`, `NBisim.replace`: **nested bisimulation is a congruence for
   nesting.** Replacing token nets by nested-bisimilar ones (any number, in any
   places, up to permutation) leaves the whole system nested-bisimilar. Since a
@@ -71,8 +94,10 @@ Bounded depth is built into the type here (`Tok Λ d`), and it does **not** give
 a finite state space. `depth_bounded_not_finiteReach` is a depth-2 system whose
 only token net is a depth-1 net with a single reachable state, and whose system
 net has one place and one transition that copies a token; its reachable state
-space is infinite (`¬ FiniteReach`). Instance counts grow even though every
-level is bounded on its own. This is consistent with what is known, and is not
+space is infinite (`¬ FiniteReach`). The only token net has one reachable state,
+but the system level is unbounded: its place gains a token at every step. (An
+unbounded depth-1 P/T net already shows that bounded depth alone is not
+finite-state; the example shows it with a bounded token net.) This is consistent with what is known, and is not
 claimed as new: for nested Petri nets reachability and boundedness are
 undecidable (Lomazova and Schnoebelen 1999), for elementary object systems
 reachability is undecidable (Köhler-Bußmeier's 2014 survey), and bisimilarity is
@@ -85,10 +110,12 @@ global reachable state set** (`FiniteReach`), not a depth bound.
 `NBisim.restrict_reach` restricts a nested bisimulation to reachable states
 (analogue of `IsBisim.restrict_reach`), and `NBisim.finite_witness` gives, under
 `FiniteReach` on both sides, a witness relation inside the finite set
-`L₁ × L₂`. Bounding depth *and* the number of token instances per place (with
-finitely many places, transitions and templates at every level) is a
-sufficient condition for `FiniteReach`; that implication is stated as a remark,
-not formalized here. Computing the witness (partition refinement) is layer 7.
+`L₁ × L₂` (finiteness of the lists is not used: any lists covering the
+reachable states will do). Bounding depth, having finitely many places,
+transitions and templates at every level, *and* bounding the tokens per place
+at every level (token-net instances **and** black tokens) is a sufficient
+condition for `FiniteReach`; that implication is stated as a remark, not
+formalized here. Computing the witness (partition refinement) is layer 7.
 
 ## Scope of the congruence
 
@@ -576,8 +603,10 @@ def TStep : (d : Nat) → Tok Λ d → Λ → Tok Λ d → Prop
 
 /-- **Nested bisimilarity at depth `d`**, by recursion on `d` over a coinductive
 core at each level: black tokens are all equal, and at depth `d+1` system steps
-are matched with results related up to depth-`d` nested bisimilarity of the
-token nets in corresponding places. -/
+are matched with results related *up to* `TokEq (NBisim d)` (depth-`d` nested
+bisimilarity of the token nets in corresponding places).  By `NBisim.spec` this
+is strong bisimilarity of the flattened depth-`d` steps; it does not require
+token-wise correspondence (`NBisim.not_tokenwise`). -/
 def NBisim : (d : Nat) → Tok Λ d → Tok Λ d → Prop
   | 0 => fun _ _ => True
   | d + 1 => NBisimG (TStep d) (NBisim d)
@@ -800,9 +829,10 @@ theorem NBisim.restrict_reach {d : Nat} {c₀ d₀ : Tok Λ d} :
   · rintro ⟨R, hR, -, h⟩
     exact ⟨R, hR, h⟩
 
-/-- **The finite-state lemma.** Under the bound this file assumes, a finite
-global reachable state set on both sides (`FiniteReach`), nested bisimilarity is
-witnessed by a bisimulation inside the finite set `L₁ × L₂`. -/
+/-- **The finite-state lemma.** Nested bisimilarity is witnessed by a
+bisimulation inside `L₁ × L₂`, for any lists `L₁`, `L₂` covering the reachable
+states.  The finiteness of the lists is not used; the lemma is meant for the
+`FiniteReach` case, where they are finite.  It is not a decision procedure. -/
 theorem NBisim.finite_witness {d : Nat} {c₀ d₀ : Tok Λ d} {L₁ L₂ : List (Tok Λ d)}
     (h₁ : ∀ c, ReachOn (TStep d) c₀ c → c ∈ L₁) (h₂ : ∀ c, ReachOn (TStep d) d₀ c → c ∈ L₂) :
     NBisim d c₀ d₀ ↔ ∃ R, IsBisimOn (TStep d) R ∧
@@ -892,6 +922,80 @@ theorem depth_bounded_not_finiteReach (a : Λ) :
   rintro ⟨L, hL⟩
   obtain ⟨N, hN⟩ := Copy.cfg_escapes a L
   exact hN N (Nat.le_refl N) (hL _ (Copy.cfg_reach a N))
+
+
+/-! ### Structural (token-wise) nested equality -/
+
+/-- **Structural nested equality**: black tokens are all equal; at depth `d+1`
+the same system net, and in every place the tokens correspond one-to-one (after a
+permutation) with corresponding token nets structurally equal at depth `d`.  It
+compares the present state only, with no reference to steps. -/
+def NEq : (d : Nat) → Tok Λ d → Tok Λ d → Prop
+  | 0 => fun _ _ => True
+  | d + 1 => TokEq (NEq d)
+
+theorem Lift.mono {α : Type _} {R S : α → α → Prop} (hRS : ∀ x y, R x y → S x y)
+    {l l' : List α} (h : Lift R l l') : Lift S l l' := by
+  obtain ⟨k, hp, hk⟩ := h
+  exact ⟨k, hp.mono hRS, hk⟩
+
+/-- **Structural nested equality implies nested bisimilarity.** -/
+theorem NEq.nbisim : ∀ {d : Nat} {x y : Tok Λ d}, NEq d x y → NBisim d x y
+  | 0, _, _, _ => trivial
+  | d + 1, _, _, h => by
+    obtain ⟨S, m, n, rfl, rfl, hl⟩ := h
+    exact NBisim.congr S fun p => (hl p).mono fun _ _ h => NEq.nbisim h
+
+theorem Pair.length_eq {α β : Type _} {R : α → β → Prop} {l : List α} {l' : List β}
+    (h : Pair R l l') : l.length = l'.length := by
+  induction h with
+  | nil => rfl
+  | cons _ _ ih => simp [ih]
+
+namespace Copy
+
+/-- A depth-2 system net with one place and no transitions. -/
+def deadNet : SNet Λ (Tok Λ 1) :=
+  ⟨Unit, Empty, fun t => t.elim, fun t => t.elim, fun t => t.elim⟩
+
+/-- `deadNet` holding `n` copies of `tau`. -/
+def copies (n : Nat) : Tok Λ 2 :=
+  (⟨deadNet, fun _ => List.replicate n tau⟩ : SConf Λ (Tok Λ 1))
+
+theorem copies_dead (n : Nat) : ∀ a y, ¬ TStep 2 (copies (Λ := Λ) n) a y := by
+  intro a y hs
+  cases hs with
+  | fire _ t => exact t.elim
+  | auto m' p k k' rest b hperm hk _ _ =>
+    have hk' : k = tau := List.eq_of_mem_replicate (hperm.symm.subset List.mem_cons_self)
+    subst hk'
+    cases hk with
+    | fire _ t => exact t.elim
+    | auto _ _ _ _ _ _ _ h => exact (h : False).elim
+
+end Copy
+
+/-- **Nested bisimilarity is not token-wise.**  One and two copies of the same
+dead token net, in the same dead system net, are nested-bisimilar but not
+structurally equal: `NBisim` is the flattened bisimilarity (`NBisim.spec`), and
+`NEq` (what `NBisim.congr` assumes) is strictly finer. -/
+theorem NBisim.not_tokenwise :
+    NBisim 2 (Copy.copies (Λ := Λ) 1) (Copy.copies 2) ∧
+      ¬ NEq 2 (Copy.copies (Λ := Λ) 1) (Copy.copies 2) := by
+  refine ⟨?_, ?_⟩
+  · rw [NBisim.iff_bisimOn]
+    refine ⟨fun x y => (∀ a x', ¬ TStep 2 x a x') ∧ (∀ a y', ¬ TStep 2 y a y'),
+      ?_, Copy.copies_dead 1, Copy.copies_dead 2⟩
+    rintro x y ⟨hx, hy⟩
+    exact ⟨fun a x' h => absurd h (hx a x'), fun a y' h => absurd h (hy a y')⟩
+  · rintro ⟨S, m, n, h₁, h₂, hl⟩
+    cases h₁
+    cases h₂
+    obtain ⟨k, hp, hk⟩ := hl ()
+    have := hp.length_eq
+    have := hk.length_eq
+    simp at *
+    omega
 
 end Nesting
 end Tense

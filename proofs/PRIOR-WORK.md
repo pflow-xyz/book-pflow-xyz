@@ -26,7 +26,7 @@ where I could not confirm a stable one.
 | 3 | Canonicity | **KNOWN** (general theory); nets-specific packaging **PARTIAL** | Aczel–Mendler 1989 ✔, Rutten 2000 ✔, Hasuo–Jacobs–Sokolova 2007 ✔, Worrell ◦; Bruni–Montanari–Sammartino 2015 ✔; Lean: CSLib HML theorem ✔ |
 | 4 | Zipper as a type | Zipper laws **KNOWN**; "marking is a primitive type separating inductive history from coinductive behaviour" **POSSIBLY NOVEL** | Huet 1997 ◦, McBride 2001 ◦, Abbott et al. ◦, Uustalu–Vene ✔, Schultz–Spivak ✔, Genovese et al. ✔ |
 | 5 | Quantities | Parts **KNOWN**; the combination **POSSIBLY NOVEL** (candidate a) | Atkey 2018 ✔, Moon–Eades–Orchard 2021 ✔, Buchholz 2008 ◦, Ćirić et al. 2024 ✔, Miculan–Peressotti ✔, Engberg–Winskel ◦ |
-| 6a | Gluing | **KNOWN** (our theorem is a re-presentation of a published one) | Baldan–Corradini–Ehrig–Heckel–König 2008 ✔ (Thm 4.9), Bruni–Melgratti–Montanari–Sobociński 2013 ✔, Baez–Master 2020 ✔ |
+| 6a | Gluing | **KNOWN** (our theorem re-presents a special case of a published one: the strong firing case of BCEHK Thm 4.9 with bidirectional open places, place-only interfaces, no closing) | Baldan–Corradini–Ehrig–Heckel–König 2008 ✔ (Thm 4.9), Bruni–Melgratti–Montanari–Sobociński 2013 ✔, Baez–Master 2020 ✔ |
 | 6b | Nesting | Object nets and their decidability **KNOWN**; nested bisimulation as a congruence at bounded depth **POSSIBLY NOVEL** (candidate c) | Valk 1998 ✔, Lomazova–Schnoebelen 1999 ✔, Köhler-Bußmeier 2014 ✔, Bashkin–Lomazova–Jančar ✔, Genovese et al. ✔, Leifer–Milner / Milner bigraphs ✔ |
 | 7 | Codegen correctness | **PARTIAL** | CompCert ◦, Pnueli et al. 1998 ◦, VeriSolid ✔, Petri-net-to-Solidity leads ✔ |
 | 8 | Canonical identity | **PARTIAL** | McKay–Piperno ✔, Babai ◦, W3C RDFC-1.0 ✔, Hogan 2017 ✔ |
@@ -129,11 +129,16 @@ packaged together for P/T nets is ours, each is known.
 - Hasuo, Jacobs, Sokolova, *Generic trace semantics via coinduction*, LMCS 3(4),
   2007 ✔ ([arXiv:0710.2505](https://arxiv.org/abs/0710.2505)). Trace
   equivalence as bisimilarity in a Kleisli category, final coalgebra there =
-  initial algebra in Sets. This is exactly the "past side" of layer 3
-  (`path_unique`, `traceEq_iff_trace_eq`).
+  initial algebra in Sets. Layer 3 formalizes only the free-monoid half of
+  this "past side": `Path` is the unique monoid homomorphism extending single
+  steps (`path_unique`), and `TraceEq` is, by definition, equality of the
+  languages `w ↦ ∃ e, Path c w e` (`traceEq_iff_trace_eq` is near-definitional).
+  Nothing Kleisli is formalized.
 - Worrell, *On the final sequence of a finitary set functor*, TCS 338, 2005 ◦.
   The ω+ω-step terminal sequence for finitary 𝒫_fin. The roadmap's "Honest
-  scope" note already cites it.
+  scope" note already cites it. Note: the Lean `Beh` is the terminal sequence
+  of the full powerset 𝒫; it coincides with 𝒫_fin's level by level only when
+  the label set Λ is finite.
 - Graded view of the whole spectrum: Dorsch, Milius, Schröder, *Graded monads
   and graded logics for the linear time – branching time spectrum*, CONCUR 2019
   ✔ ([arXiv:1812.01317](https://arxiv.org/abs/1812.01317),
@@ -164,8 +169,11 @@ packaged together for P/T nets is ours, each is known.
   ITP 2019 ✔, [doi:10.4230/LIPIcs.ITP.2019.6](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITP.2019.6)),
   with a bisimulation principle `M.bisim`. CSLib has the Hennessy–Milner theorem
   for image-finite LTSs (Montesi, Peressotti, Rademaker, arXiv
-  [2602.15409](https://arxiv.org/abs/2602.15409) ✔). That is our
-  `hbisimilar_iff_forall_approx`. Ours differs by building `Z` concretely as the
+  [2602.15409](https://arxiv.org/abs/2602.15409) ✔), presumably the
+  characterisation by HML formulas (not re-checked). Our
+  `hbisimilar_iff_forall_approx` is the ω-approximation lemma (`~ = ⋂ₙ ~ₙ` on
+  image-finite systems), often also called Hennessy–Milner; the modal logic is
+  not formalized here. Ours differs by building `Z` concretely as the
   terminal-sequence limit without mathlib and by the `InfBranch` counterexample
   packaged with it; neither is a new theorem.
 
@@ -300,8 +308,37 @@ asserting it. ◦
 ## Layer 6a. Gluing
 
 **Verdict: KNOWN.** The congruence theorem is published for open Petri nets.
-Our `OpenBisimilar.glue` is the same theorem in a different (and fully
-mechanized) presentation. Do not describe it as new.
+Our `OpenBisimilar.glue` is a mechanized re-presentation of a **special case**
+of it: the strong firing case of BCEHK Thm 4.9, for open places that are both
+input and output, place-only interfaces (no transition synchronisation), and no
+closing of open places. Do not describe it as new, and do not describe it as
+the whole of Thm 4.9.
+
+How the Lean differs from BCEHK (checked against the paper, review run 41cee4cc):
+
+1. BCEHK open places are input (`+s`), output (`−s`) or both (§1). In the Lean
+   every boundary place is both: the environment may set any boundary marking
+   before any step.
+2. BCEHK compose `Z₁ +_{Z₀} Z₂` along an interface **net** `Z₀`, which may
+   contain transitions (synchronisation), and §5.1 closes places. `ONet.glue`
+   is places only, over one common boundary `B`, and keeps all of `B` open.
+3. BCEHK observe environment moves as labels `±s` and relate whole markings up
+   to a correspondence `η` of open places. The Lean quantifies over the
+   boundary marking, relates internal markings only, and fixes `η = id`. For
+   bidirectional places with no hiding these are interchangeable.
+4. Thm 4.9 is strong **and weak** firing bisimilarity; the Lean is strong only.
+
+BCEHK §7 remarks that the case with no input/output distinction and no
+synchronisation is the one covered by Milner–Leifer's bigraph encoding and by
+Sassone–Sobociński (refs [27, 35] there). That is the closest match to the Lean.
+
+Since the review, `Composition.lean` also has `OpenBisimilar.closePart` (closing
+part of the boundary at a fixed marking preserves open bisimilarity, the
+analogue of BCEHK Prop. 5.1 in the same restricted setting), `OpenBisimilar.lift`
+(widening the boundary) and `OpenBisimilar.seq` (congruence for cospan
+composition `I → N ← J`, `J → M ← K`, with `J` closed at a marking). Plain
+`OpenBisimilar.glue` is shared-place gluing along a common open boundary, not
+cospan composition.
 
 - **Baldan, Corradini, Ehrig, Heckel, König, *Bisimilarity and
   behaviour-preserving reconfigurations of open Petri nets*, LMCS 4(4:3), 2008
@@ -312,7 +349,8 @@ mechanized) presentation. Do not describe it as new.
   Strong and weak, step and firing bisimilarity are congruences for
   composition (Thm 4.5; strong step 4.7, weak step 4.8, firing 4.9). Our
   `IsOpenBisim` (quantify over boundary markings, require matched boundary
-  marking) is the same idea: the environment acts *between* steps. Their step
+  marking) is the same idea, restricted as listed above: the environment acts
+  *between* steps. Their step
   vs firing split (Fig. 5) is outside our scope.
 - Bruni, Melgratti, Montanari, Sobociński, *Connector algebras for C/E and P/T
   nets' interactions*, LMCS 9(3), 2013 ✔
@@ -395,15 +433,34 @@ literature I could find, not a surprising theorem.
   I found no statement encoding Valk-style object nets in bigraphs and
   deriving congruence for token-net replacement.
 
+**Deviations from Valk/Lomazova in the Lean (`Nesting.lean`).** The
+congruence is for this variant, and claim (c) should say so:
+
+- No horizontal synchronisation: two tokens in one place never synchronise with
+  each other; only system-with-token (vertical) synchronisation exists.
+- Autonomous token steps are observable, with the token's own label; in the
+  object-net literature they are usually internal events of the object.
+- Value semantics: moving or copying a token copies its whole state; there is no
+  reference semantics.
+
+Also: `NBisim d` is strong bisimilarity of the flattened depth-`d` system
+(`NBisim.spec`), not a token-wise recursive equality. Token-wise correspondence
+(`TokEq`) is what the congruence assumes. The token-wise notion is `NEq`, with
+`NEq.nbisim` (`NEq ⊆ NBisim`) and `NBisim.not_tokenwise` (strict).
+
 **What the decidability literature already implies for the roadmap's caveat.**
 Bounding each level is not enough: EOS and NP-net reachability and boundedness
 are undecidable ✔. By Jančar 1995 ✔ bisimilarity is undecidable for unbounded
 P/T nets, and a P/T net is an object net with trivial token nets, so
 (my inference) nested bisimilarity is undecidable without a bound on the
 number of live token-net instances, matching the roadmap's warning. I did not
-find a result for "bounded depth *and* bounded instances per place". A
-bounded-instances system is finite-state, so ordinary partition refinement
-decides it (Layer 7); the roadmap's decidable fragment is that case.
+find a result for "bounded depth *and* bounded instances per place". A system
+with bounded depth, finitely many places, transitions and templates at every
+level, and a bound on the tokens per place at every level (token-net instances
+*and* black tokens) is finite-state, so ordinary partition refinement decides it
+(Layer 7); the roadmap's decidable fragment is that case. Bounding instances
+alone is not enough: one instance of a token net whose own P/T marking is
+unbounded already breaks finiteness.
 
 **Searched:** "bisimulation congruence nested Petri nets object nets
 elementary object systems bounded nesting depth"; Valk / Köhler-Bußmeier /
@@ -582,6 +639,13 @@ BCEHK/Leifer–Milner RPO route is the fallback. Warning for the worker: unlike
 6a, bounding depth does not bound state, so do not claim decidability without
 the instance bound.
 
+Scope as proved (after review run 41cee4cc): the congruence (`NBisim.congr`) is
+for the object-net variant in `Nesting.lean`, which deviates from
+Valk/Lomazova (no horizontal synchronisation, observable autonomous token
+steps, value semantics; see Layer 6b). `NBisim` is flattened bisimilarity, so
+the claim is "flattened bisimilarity is preserved by replacing token nets with
+bisimilar ones", not a token-wise recursive equality.
+
 ---
 
 ## For workers: cite-this, don't-rederive list
@@ -590,11 +654,15 @@ the instance bound.
   `iso ⇒ bisim ⇒ trace` or the `a.(b+c)` counterexample a result.
 - Layer 3: cite Aczel–Mendler, Rutten, Hasuo–Jacobs–Sokolova, Worrell,
   Hennessy–Milner; mention CSLib's mathlib-based HML theorem so a reader does
-  not think the proof of `hbisimilar_iff_forall_approx` is the first in Lean.
+  not think the proof of `hbisimilar_iff_forall_approx` (the ω-approximation
+  lemma) is the first in Lean.
   Cite Dorsch–Milius–Schröder as the graded-semantics unification.
-- Layer 6a: cite BCEHK 2008 (Thm 4.9) as the source theorem, plus
-  Bruni–Melgratti–Montanari–Sobociński 2013 and Baez–Master 2020. State the
-  difference (boundary-marking quantification, mechanization) plainly.
+- Layer 6a: cite BCEHK LMCS 2008 (Thm 4.9, and §7's remark) as the source
+  theorem, plus Bruni–Melgratti–Montanari–Sobociński 2013 and Baez–Master 2020.
+  Say it is the special case (strong, bidirectional open places, place-only
+  interfaces) and state the difference (boundary-marking quantification,
+  mechanization) plainly. Cite the LMCS 2008 paper, not the MSCS 2005
+  deterministic-processes paper.
 - Layer 6b: read Valk 1998, Lomazova 2001 and the Köhler-Bußmeier survey for
   definitions before fixing the Lean encoding; bigraph/RPO papers for the
   congruence method.

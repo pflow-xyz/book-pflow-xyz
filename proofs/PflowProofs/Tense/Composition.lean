@@ -10,10 +10,15 @@ Core Lean 4 only (no mathlib, no Std/Batteries).
 
 An *open net over a boundary `B`* (`ONet Λ B`) is a labelled P/T net whose place
 type is `B ⊕ X`: the boundary places `B`, which it shares with its environment,
-and its own internal places `X`.  This is the cospan `B → B ⊕ X ← …` with an
-injective boundary leg, written out as a concrete sum; a two-sided cospan
-`I → N ← J` is the case `B = I ⊕ J` (a component that does not touch part of the
-boundary simply has no arcs there).
+and its own internal places `X`.  There is one boundary, not two legs.
+
+Gluing `N₁ ⨾ₚ N₂` is **shared-place gluing along a common open boundary**: both
+components are over the same `B`, and the composite is again over all of `B`, so
+nothing becomes internal.  This is parallel composition with shared places, not
+cospan composition.  Cospan composition (`I → N ← J`, `J → M ← K` giving
+`I → M ∘ N ← K`, with `J` internal) is `OConf.seq` below: put both components on
+the boundary `(I ⊕ K) ⊕ J` (`OConf.lift`), glue, then close `J`
+(`OConf.closePart`).
 
 Gluing `N₁ ⨾ₚ N₂` along `B` takes the place set `B ⊕ (X₁ ⊕ X₂)` (the pushout of
 `B ⊕ X₁ ← B → B ⊕ X₂`, proved as `gluePlaces_pushout`) and the disjoint union of
@@ -48,7 +53,13 @@ pair, it is stable under the environment changing the boundary between any two
 steps.  That is the property gluing needs.  Results:
 
 * `OpenBisimilar.equivalence`, `OpenBisimilar.isOpenBisim` (greatest open bisimulation);
-* `OpenBisimilar.glue`: **open bisimilarity is a congruence for gluing**;
+* `OpenBisimilar.glue`: **open bisimilarity is a congruence for gluing** along
+  a common boundary;
+* `OpenBisimilar.closePart`: closing part of the boundary at a fixed marking
+  preserves open bisimilarity; `OpenBisimilar.lift`: so does putting a component
+  on a larger boundary; together, `OpenBisimilar.seq`: **open bisimilarity is a
+  congruence for cospan composition** (the middle boundary closed at any
+  marking);
 * `OpenBisimilar.bisimilar`: open bisimilarity implies `Bisimilar` of the closed
   configuration, under every boundary marking; so `OpenBisimilar.glue_bisimilar`
   gives plain bisimilarity of the glued, closed nets;
@@ -62,11 +73,32 @@ steps.  That is the property gluing needs.  Results:
   configurations (identity on the boundary) is preserved by gluing, closes to
   `Isomorphic`, and implies open bisimilarity.
 
-Related work (reproved here, not copied): open nets as cospans and their
-composition by pushout (Baldan, Corradini, Ehrig, Heckel, *Compositional
-semantics for open Petri nets based on deterministic processes*, MSCS 2005);
-congruence of bisimilarity for contexts that may act on shared resources is the
-usual reason for "open" or "context" bisimulations (Milner; Sangiorgi).
+## Related work (reproved here, not copied)
+
+`OpenBisimilar.glue` re-presents a **special case** of Baldan, Corradini,
+Ehrig, Heckel, König, *Bisimilarity and behaviour-preserving reconfigurations
+of open Petri nets*, LMCS 4(4:3), 2008 (arXiv:0809.4115), Thm 4.9: the
+**strong** firing case, for open places that are **both input and output**,
+**place-only** interfaces (no transition synchronisation), and no hiding of open
+places.  The differences, in detail:
+
+* BCEHK open places are input, output or both; here every boundary place is
+  both (the environment may set any boundary marking before any step).
+* BCEHK compose along an interface *net*, which may contain transitions; here the
+  interface is places only, and the glued net keeps all of `B` open.
+* BCEHK observe environment moves as labels `±s` and relate whole markings up to
+  a correspondence of open places; here the boundary marking is quantified and
+  the correspondence is the identity.  For bidirectional places with no hiding
+  these are interchangeable.
+* Thm 4.9 covers strong **and weak** firing bisimilarity; this file has no τ.
+
+BCEHK §7 remarks that the case without the input/output distinction and without
+synchronisation is the one covered by Milner and Leifer's bigraph encoding and
+by Sassone and Sobociński (*A congruence for Petri nets*, PNGT 2004); that is
+the closest match.  `OpenBisimilar.closePart` is the analogue, in the same
+restricted setting, of BCEHK's Prop. 5.1 (closing open places).  Congruence of
+bisimilarity for contexts that may act on shared resources is the usual reason
+for "open" or "context" bisimulations (Milner; Sangiorgi).
 -/
 
 namespace Pflow
@@ -361,7 +393,7 @@ theorem OConf.glue_ostep {c₁ c₂ : OConf Λ B} {mB : B → Nat} {a : Λ} {mB'
 
 /-! ## THE CONGRUENCE: open bisimilarity is preserved by gluing -/
 
-/-- **Open bisimilarity is a congruence for gluing.**
+/-- **Open bisimilarity is a congruence for gluing** along a common boundary.
 `c₁ ~ d₁` and `c₂ ~ d₂` (open) give `c₁ ⨾ₚ c₂ ~ d₁ ⨾ₚ d₂` (open). -/
 theorem OpenBisimilar.glue {c₁ d₁ c₂ d₂ : OConf Λ B}
     (h₁ : OpenBisimilar c₁ d₁) (h₂ : OpenBisimilar c₂ d₂) :
@@ -404,6 +436,225 @@ theorem OpenBisimilar.glue_bisimilar {c₁ d₁ c₂ d₂ : OConf Λ B}
     (h₁ : OpenBisimilar c₁ d₁) (h₂ : OpenBisimilar c₂ d₂) (mB : B → Nat) :
     Bisimilar ((c₁ ⨾ₚ c₂).close mB) ((d₁ ⨾ₚ d₂).close mB) :=
   (h₁.glue h₂).bisimilar mB
+
+/-! ## Closing part of the boundary, and cospan composition
+
+`OpenBisimilar.glue` keeps the whole of `B` open.  Cospan composition
+`I → N ← J`, `J → M ← K` makes the middle boundary `J` internal.  Two operations
+give it, and both preserve open bisimilarity:
+
+* `OConf.closePart`: for a boundary `B₁ ⊕ B₂`, move `B₂` into the internal places
+  at a fixed marking `m₂` (the analogue of closing open places, BCEHK LMCS 2008
+  Prop. 5.1, in the strong case with bidirectional places);
+* `OConf.lift`: put a component on a larger boundary along an embedding
+  `BEmb B B'`; the new boundary places carry no arcs of it.
+
+`OConf.seq` lifts `N` over `I ⊕ J` and `M` over `J ⊕ K` to the common boundary
+`(I ⊕ K) ⊕ J`, glues them, and closes `J` at a marking `mJ`.
+`OpenBisimilar.seq` is congruence for that composition.  The closed `J` starts at
+`mJ` and from then on only `N` and `M` move tokens on it. -/
+
+section CospanSeq
+
+variable {B' B₁ B₂ : Type}
+
+namespace Composition
+
+/-- Reassociate places `B₁ ⊕ (B₂ ⊕ X)` as `(B₁ ⊕ B₂) ⊕ X`. -/
+def closeAssoc {X : Type} : B₁ ⊕ (B₂ ⊕ X) → (B₁ ⊕ B₂) ⊕ X
+  | .inl b => .inl (.inl b)
+  | .inr (.inl b) => .inl (.inr b)
+  | .inr (.inr x) => .inr x
+
+end Composition
+
+/-- Close the `B₂` part of the boundary: its places become internal. -/
+@[reducible] def ONet.closePart (N : ONet Λ (B₁ ⊕ B₂)) : ONet Λ B₁ where
+  X := B₂ ⊕ N.X
+  T := N.T
+  pre := fun t p => N.pre t (closeAssoc p)
+  post := fun t p => N.post t (closeAssoc p)
+  label := N.label
+
+/-- Close the `B₂` part of the boundary of an open configuration at the marking
+`m₂`, which becomes part of the internal marking. -/
+def OConf.closePart (c : OConf Λ (B₁ ⊕ B₂)) (m₂ : B₂ → Nat) : OConf Λ B₁ :=
+  ⟨c.N.closePart, Sum.elim m₂ c.x⟩
+
+/-- The open steps of a partly closed configuration are the open steps of the
+original from the joined boundary marking. -/
+theorem OConf.closePart_ostep {c : OConf Λ (B₁ ⊕ B₂)} {m₂ : B₂ → Nat} {mB : B₁ → Nat}
+    {a : Λ} {mB' : B₁ → Nat} {e : OConf Λ B₁} :
+    (c.closePart m₂).OStep mB a mB' e ↔
+      ∃ m' c', c.OStep (Sum.elim mB m₂) a m' c' ∧
+        mB' = (fun b => m' (.inl b)) ∧ e = c'.closePart (fun b => m' (.inr b)) := by
+  constructor
+  · rintro ⟨t, he, hl, rfl, rfl⟩
+    refine ⟨_, _, ⟨t, ?_, hl, rfl, rfl⟩, rfl, ?_⟩
+    · intro p
+      rcases p with (b | b) | x
+      · exact he (.inl b)
+      · exact he (.inr (.inl b))
+      · exact he (.inr (.inr x))
+    · show (⟨_, _⟩ : OConf Λ B₁) = ⟨_, _⟩
+      congr 1; funext p; rcases p with b | x <;> rfl
+  · rintro ⟨m', c', ⟨t, he, hl, rfl, rfl⟩, rfl, rfl⟩
+    refine ⟨t, ?_, hl, rfl, ?_⟩
+    · intro p
+      rcases p with b | b | x
+      · exact he (.inl (.inl b))
+      · exact he (.inl (.inr b))
+      · exact he (.inr x)
+    · show (⟨_, _⟩ : OConf Λ B₁) = ⟨_, _⟩
+      congr 1; funext p; rcases p with b | x <;> rfl
+
+/-- **Closing part of the boundary preserves open bisimilarity.**  Open
+bisimilarity over `B₁ ⊕ B₂` gives open bisimilarity over `B₁` once `B₂` is closed
+at any marking `m₂`.  It works because matched open steps leave the *same*
+boundary marking, so the closed `B₂` part stays equal on both sides. -/
+theorem OpenBisimilar.closePart {c d : OConf Λ (B₁ ⊕ B₂)} (h : OpenBisimilar c d)
+    (m₂ : B₂ → Nat) : OpenBisimilar (c.closePart m₂) (d.closePart m₂) := by
+  obtain ⟨R, hR, r⟩ := h
+  refine ⟨fun e f => ∃ c d m₂, R c d ∧ e = c.closePart m₂ ∧ f = d.closePart m₂,
+    ?_, c, d, m₂, r, rfl, rfl⟩
+  rintro e f ⟨c, d, m₂, r, rfl, rfl⟩ mB
+  obtain ⟨fw, bw⟩ := hR c d r (Sum.elim mB m₂)
+  refine ⟨fun a mB' e' hs => ?_, fun a mB' f' hs => ?_⟩
+  · obtain ⟨m', c', hs', rfl, rfl⟩ := OConf.closePart_ostep.mp hs
+    obtain ⟨d', hd, r'⟩ := fw a m' c' hs'
+    exact ⟨_, OConf.closePart_ostep.mpr ⟨m', d', hd, rfl, rfl⟩, c', d', _, r', rfl, rfl⟩
+  · obtain ⟨m', d', hs', rfl, rfl⟩ := OConf.closePart_ostep.mp hs
+    obtain ⟨c', hc, r'⟩ := bw a m' d' hs'
+    exact ⟨_, OConf.closePart_ostep.mpr ⟨m', c', hc, rfl, rfl⟩, c', d', _, r', rfl, rfl⟩
+
+/-- Glue over `B₁ ⊕ B₂`, then close `B₂`: a congruence. -/
+theorem OpenBisimilar.compose {c₁ d₁ c₂ d₂ : OConf Λ (B₁ ⊕ B₂)}
+    (h₁ : OpenBisimilar c₁ d₁) (h₂ : OpenBisimilar c₂ d₂) (m₂ : B₂ → Nat) :
+    OpenBisimilar ((c₁ ⨾ₚ c₂).closePart m₂) ((d₁ ⨾ₚ d₂).closePart m₂) :=
+  (h₁.glue h₂).closePart m₂
+
+/-- An embedding of boundaries `B ↪ B'`, with its partial inverse `r` (which
+place of `B`, if any, a place of `B'` is). -/
+structure BEmb (B B' : Type) where
+  e : B → B'
+  r : B' → Option B
+  r_e : ∀ b, r (e b) = some b
+  e_r : ∀ b' b, r b' = some b → e b = b'
+
+namespace Composition
+
+/-- Arc weights of a component read on the larger boundary: `0` on the new places. -/
+def liftW {X : Type} (r : B' → Option B) (f : B ⊕ X → Nat) : B' ⊕ X → Nat
+  | .inl b' => (r b').elim 0 (fun b => f (.inl b))
+  | .inr x => f (.inr x)
+end Composition
+
+/-- Put an open net on the larger boundary `B'`; it has no arcs on the new places. -/
+@[reducible] def ONet.lift (ι : BEmb B B') (N : ONet Λ B) : ONet Λ B' where
+  X := N.X
+  T := N.T
+  pre := fun t => liftW ι.r (N.pre t)
+  post := fun t => liftW ι.r (N.post t)
+  label := N.label
+
+/-- Put an open configuration on the larger boundary `B'`. -/
+def OConf.lift (ι : BEmb B B') (c : OConf Λ B) : OConf Λ B' := ⟨c.N.lift ι, c.x⟩
+
+/-- Steps of a lifted configuration: the boundary marking is restricted along
+`ι.e`, and the places outside the image of `ι.e` keep their marking. -/
+theorem OConf.lift_ostep {ι : BEmb B B'} {c : OConf Λ B} {mB : B' → Nat} {a : Λ}
+    {mB' : B' → Nat} {e : OConf Λ B'} :
+    (c.lift ι).OStep mB a mB' e ↔
+      ∃ m' c', c.OStep (fun b => mB (ι.e b)) a m' c' ∧
+        mB' = (fun b' => (ι.r b').elim (mB b') m') ∧ e = c'.lift ι := by
+  constructor
+  · rintro ⟨t, he, hl, rfl, rfl⟩
+    refine ⟨_, _, ⟨t, ?_, hl, rfl, rfl⟩, ?_, rfl⟩
+    · intro p
+      rcases p with b | x
+      · have h := he (.inl (ι.e b))
+        change liftW ι.r (c.N.pre t) (.inl (ι.e b)) ≤ mB (ι.e b) at h
+        simp only [liftW, ι.r_e, Option.elim] at h
+        exact h
+      · exact he (.inr x)
+    · funext b'
+      show mB b' - liftW ι.r (c.N.pre t) (.inl b') + liftW ι.r (c.N.post t) (.inl b') = _
+      cases h : ι.r b' with
+      | none => simp [liftW, h]
+      | some b =>
+        have := ι.e_r b' b h
+        subst this
+        simp [liftW, h, LNet.fire]
+  · rintro ⟨m', c', ⟨t, he, hl, rfl, rfl⟩, rfl, rfl⟩
+    refine ⟨t, ?_, hl, ?_, rfl⟩
+    · intro p
+      rcases p with b' | x
+      · show liftW ι.r (c.N.pre t) (.inl b') ≤ mB b'
+        cases h : ι.r b' with
+        | none => simp [liftW, h]
+        | some b =>
+          have := ι.e_r b' b h
+          subst this
+          have := he (.inl b)
+          simpa [liftW, h] using this
+      · exact he (.inr x)
+    · funext b'
+      show _ = mB b' - liftW ι.r (c.N.pre t) (.inl b') + liftW ι.r (c.N.post t) (.inl b')
+      cases h : ι.r b' with
+      | none => simp [liftW, h]
+      | some b =>
+        have := ι.e_r b' b h
+        subst this
+        simp [liftW, h, LNet.fire]
+
+/-- **Widening the boundary preserves open bisimilarity.** -/
+theorem OpenBisimilar.lift (ι : BEmb B B') {c d : OConf Λ B} (h : OpenBisimilar c d) :
+    OpenBisimilar (c.lift ι) (d.lift ι) := by
+  obtain ⟨R, hR, r⟩ := h
+  refine ⟨fun e f => ∃ c d, R c d ∧ e = c.lift ι ∧ f = d.lift ι, ?_, c, d, r, rfl, rfl⟩
+  rintro e f ⟨c, d, r, rfl, rfl⟩ mB
+  obtain ⟨fw, bw⟩ := hR c d r (fun b => mB (ι.e b))
+  refine ⟨fun a mB' e' hs => ?_, fun a mB' f' hs => ?_⟩
+  · obtain ⟨m', c', hs', rfl, rfl⟩ := OConf.lift_ostep.mp hs
+    obtain ⟨d', hd, r'⟩ := fw a m' c' hs'
+    exact ⟨_, OConf.lift_ostep.mpr ⟨m', d', hd, rfl, rfl⟩, c', d', r', rfl, rfl⟩
+  · obtain ⟨m', d', hs', rfl, rfl⟩ := OConf.lift_ostep.mp hs
+    obtain ⟨c', hc, r'⟩ := bw a m' d' hs'
+    exact ⟨_, OConf.lift_ostep.mpr ⟨m', c', hc, rfl, rfl⟩, c', d', r', rfl, rfl⟩
+
+variable {I J K : Type}
+
+/-- `I ⊕ J` into `(I ⊕ K) ⊕ J`. -/
+def BEmb.left : BEmb (I ⊕ J) ((I ⊕ K) ⊕ J) where
+  e := fun | .inl i => .inl (.inl i) | .inr j => .inr j
+  r := fun | .inl (.inl i) => some (.inl i) | .inl (.inr _) => none | .inr j => some (.inr j)
+  r_e := fun b => by rcases b with i | j <;> rfl
+  e_r := fun b' b h => by
+    rcases b' with (i | k) | j <;> simp at h <;> subst h <;> rfl
+
+/-- `J ⊕ K` into `(I ⊕ K) ⊕ J`. -/
+def BEmb.right : BEmb (J ⊕ K) ((I ⊕ K) ⊕ J) where
+  e := fun | .inl j => .inr j | .inr k => .inl (.inr k)
+  r := fun | .inl (.inl _) => none | .inl (.inr k) => some (.inr k) | .inr j => some (.inl j)
+  r_e := fun b => by rcases b with j | k <;> rfl
+  e_r := fun b' b h => by
+    rcases b' with (i | k) | j <;> simp at h <;> subst h <;> rfl
+
+/-- **Cospan composition.**  `c₁ : I → J` and `c₂ : J → K` give `I → K`: both are
+put on the boundary `(I ⊕ K) ⊕ J`, glued, and `J` is closed at the marking `mJ`. -/
+def OConf.seq (c₁ : OConf Λ (I ⊕ J)) (c₂ : OConf Λ (J ⊕ K)) (mJ : J → Nat) :
+    OConf Λ (I ⊕ K) :=
+  ((c₁.lift BEmb.left) ⨾ₚ (c₂.lift (BEmb.right (I := I)))).closePart mJ
+
+/-- **Open bisimilarity is a congruence for cospan composition**: open-bisimilar
+`c₁ ~ d₁` over `I ⊕ J` and `c₂ ~ d₂` over `J ⊕ K` compose, with the middle
+boundary `J` closed at any marking `mJ`, to open-bisimilar nets over `I ⊕ K`. -/
+theorem OpenBisimilar.seq {c₁ d₁ : OConf Λ (I ⊕ J)} {c₂ d₂ : OConf Λ (J ⊕ K)}
+    (h₁ : OpenBisimilar c₁ d₁) (h₂ : OpenBisimilar c₂ d₂) (mJ : J → Nat) :
+    OpenBisimilar (c₁.seq c₂ mJ) (d₁.seq d₂ mJ) :=
+  ((h₁.lift BEmb.left).glue (h₂.lift BEmb.right)).closePart mJ
+
+end CospanSeq
 
 /-! ## Relation to `InvariantLift.glue` -/
 
