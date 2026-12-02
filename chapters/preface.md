@@ -43,7 +43,7 @@ To play and compose, start by playing: open [beatscript.app](https://beatscript.
 2. When you want to see text become a net, Chapter 1 as far as its first net, the traffic light, and then the one section of Chapter 4 that starts from it, [One Tree, Several Spellings](ch04-token-language.md#one-tree-several-spellings), which needs nothing before it in that chapter.
 3. [Chapter 15: Identity — What a Content ID Names](ch15-identity-content-ids.md), only at [How BeatScript Names a Program](ch15-identity-content-ids.md#how-beatscript-names-a-program) and [What the Name Does Not Promise](ch15-identity-content-ids.md#what-the-name-does-not-promise); the section on how pflow seals a model can be skipped.
 4. Optionally [Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md), the grammar from which BeatScript's views are generated; its opening, [The Cut](ch22-grammar-syntax-graph-cut.md#the-cut) and the closing paragraphs are for a player, and the sections between them are for a reader who wants to re-run the numbers.
-5. Optionally Chapter 23, the process that builds the software, only at [Where the Gates Stop](ch23-the-factory.md#where-the-gates-stop), on how nothing stands between an idea and hearing it; and the Epilogue, Chapter 24, on what the abstraction sits on.
+5. Optionally Chapter 23, the process that builds the software, only at [Where the Gates Stop](ch23-the-factory.md#where-the-gates-stop), on how nothing stands between an idea and hearing it; and the Epilogue, Chapter 25, on what the abstraction sits on.
 
 The section "What This Book Claims, and What It Does Not", below, is written for the modeling and mathematics readers, and this track does not need it.
 
@@ -58,7 +58,8 @@ For the foundations alone, read Appendix E for the mathematics of gluing, then C
 | V Building with pflow | 17-20 | The visual editor; from a description to a checked model; the go-pflow library; the parity tests that hold implementations to one golden output, two at first and thirty-nine by the end |
 | VI A Second Language on the Same Nets | 21-22 | BeatScript; the grammar from which its views are generated |
 | VII The Factory | 23 | How the software is built, as its author describes it |
-| Epilogue | 24 | What the abstraction sits on |
+| VIII What Is Proved | 24 | One equality per tense: traces for the past, isomorphism for the present, bisimilarity for the future, with the Lean theorems behind each |
+| Epilogue | 25 | What the abstraction sits on |
 | Appendices | A-E | Solver parameters; the token-language grammar; the model format; this glossary; categorical foundations |
 
 The quickest start for the first reader is pflow.xyz: draw a system and press play, or describe it to an AI assistant that is connected to pflow.xyz ([Chapter 18](ch18-code-generation.md)). For the second it is beatscript.app: paste the five-line program of [Chapter 21: BeatScript — A Language on the Same Nets](ch21-beatscript-language-on-nets.md) into the editor, press play, and change a step. A sketch that goes nowhere is a fine result.

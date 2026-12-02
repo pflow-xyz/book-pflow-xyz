@@ -354,9 +354,30 @@ Sections:
 
 ---
 
+## Part VIII: What Is Proved
+
+### Chapter 24: Past, Present, Future — One Equality per Tense
+
+**Learning objective**: Tell apart the three ways two running models can be the same (same runs so far, same net up to renaming, same behaviour from here on), name the theorem behind each and its hypotheses, and say what a trace comparison between two implementations can and cannot establish.
+
+Sections:
+- Tropical Past, Predicate Future
+- The Past: Same Runs
+- The Present: Same Net, Renamed
+- The Future: Same Behaviour
+- Iso, Then Bisimilarity, Then Traces
+- The Zipper: Where the Present Sits
+- Grades: What the Past Cost
+- Quantities, Briefly
+- The Future Under Composition
+- The Spec and the Backend
+- Where It Stops
+
+---
+
 ## Epilogue
 
-### Chapter 24: What the Abstraction Sits On
+### Chapter 25: What the Abstraction Sits On
 
 **Learning objective**: Say what pflow and BeatScript stand on in common (structure that cannot be otherwise, a text and a net, a computed name) and how far each check of it reaches.
 

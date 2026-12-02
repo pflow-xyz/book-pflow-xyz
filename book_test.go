@@ -44,6 +44,13 @@ func TestChapterExists(t *testing.T) {
 	if chapterExists("ch13-exponential-weights") {
 		t.Error("ch13-exponential-weights should not exist")
 	}
+	// The Epilogue moved from 24 to 25 when the tense chapter took 24; its old URL redirects.
+	if !chapterExists("ch25-epilogue") {
+		t.Error("ch25-epilogue should exist")
+	}
+	if chapterExists("ch24-epilogue") {
+		t.Error("ch24-epilogue should not exist (moved to ch25)")
+	}
 }
 
 // A retired chapter URL must land on a page the sitemap lists, so a

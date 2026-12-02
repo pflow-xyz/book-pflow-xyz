@@ -36,7 +36,11 @@ Content draws from sibling projects in this workspace:
 **Editorial rule (2026-08-23):** the book serves the Metamodel narrative
 (model is a value; four primitives; declare then derive). Mathematical
 connections that do not serve it are cut rather than kept for their own
-sake — the comonad/coKleisli and tense-logic material went this way. ZK is
+sake — the comonad/coKleisli material went this way and stays cut. The
+tense-logic material, cut on the same date, is reinstated as its own chapter
+(Chapter 24, *Past, Present, Future — One Equality per Tense*, in Part VIII
+*What Is Proved*; Matt, 2026-12-02), because its equalities are now Lean
+theorems in `proofs/PflowProofs/Tense/` that serve the Metamodel claim. ZK is
 presented as a derived artifact, not a headline.
 
 **Refocus (2026-12):** the book now serves two products on one foundation —

@@ -42,7 +42,7 @@ The book now serves two products on one foundation. **pflow**, for people who wa
 | E | Categorical Foundations | trim + extend | 3,989 → 5,902 | Receives the composition-views evidence; adds the shapes BeatScript shares; two unchecked sections cut |
 | – | Exponential Weights and Scoring Systems (old 15) | retired | 2,235 → 0 | Merged into Chapter 13; `/ch15-exponential-weights.html` redirects there |
 
-Chapters 1 to 20 keep their numbers and file names. The Epilogue moved from 21 to 24 and Chapter 15's slot was reused; both URLs redirect (`redirects.json`, with the two tests that pinned file names updated). The appendices are unnumbered suffix chapters, which fixes a sidebar that numbered them 22 to 26 while the text said A to E.
+Chapters 1 to 20 keep their numbers and file names. The Epilogue moved from 21 to 24 and Chapter 15's slot was reused; both URLs redirect (`redirects.json`, with the two tests that pinned file names updated). (Later, 2026-12-02: the Epilogue moved again, to 25, when a new Chapter 24 on the tense equalities took Part VIII; `/ch24-epilogue.html` and the older Epilogue URLs redirect to `/ch25-epilogue.html`.) The appendices are unnumbered suffix chapters, which fixes a sidebar that numbered them 22 to 26 while the text said A to E.
 
 **Keep**: the technical bodies of Chapters 1 to 10, Chapter 16, Chapter 20, Appendices A and D; the Preface's section on what the book claims and does not.
 **Cut or merged**: the old Chapter 15 (into 13); the schema.org and ActivityPub detour in Chapter 16; the Analysis Functor and Lenses sections of Appendix E (unchecked readings); about 1,000 words of solver internals from Chapter 3 (into Appendix A); the sections of Chapter 14 that rested on a retired private repository.

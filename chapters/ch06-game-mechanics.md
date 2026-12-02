@@ -80,7 +80,7 @@ When O plays at position (0,2):
 
 The history layer doesn't change the game mechanics — it adds information without altering what moves are legal. But it enables win detection, which needs to know not just that a cell is occupied, but *which player* occupies it.
 
-The history places are **write-once**: no move transition takes a token back, and only the pattern collectors of the next section consume one. That lets us read the net in three tenses. The history places are its past, monotone and accumulating facts that a pattern collector can AND together without replaying the moves. The board and turn places are its present, the marking the next step is about. The move transitions and their enabling conditions are its future, recomputed from the marking on every step and stored nowhere. This is a way of reading, not a theorem here; [Appendix E](appendix-e-categorical-foundations.md#tropical-past-predicate-future) states the split formally.
+The history places are **write-once**: no move transition takes a token back, and only the pattern collectors of the next section consume one. That lets us read the net in three tenses. The history places are its past, monotone and accumulating facts that a pattern collector can AND together without replaying the moves. The board and turn places are its present, the marking the next step is about. The move transitions and their enabling conditions are its future, recomputed from the marking on every step and stored nowhere. This is a way of reading, not a theorem here; [Chapter 24: Past, Present, Future — One Equality per Tense](ch24-one-equality-per-tense.md#tropical-past-predicate-future) states the split formally and gives each tense its equality.
 
 ### The Full Place Set
 

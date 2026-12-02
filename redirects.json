@@ -5,7 +5,8 @@
   "/ch16-code-generation.html": "/ch18-code-generation.html",
   "/ch17-go-pflow-library.html": "/ch19-go-pflow-library.html",
   "/ch18-dual-implementation.html": "/ch20-dual-implementation.html",
-  "/ch19-epilogue.html": "/ch24-epilogue.html",
+  "/ch19-epilogue.html": "/ch25-epilogue.html",
   "/ch15-exponential-weights.html": "/ch13-topology-driven-verification.html",
-  "/ch21-epilogue.html": "/ch24-epilogue.html"
+  "/ch21-epilogue.html": "/ch25-epilogue.html",
+  "/ch24-epilogue.html": "/ch25-epilogue.html"
 }
