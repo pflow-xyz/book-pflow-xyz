@@ -22,7 +22,7 @@ The merge captain keeps the status column current as layers land.
 well: a reader runs `lake build` and the claims check, and no claimed theorem
 carries an undocumented `sorry`. (The brief named a `PflowQTT.lean` holding
 Atkey's QTT over the tropical semiring. No such file exists on any host or
-branch we can reach (checked 2026-12-01), so layer 1 starts from scratch here.)
+branch we can reach (checked 2026-12-01), so layer 1 starts from scratch here, as a minimal reconstruction in `Tense/Net.lean`.)
 
 **Lineage.** The word *bisimulation* in this project goes back to Matt's talk
 that won 1st place at the Factom hackathon (June 2018,
@@ -47,19 +47,22 @@ Ordering: iso ⇒ bisim ⇒ trace, and neither converse holds.
 
 | # | Layer | Module | Status | Branch / commit |
 |---|---|---|---|---|
-| 1 | Core semantics | `Tense/Net.lean` (+ `Tense/Tropical.lean`) | **in progress**: the parts layer 2 needs are being written on its branch | `feat/tense-equalities` |
-| 2 | The three equalities | `Tense/Equalities.lean` | **in progress** (run 17cb00be) | `feat/tense-equalities` |
+| 1 | Core semantics | `Tense/Net.lean` (+ `Tense/Tropical.lean`) | **partial** (2026-12-01): labelled P/T nets, ℕ markings, enabling/firing, `Conf.Step`, inductive `Trace`, bridge `LNet.toNet` to InvariantLift's `Net`; the tropical summary is relational (`tprod`, `IsTropSup`). **Open:** a tropical semiring type and the past summary as a semiring homomorphism | `feat/tense-equalities` @ c8fd843 |
+| 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
 | 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | next (priority 1) | `feat/tense-canonicity` |
-| 6 | Composition (KEY) | `Tense/Composition.lean` | next (priority 2) | `feat/tense-composition` |
-| 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 3) | — |
-| 4 | Zipper as a type | `Tense/Zipper.lean` | planned (priority 4) | — |
-| 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 5) | — |
+| 6a | Gluing (KEY) | `Tense/Composition.lean` | next (priority 2) | `feat/tense-composition` |
+| 6b | Nesting (KEY) | `Tense/Nesting.lean` | planned (priority 3) | `feat/tense-nesting` |
+| 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
+| 4 | Zipper as a type | `Tense/Zipper.lean` | planned (priority 5) | — |
+| 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
 | 5 | Quantities | `Tense/Graded.lean` | deferred (hardest) | — |
 
-Priority: **3 and 6 next** (3 turns the thesis into a theorem, and 6 is what
-the ontology rests on), then 7, 4, 8, 5. Layers 3 and 6 run in parallel
-because they touch separate modules. Each imports `Net` and `Equalities` and
-nothing from the other.
+Priority: **3, then 6a, then 6b**, then 7, 4, 8, 5. Layer 3 turns the thesis
+into a theorem. 6a and 6b are what the ontology rests on: 6a its
+snap-together views, 6b its net of nets. Layers 3 and 6a may run in parallel
+because they touch separate modules (each imports `Net` and `Equalities`
+and nothing from the other). 6b gets its own worker after 6a, since nested
+bisimulation builds on 6a's congruence argument.
 
 ## Layers
 
@@ -81,7 +84,7 @@ concatenation) to the tropical semiring.
 - Theorems: `fire_enabled_nonneg`, `summary_append` (homomorphism),
   `summary_union` (⊕ on trace sets).
 
-### 2. The three equalities (run 17cb00be, in progress)
+### 2. The three equalities (done 2026-12-01, run 17cb00be)
 
 - **Past:** `TraceEq (N₁,m₁) (N₂,m₂)`: same set of finite firing sequences
   (an inductive `Run`).
@@ -144,16 +147,45 @@ bisimulation, where matched steps must agree on grade. Optionally a rate /
 ODE semantics (continuous relaxation), linking to go-pflow's ODE solver. Needs
 layers 3 and 4 first.
 
-### 6. Composition (KEY)
+### 6. Composition (KEY), split into two layers (Matt, 2026-12-01)
 
-Open nets as cospans `A → N ← B` of place sets; composition is the pushout
-along the shared boundary (`glue` in `InvariantLift.lean` is the
-place-gluing construction already in core Lean). Theorem:
-**bisimilarity is a congruence for composition**: `N₁ ~ N₁'` and `N₂ ~ N₂'`
+#### 6a. Gluing
+
+Open nets as cospans `A → N ← B` of place sets; composition glues them along
+the shared boundary places (the pushout; `glue` in `InvariantLift.lean` is
+the place-gluing construction already in core Lean). Theorem:
+**bisimilarity is a congruence for gluing**: `N₁ ~ N₁'` and `N₂ ~ N₂'`
 give `N₁ ;ₚ N₂ ~ N₁' ;ₚ N₂'`, for a boundary-respecting bisimulation (the
-boundary's interaction steps are observable). The ontology's net-of-nets and
-the snap-together views in pflow bundles rest on this. Relates to
-`LEAN-ROADMAP.md` L4–L6 (what survives gluing) and L16 (glue is the pushout).
+boundary's interaction steps are observable). The snap-together views in
+pflow bundles rest on this. Relates to `LEAN-ROADMAP.md` L4–L6 (what
+survives gluing) and L16 (glue is the pushout).
+
+#### 6b. Nesting
+
+Nets within nets (Valk's object nets): a token is itself a net, so a place
+holds whole models. This is the ontology's *net of nets*, where each node is
+a runnable net. Steps are the system net's own firings, the token nets'
+autonomous firings, and synchronised firings of both.
+
+- **Nested bisimulation:** a recursive coinductive equality. Two nested
+  states are related when their system-level markings match step for step
+  *and* the token nets in corresponding places are themselves nested-bisimilar.
+- **Theorem:** nested bisimulation is a congruence for nesting. Replacing a
+  token net by a nested-bisimilar one leaves the whole system
+  nested-bisimilar.
+- **Scope:** bounded nesting depth (an index `d` with depth-0 tokens being
+  plain black tokens), so the relation is defined by recursion on `d` over a
+  coinductive core at each level and stays decidable under layer 7's
+  finite-state conditions.
+- **Decidability is fragile here, even when each level is bounded.**
+  Bounding every level's net is not the same as bounding the whole system.
+  Token nets can be created, copied and moved, so the number of live
+  instances, and with it the global state space, can grow without limit,
+  and for nested nets in general reachability and related questions are
+  undecidable. The decidable fragment has to bound depth *and* the number of
+  token-net instances per place (or the total state), and the Lean statement
+  must say exactly which bound it assumes.
+- Needs 6a's congruence argument; its worker starts after 6a lands.
 
 ### 7. Codegen correctness
 
@@ -163,7 +195,7 @@ bisimulation) and P-invariants. **Bounded-net soundness:** on a net with a
 finite reachable set, a finite check (partition refinement over the
 reachability graph) decides bisimilarity. So the codegen oracle (pflow-rs
 Solidity / Solana / CosmWasm backends) can be *exact* on bounded nets instead
-of approximate. Needs layers 2, 3 and 6.
+of approximate. Needs layers 2, 3 and 6a (and 6b for nested backends).
 
 ### 8. Identity
 
