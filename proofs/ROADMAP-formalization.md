@@ -79,9 +79,9 @@ before it goes into the book.
 | 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`. **Open:** L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
 | 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + instances per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
 | 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
-| 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation in progress** (run 04316cb4): PflowQTT rebuilt from scratch; the zipper laws come after | `feat/tense-qtt` |
+| 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation done** 2026-12-01 (run 04316cb4), no `sorry` (key theorems use only propext, Quot.sound): `Ty.mark` primitive, `Has.subst`, `Has.preserve`, `Has.weaken`, `future_erases`, `no_use_counting`, `past_grade`, `past_sound`, `past_complete`, `Zip.focus_step`, `Zip.step_typed`. **Open:** dependent QTT and Atkey's QCwF semantics; a standalone `Zipper.lean` with the coinductive right context (layer 3's Z) | `feat/tense-qtt` @ 6d87c15 |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
-| 5 | Quantities | `Tense/Graded.lean` | deferred (hardest) | — |
+| 5 | Quantities | `Tense/Graded.lean` | deferred (hardest); Atkey's side conditions for `Trop` now **proved** in `PflowQTT.lean` | — |
 
 Priority: **3, then 6a, then 6b**, then 7, 4, 8, 5. Layer 3 turns the thesis
 into a theorem. 6a and 6b are what the ontology rests on: 6a its
@@ -178,7 +178,7 @@ Petri nets.
 
 ### 4. Zipper as a type
 
-**Foundation: `PflowQTT.lean`, rebuilt (2026-12-01).** Atkey's Quantitative
+**Foundation: `PflowQTT.lean`, rebuilt (2026-12-01): done.** Atkey's Quantitative
 Type Theory instantiated with the tropical (max-plus) semiring, reusing
 `Tense.Tropical`'s `Trop` as the grade semiring:
 
@@ -197,6 +197,27 @@ context algebra and grade-0 weakening, a fragment with `fire` on the
 `Marking` type, and a theorem linking a well-typed past term to a firing
 sequence whose tropical summary its grade bounds.
 
+**As proved (2026-12-01, `Tense/PflowQTT.lean`).** The simply typed fragment
+of Atkey's QTT graded by `Trop`: usage modes (erased or present), grade
+vectors on de Bruijn contexts, `Ty.mark` as a primitive type,
+`fire t : (x :^{fin (w t)} mark) → mark`, `observe o : (x :^0 mark) → obs`,
+and `alt` for choice. **Grades:** both of Atkey's side conditions hold for
+`Trop`: it is zero-sum-free (`grade_add_eq_zero`) and has no zero divisors
+(`grade_mul_eq_zero`). `no_use_counting` proves the idempotence consequence:
+any φ with φ(m+n) = φ m ⊞ φ n is constant from 1 on, so ⊞ bounds peak use and
+cannot count it. The history total is counted by ⊠ (`history_counts`). A grade
+is therefore a **cost bound, not a linearity certificate**; token
+conservation comes from `LNet.fire`. **Metatheory:** grade-exact
+substitution (`Has.subst`), weakening at grade 0, contraction as a corollary,
+and subject reduction with exact grades (`Has.preserve`). The future uses no
+resources (`future_erases`). **Nets:** a past term's grade vector is exactly
+the tropical summary of its histories (`past_grade`); every run of it is a
+firing sequence and a `Trace`, bounded by that grade (`past_sound`); and every
+history is a well-typed past term (`past_complete`). **Zipper:** moving the
+hole forward is firing (`Zip.focus_step`, an iff), and the grade multiplies
+by the transition's weight (`Zip.step_typed`). **Scope:** non-dependent; no
+QCwF semantics; no graded bisimulation (that is layer 5).
+
 The left context is inductive (the fired prefix), the hole is a primitive
 marking, and the right context is coinductive (the behaviour from layer 3's
 final coalgebra). `plug` and `focus` come with the law that **moving the hole
@@ -211,7 +232,10 @@ parked); this layer states the zipper laws, not the comonad.
 QTT grades in the tropical semiring, tied to token counts. Weighted / graded
 bisimulation, where matched steps must agree on grade. Optionally a rate /
 ODE semantics (continuous relaxation), linking to go-pflow's ODE solver. Needs
-layers 3 and 4 first.
+layers 3 and 4 first. Already in hand: Atkey's side conditions for `Trop`
+are proved, not recalled (`grade_add_eq_zero`, `grade_mul_eq_zero` in
+`PflowQTT.lean`), and `no_use_counting` settles that grades bound cost rather
+than count tokens.
 
 ### 6. Composition (KEY), split into two layers (Matt, 2026-12-01)
 
