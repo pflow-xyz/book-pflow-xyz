@@ -378,9 +378,80 @@ refocus changed until the refocus is settled.
 | Target (refocus layout) | Revision | Cites | Extra gate |
 |---|---|---|---|
 | Ch 15, *Identity: What a Content ID Names* | CIDs name **iso classes**: two models share a CID exactly when they are isomorphic | layer 8 (`canon N = canon N' ↔ NetIso N N'`), layer 2 `Isomorphic`, layer 3 `isomorphic_iff_relabel` | layer 8 |
-| Appendix E, *Tropical Past, Predicate Future* (the book's tense material; there is no tense chapter) | Rebuild around **one equality per tense** (past = trace equivalence, present = iso, future = bisimilarity, iso ⇒ bisim ⇒ trace, neither converse) with the rebuilt PflowQTT (marking as a primitive type, observers at grade 0, the grade as a cost bound) | layers 2, 3 (`canonical_equalities`), 4 (`PflowQTT.lean`) | Matt's call against the book's 2026-08-23 editorial rule, which cut the tense-logic material (`CLAUDE.md`). The refocus already reintroduced this section; whether it becomes a chapter is his decision |
-| ZK chapters 12–14 (refocus: Ch 12 *A Firing, Proved*) and Ch 20 *Dual Implementation and Verification* | Add **Lean as the fourth witness**, the one that checks that the others check the right thing | layers 2, 3, 6a; 7 for backends | The phrase "three witnesses" appears in neither the book nor the blog. Matt to confirm which three are meant (candidates: the Go engine, the JS engine and the ZK proof; or `pflow verify`, the golden trace and ZK) |
+| **New chapter: Tense** (Matt 2026-12-02: its own chapter, not a section of Appendix E; plan below) | Rebuild around **one equality per tense** (past = trace equivalence, present = iso, future = bisimilarity, iso ⇒ bisim ⇒ trace, neither converse) with the rebuilt PflowQTT (marking as a primitive type, observers at grade 0, the grade as a cost bound) | layers 1, 2, 3 (`canonical_equalities`), 4 (`PflowQTT.lean`) | the zipper section waits on layer 4 in full; the codegen sentence waits on layer 7 |
+| Ch 20 *Dual Implementation and Verification* (ecosystem view), Ch 24 epilogue ("Where the Same Primitives Already Run"), ZK chapters 12–14 | Name **three witnesses and a fourth** (Matt 2026-12-02: "ZK is 4th"; Lean is already one of the three, not a fourth). Proposed wording below | layers 2, 3, 6a; 7 for the oracle's exactness | **taste item for Matt**, see below |
 | Composition (refocus: Ch 19 *composition and refusals*, Appendix E's composition-views evidence, Ch 4) | **Congruence for gluing and nesting**, and the decidability boundary: bisimilarity is undecidable for unbounded P/T nets (Jančar 1995), exact on bounded nets; for nesting, bounded depth alone is not finite-state | 6a `OpenBisimilar.glue`, `bisimilar_not_congruence`; 6b `NBisim.congr`, `depth_bounded_not_finiteReach`; 2 `IsBisim.restrict_reach` | layer 7 for "exact on bounded nets" as a decision procedure (today it is a finite-witness lemma); cite 6a as a mechanised re-presentation of Baldan et al. 2008 (`PRIOR-WORK.md`) |
+
+#### Taste item: three witnesses and a fourth (proposed, for Matt to confirm)
+
+Neither `main` nor `refocus-2026-12` has a passage that names "three
+witnesses" (searched 2026-12-02). The nearest are Ch 20's ecosystem view,
+which lists ODE simulation and "Lean / gnark — Kernel-checked theorems, ZK
+circuits" on one line, Ch 24's table row *Formal proof*, and the blog post
+*Earned Compression* on three formalisms (ODE, max-plus, finite field). Layer 9
+would add one short passage to Ch 20, after "The Ecosystem View", and split
+the "Lean / gnark" line in the diagram into two lines. The proposed order:
+
+1. **Lean**: the kernel checks the net's claims, meaning its invariants and the
+   equalities that say when two models are the same.
+2. **ODE simulation**: integrating the net's rates checks its quantitative
+   behaviour.
+3. **The conformance oracle**: running a generated backend beside the net and
+   comparing their traces checks that the backend does what the net does. On
+   bounded nets the comparison is exact (layer 7).
+4. **ZK, the fourth**: a proof of a different kind. It checks nothing about the
+   model. It proves, to someone who cannot see the marking, that a particular
+   firing was one the model allows.
+
+Proposed text:
+
+> Three witnesses check that a model means what it says, and a fourth proves
+> that it ran. Lean checks the net's claims in a proof kernel: its invariants,
+> and the equalities that say when two models are the same. ODE simulation
+> checks its quantitative behaviour by integrating its rates. The conformance
+> oracle checks that a generated backend does what the net does, by running
+> both and comparing what they do. The fourth witness, a zero-knowledge proof,
+> is of another kind. It does not check the model. It proves, to someone who
+> cannot see the marking, that a particular firing was one the model allows.
+
+"Comparing what they do" becomes "exactly, on bounded nets" once layer 7
+lands. Until then the oracle's bounded trace checks approximate bisimilarity
+and do not establish it (`traceEq_not_bisimilar`).
+
+#### Plan: the Tense chapter (Matt 2026-12-02: its own chapter)
+
+- **Number and place (proposed):** a new **Chapter 24**, *Past, Present,
+  Future: One Equality per Tense*, in a new **Part VIII, What Is Proved**,
+  before the Epilogue. The Epilogue moves from 24 to 25 with a redirect, the
+  same mechanism the refocus used to move it from 21 to 24. Only one chapter is
+  renumbered. The alternative is to place it beside Ch 15 *Identity* in Part
+  IV, since iso is the present tense's equality. That renumbers Ch 16–24, about
+  100 references; the refocus already raised that cost in its question 2.
+- **What moves out of Appendix E:** the section *Tropical Past, Predicate
+  Future* moves to the chapter whole, including its table and the three
+  paragraphs on the past, the future and the present. Appendix E keeps a
+  two-line pointer to it. The "In tense terms" paragraph in *Where the Free
+  Structure Stops* stays, because `CLAUDE.md` makes that section the canonical
+  statement of the boundary, and it gains a link to the chapter. The glossary
+  entry *Tropical past, predicate future* is repointed, and Appendix E's
+  reference to "the Metamodel reading (Chapter 24)" becomes Chapter 25.
+- **Chapter outline:** start from the three data kinds of the Appendix E table.
+  Then give each tense its equality: past = trace equivalence (`TraceEq`, and
+  the tropical summary as a homomorphism, `sigma_union` and `sigma_cat`);
+  present = iso (`Isomorphic`, `isomorphic_iff_relabel`); future = bisimilarity
+  (`Bisimilar`, and `canonical_equalities` through the final coalgebra, under
+  image-finiteness). Then cover the chain iso ⇒ bisim ⇒ trace and the a.(b+c)
+  counterexample. Then the zipper and PflowQTT: the marking as a primitive
+  type, observers at grade 0, and `no_use_counting` (the grade is a cost bound,
+  not a linearity certificate). Then a cross-reference to the composition
+  results (6a, 6b), and the slogan with its codegen half once layer 7 lands.
+- **Editorial rule:** `CLAUDE.md`'s 2026-08-23 rule says the tense-logic
+  material was cut. Matt's decision reverses that for tense; the comonad and
+  coKleisli material stays cut. The rule's sentence is amended in the same
+  landing as the chapter.
+- **Coordination:** the chapter is written on top of `refocus-2026-12`, or on
+  `main` after the refocus merges, never against the old layout. Gates are
+  unchanged: refocus settled, and the theorems it cites on `main`.
 
 Rules for the worker: cite theorems by name and file at a pinned commit;
 state each result as strongly as the Lean does and no stronger; label known
