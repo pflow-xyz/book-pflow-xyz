@@ -82,7 +82,7 @@ before it goes into the book.
 | 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation done** 2026-12-01 (run 04316cb4), no `sorry` (key theorems use only propext, Quot.sound): `Ty.mark` primitive, `Has.subst`, `Has.preserve`, `Has.weaken`, `future_erases`, `no_use_counting`, `past_grade`, `past_sound`, `past_complete`, `Zip.focus_step`, `Zip.step_typed`. **Open:** dependent QTT and Atkey's QCwF semantics; a standalone `Zipper.lean` with the coinductive right context (layer 3's Z) | `feat/tense-qtt` @ 6d87c15 |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
 | 5 | Quantities | `Tense/Graded.lean` | deferred (hardest); Atkey's side conditions for `Trop` now **proved** in `PflowQTT.lean` | — |
-| 9 | Book revision | chapters (on top of `refocus-2026-12`) | **gated**: needs layers 3, 6a, 6b **on main** (staged 36466f10) and `refocus-2026-12` settled; ch15's CID claim also needs layer 8 | `feat/book-revision` (later) |
+| 9 | Book revision | chapters (on top of `refocus-2026-12`) | **gated**: layers 1–3, 6a, 6b and the layer 4 foundation are **on main** since 2026-12-01 (`1cdb981`); still waits on `refocus-2026-12` being settled; ch15's CID claim also needs layer 8 | `feat/book-revision` (later) |
 
 Priority: **3, then 6a, then 6b**, then 7, 4, 8, 5, and **9 last** (the book revision, gated on 3, 6a and 6b landing). Layer 3 turns the thesis
 into a theorem. 6a and 6b are what the ontology rests on: 6a its
