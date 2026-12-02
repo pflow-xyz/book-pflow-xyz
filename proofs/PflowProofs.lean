@@ -4,3 +4,4 @@ import PflowProofs.Tense.Equalities
 import PflowProofs.Tense.Counterexample
 import PflowProofs.Tense.Tropical
 import PflowProofs.Tense.Canonicity
+import PflowProofs.Tense.Composition
