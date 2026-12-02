@@ -63,7 +63,7 @@ before it goes into the book.
 | 3 | **KNOWN** in general; nets-specific packaging **PARTIAL** | Aczel–Mendler, Rutten, Hasuo–Jacobs–Sokolova, Worrell. CSLib (mathlib-based) already has Hennessy–Milner in Lean; ours is core Lean, not a first |
 | 4 | Zipper laws **KNOWN**; marking as a primitive type separating inductive history from coinductive behaviour **POSSIBLY NOVEL** | Huet, McBride, Uustalu–Vene |
 | 5 | Parts **KNOWN**; tropical QTT grades tied to token counts plus graded bisimulation **POSSIBLY NOVEL** as a combination | Atkey, Moon–Eades–Orchard, Engberg–Winskel |
-| 6a | **KNOWN**: `OpenBisimilar.glue` is a mechanised re-presentation of Baldan–Corradini–Ehrig–Heckel–König, LMCS 2008, Thm 4.9 | also Bruni–Melgratti–Montanari–Sobociński; Baez–Master |
+| 6a | **KNOWN**: `OpenBisimilar.glue` is a mechanised re-presentation of a **special case** of Baldan–Corradini–Ehrig–Heckel–König, LMCS 2008, Thm 4.9: the strong case only, open places that are both input and output, place-only interfaces with no transition synchronisation, and no closing of open places (the case BCEHK §7 matches to their refs [27, 35]) | also Bruni–Melgratti–Montanari–Sobociński; Baez–Master |
 | 6b | Object nets and their (un)decidability **KNOWN**; nested bisimulation as a congruence at bounded depth **POSSIBLY NOVEL** | Valk, Lomazova–Schnoebelen, Köhler-Bußmeier; technique: Leifer–Milner RPOs / bigraphs; Jančar 1995 (keep the instance bound) |
 | 7, 8 | **PARTIAL** | VeriSolid; Paige–Tarjan; McKay–Piperno (nauty/Traces); W3C RDFC-1.0 |
 
@@ -75,9 +75,9 @@ before it goes into the book.
 |---|---|---|---|---|
 | 1 | Core semantics | `Tense/Net.lean`, `Tense/Tropical.lean` | **done** 2026-12-01: labelled P/T nets, ℕ markings, enabling/firing, `Conf.Step`, inductive `Trace`, bridge `LNet.toNet` (layer 2); tropical semiring `Trop` (ℕ ∪ {−∞}) with its laws and the past summary as a semiring homomorphism on finite trace sets: `sigma_union`, `sigma_cat`, `sigma_unit`, `sigma_nil`, `sigma_eq_fin_iff`; infinite sets where sups exist (`IsTropSup.union`/`.cat`, `no_tropSup_of_unbounded`) (layer 3 run) | `feat/tense-equalities` @ c8fd843, `feat/tense-canonicity` @ 11c6c60 |
 | 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
-| 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: Z is terminal for image-finite coalgebras, not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
+| 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: every image-finite coalgebra has exactly one morphism into Z; Z is not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
 | 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`. **Open:** L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
-| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + instances per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
+| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. `NBisim` is bisimilarity of the flattened depth-d LTS; the token-wise congruence is `TokEq ⊆ NBisim` (review 2026-12-02, M1). **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + bounded tokens (instances and black tokens) per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
 | 7 | Codegen correctness | `Tense/Codegen.lean` | **next** (queue 1), gated on the independent review below | `feat/tense-codegen` (later) |
 | 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **foundation done** 2026-12-01 (run 04316cb4), no `sorry` (key theorems use only propext, Quot.sound): `Ty.mark` primitive, `Has.subst`, `Has.preserve`, `Has.weaken`, `future_erases`, `no_use_counting`, `past_grade`, `past_sound`, `past_complete`, `Zip.focus_step`, `Zip.step_typed`. **Open:** dependent QTT and Atkey's QCwF semantics; a standalone `Zipper.lean` with the coinductive right context (layer 3's Z) | `feat/tense-qtt` @ 6d87c15 |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (queue 3) | — |
@@ -180,18 +180,23 @@ is image-finite.
 (`unfoldω_isHom`), and it is the only one for *any* coalgebra
 (`final_unique`). Bisimilarity is exactly equality in `Z` for nets with a
 finite list of transitions (`Conf.bisimilar_iff_unfoldω_eq`; the roadmap's
-`bisimilar_iff_unfold_eq`). Hennessy–Milner (`hbisimilar_iff_forall_approx`)
-needs image-finiteness, and `InfBranch` shows it fails without it: every
-`~ₙ` holds and bisimilarity does not. Past: `Trace` is the unique monoid
-homomorphism from the free monoid to relations (`path_unique`), and
-`TraceEq` is its kernel (`traceEq_iff_trace_eq`). The tropical summary
+`bisimilar_iff_unfold_eq`). The ω-approximation (Hennessy–Milner) lemma
+(`hbisimilar_iff_forall_approx`, `~ = ⋂ₙ ~ₙ`; the modal logic is not
+formalized) needs image-finiteness, and `InfBranch` shows it fails without it: every
+`~ₙ` holds and bisimilarity does not. Past: `Path` is the unique monoid
+homomorphism from the free monoid to relations (`path_unique`, a real
+universal property), and `TraceEq` is, by definition, equality of the
+languages `∃ e, Path c w e` (`traceEq_iff_trace_eq` and
+`summary_factors_through_traces` are definitional one-liners). The tropical summary
 factors through the trace set and is a semiring homomorphism on finite
 languages (`sigma_*`). Present: `isomorphic_iff_relabel` (the relabelling
 groupoid). All three are collected in `canonical_equalities`.
 **Honest scope:** `Z` is not itself image-finite. The claim proved is "every
 image-finite coalgebra has exactly one morphism into Z", not "Z is the final
 𝒫_fin-coalgebra". The latter takes ω+ω steps of the terminal sequence
-(Worrell); it is cited, not formalized. The coalgebraic theory is known (see
+(Worrell); it is cited, not formalized. `Beh` is the terminal sequence of
+the full powerset 𝒫 (`Beh (n+1) = Λ → Beh n → Prop`); it coincides with
+𝒫_fin's level by level only when Λ is finite. The coalgebraic theory is known (see
 `PRIOR-WORK.md`), and Hennessy–Milner already exists in Lean in the
 mathlib-based CSLib. What is new here is only the core-Lean packaging for
 Petri nets.
@@ -261,7 +266,11 @@ than count tokens.
 
 #### 6a. Gluing: done 2026-12-01
 
-Open nets as cospans `A → N ← B` of place sets; composition glues them along
+Open nets over a common open boundary `B`, glued by sharing those places
+(parallel gluing; the boundary stays open). This is not yet cospan
+composition `I → N ← J`, `J → M ← K`, which hides the middle boundary: that
+needs a lemma that closing part of the boundary preserves open bisimilarity
+(BCEHK Prop 5.1), which is **open**. Composition glues components along
 the shared boundary places (the pushout; `glue` in `InvariantLift.lean` is
 the place-gluing construction already in core Lean). Theorem:
 **bisimilarity is a congruence for gluing**: `N₁ ~ N₁'` and `N₂ ~ N₂'`
@@ -284,9 +293,14 @@ bisimilar on an empty boundary, but not once glued to a source). Neither is
 "bisimilar from every boundary marking" (`bisimilar_everywhere_not_congruence`),
 because the environment acts *between* steps; so open bisimilarity is
 strictly stronger (`openBisimilar_strict`).
-This is a mechanised re-presentation in core Lean of a published result
-(Baldan–Corradini–Ehrig–Heckel–König, LMCS 2008, Thm 4.9, where the
-environment is observed at open places), not a new theorem.
+This is a mechanised re-presentation in core Lean of a **special case** of a
+published result (Baldan–Corradini–Ehrig–Heckel–König, LMCS 2008, Thm 4.9),
+not a new theorem. The case: strong firing bisimilarity only; every boundary
+place is both input and output; the interface is places only, so there is no
+transition synchronisation; the glued net keeps all of `B` open; and the
+correspondence of open places is the identity. BCEHK §7 itself matches this
+case to its refs [27, 35]. Layer 9 must not claim congruence for cospan
+composition until the closing lemma lands.
 
 #### 6b. Nesting: done 2026-12-01
 
@@ -295,9 +309,10 @@ holds whole models. This is the ontology's *net of nets*, where each node is
 a runnable net. Steps are the system net's own firings, the token nets'
 autonomous firings, and synchronised firings of both.
 
-- **Nested bisimulation:** a recursive coinductive equality. Two nested
+- **Nested bisimulation (as planned):** a recursive coinductive equality. Two nested
   states are related when their system-level markings match step for step
   *and* the token nets in corresponding places are themselves nested-bisimilar.
+  (What was built is weaker and observational; see "As proved".)
 - **Theorem:** nested bisimulation is a congruence for nesting. Replacing a
   token net by a nested-bisimilar one leaves the whole system
   nested-bisimilar.
@@ -320,22 +335,35 @@ tokens (`Tok Λ 0 = PUnit`). A depth-(d+1) token is a system net whose places
 hold lists of depth-d tokens up to permutation (`Tok Λ (d+1) = SConf Λ (Tok Λ d)`).
 Steps are system firings (which move, copy or drop consumed tokens by
 position, or create one from a template), synchronised firings, and
-autonomous token firings. `NBisim d` is defined by recursion on `d` and is
-coinductive at each level: the same system net, token multisets matched
-one-to-one up to permutation, and matched token nets in `NBisim d`. At every
-depth it is an equivalence and coincides with plain bisimilarity of the
-depth-d steps (`NBisim.spec`, `.iff_bisimOn`). At depth 1 it is exactly
+autonomous token firings. `NBisim d` is defined by recursion on `d`, as
+bisimulation up to `TokEq` at each level. By `NBisim.spec` / `.iff_bisimOn`
+it **is** strong bisimilarity of the flattened depth-d LTS: an observational
+equivalence of the whole system, not a token-by-token structural equality.
+Related states need not share a system net or have matching token multisets.
+The review's counterexample: a dead system holding one copy of a dead token net is
+`NBisim 2` to the same system holding two copies. The token-wise
+correspondence (same system net, token multisets matched one-to-one up to
+permutation, matched tokens in `NBisim d`) is `TokEq`, which is what the
+congruence *assumes*. At every depth `NBisim d` is an equivalence. At depth 1 it is exactly
 `Tense.Bisimilar` (`NBisim.one_iff`). The substance is the **congruence**:
-replacing token nets by nested-bisimilar ones keeps the system
-nested-bisimilar (`NBisim.congr`, `NBisim.replace`). **Scope:** this holds
-because system transitions never inspect token identity.
+`TokEq (NBisim d) ⊆ NBisim (d+1)`: replacing token nets by nested-bisimilar
+ones keeps the system nested-bisimilar (`NBisim.congr`, `NBisim.replace`).
+**Scope:** this holds because system transitions never inspect token
+identity. It is for *this* object-net variant, which departs from
+Valk/Lomazova: there is no horizontal synchronisation, autonomous token steps
+are observable under the token's own label, and copying has value semantics.
 **Decidability, honestly:** what is proved is a finite-witness lemma, not a
 decision procedure. Under an explicit finite global reachable set
 (`FiniteReach`), a nested bisimulation may be taken inside the two reachable
 lists (`NBisim.finite_witness`, after `NBisim.restrict_reach`). That bounded
 depth alone is not enough is a theorem: `depth_bounded_not_finiteReach` is a
 depth-2 copy system whose only token net has one reachable state, and it is
-still not finite-state. The prior-work verdict stands: the bounded-depth
+still not finite-state, because the system level is unbounded (a
+depth-1 unbounded P/T net already makes the bare point). The sufficient
+condition for `FiniteReach` must also bound black tokens: bounded depth,
+finitely many places, transitions and templates at every level, and a bound
+on tokens (net instances *and* black tokens) per place at every level. It is a
+remark, not a theorem. The prior-work verdict stands: the bounded-depth
 congruence for object nets was not found in the literature (see
 `PRIOR-WORK.md`).
 
