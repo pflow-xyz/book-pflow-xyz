@@ -43,6 +43,26 @@ permit reuse.
 
 Ordering: iso ⇒ bisim ⇒ trace, and neither converse holds.
 
+## Prior work and novelty
+
+[`PRIOR-WORK.md`](PRIOR-WORK.md) (survey, 2026-12-01, val run 79b862fa)
+gives each layer's closest public prior work and a verdict. Workers cite it
+and do not present known results as new. In that file, ✔ marks a citation
+checked during the survey and ◦ one cited from memory, which must be checked
+before it goes into the book.
+
+| # | Verdict | Cite |
+|---|---|---|
+| 1, 2 | **KNOWN**: we formalize it | Milner, Park, van Glabbeek (incl. on nets); max-plus: Baccelli et al. |
+| 3 | **KNOWN** in general; nets-specific packaging **PARTIAL** | Aczel–Mendler, Rutten, Hasuo–Jacobs–Sokolova, Worrell. CSLib (mathlib-based) already has Hennessy–Milner in Lean; ours is core Lean, not a first |
+| 4 | Zipper laws **KNOWN**; marking as a primitive type separating inductive history from coinductive behaviour **POSSIBLY NOVEL** | Huet, McBride, Uustalu–Vene |
+| 5 | Parts **KNOWN**; tropical QTT grades tied to token counts plus graded bisimulation **POSSIBLY NOVEL** as a combination | Atkey, Moon–Eades–Orchard, Engberg–Winskel |
+| 6a | **KNOWN**: `OpenBisimilar.glue` is a mechanised re-presentation of Baldan–Corradini–Ehrig–Heckel–König, LMCS 2008, Thm 4.9 | also Bruni–Melgratti–Montanari–Sobociński; Baez–Master |
+| 6b | Object nets and their (un)decidability **KNOWN**; nested bisimulation as a congruence at bounded depth **POSSIBLY NOVEL** | Valk, Lomazova–Schnoebelen, Köhler-Bußmeier; technique: Leifer–Milner RPOs / bigraphs; Jančar 1995 (keep the instance bound) |
+| 7, 8 | **PARTIAL** | VeriSolid; Paige–Tarjan; McKay–Piperno (nauty/Traces); W3C RDFC-1.0 |
+
+"Possibly novel" means the survey did not find it, not that it does not exist.
+
 ## Status
 
 | # | Layer | Module | Status | Branch / commit |
@@ -145,7 +165,10 @@ groupoid). All three are collected in `canonical_equalities`.
 **Honest scope:** `Z` is not itself image-finite. The claim proved is "every
 image-finite coalgebra has exactly one morphism into Z", not "Z is the final
 𝒫_fin-coalgebra". The latter takes ω+ω steps of the terminal sequence
-(Worrell); it is cited, not formalized.
+(Worrell); it is cited, not formalized. The coalgebraic theory is known (see
+`PRIOR-WORK.md`), and Hennessy–Milner already exists in Lean in the
+mathlib-based CSLib. What is new here is only the core-Lean packaging for
+Petri nets.
 
 ### 4. Zipper as a type
 
@@ -193,6 +216,9 @@ bisimilar on an empty boundary, but not once glued to a source). Neither is
 "bisimilar from every boundary marking" (`bisimilar_everywhere_not_congruence`),
 because the environment acts *between* steps; so open bisimilarity is
 strictly stronger (`openBisimilar_strict`).
+This is a mechanised re-presentation in core Lean of a published result
+(Baldan–Corradini–Ehrig–Heckel–König, LMCS 2008, Thm 4.9, where the
+environment is observed at open places), not a new theorem.
 
 #### 6b. Nesting
 

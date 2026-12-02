@@ -1,7 +1,7 @@
 # Prior work for the tense formalization roadmap
 
 Research note, 2026-12-01 (val run 79b862fa). **No code.** For each layer of
-[`ROADMAP-formalization.md`](https://github.com/stackdump/book-pflow-xyz/blob/docs/tense-roadmap/proofs/ROADMAP-formalization.md)
+[`ROADMAP-formalization.md`](ROADMAP-formalization.md)
 this lists the closest public prior work, what it already proves, and a verdict:
 
 - **KNOWN**: we are formalizing a known result. Cite it; do not present it as new.
