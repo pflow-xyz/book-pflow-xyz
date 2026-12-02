@@ -47,10 +47,10 @@ Ordering: iso ⇒ bisim ⇒ trace, and neither converse holds.
 
 | # | Layer | Module | Status | Branch / commit |
 |---|---|---|---|---|
-| 1 | Core semantics | `Tense/Net.lean` (+ `Tense/Tropical.lean`) | **partial** (2026-12-01): labelled P/T nets, ℕ markings, enabling/firing, `Conf.Step`, inductive `Trace`, bridge `LNet.toNet` to InvariantLift's `Net`; the tropical summary is relational (`tprod`, `IsTropSup`). **Open:** a tropical semiring type and the past summary as a semiring homomorphism | `feat/tense-equalities` @ c8fd843 |
+| 1 | Core semantics | `Tense/Net.lean`, `Tense/Tropical.lean` | **done** 2026-12-01: labelled P/T nets, ℕ markings, enabling/firing, `Conf.Step`, inductive `Trace`, bridge `LNet.toNet` (layer 2); tropical semiring `Trop` (ℕ ∪ {−∞}) with its laws and the past summary as a semiring homomorphism on finite trace sets: `sigma_union`, `sigma_cat`, `sigma_unit`, `sigma_nil`, `sigma_eq_fin_iff`; infinite sets where sups exist (`IsTropSup.union`/`.cat`, `no_tropSup_of_unbounded`) (layer 3 run) | `feat/tense-equalities` @ c8fd843, `feat/tense-canonicity` @ 11c6c60 |
 | 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
-| 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | next (priority 1) | `feat/tense-canonicity` |
-| 6a | Gluing (KEY) | `Tense/Composition.lean` | next (priority 2) | `feat/tense-composition` |
+| 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: Z is terminal for image-finite coalgebras, not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
+| 6a | Gluing (KEY) | `Tense/Composition.lean` | **in progress** (run 0c6eff4f) | `feat/tense-composition` |
 | 6b | Nesting (KEY) | `Tense/Nesting.lean` | planned (priority 3) | `feat/tense-nesting` |
 | 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
 | 4 | Zipper as a type | `Tense/Zipper.lean` | planned (priority 5) | — |
@@ -104,7 +104,7 @@ concatenation) to the tropical semiring.
 - Optional: on a finite reachable state space, a bisimulation restricted to
   the reachable states suffices (this feeds layer 7).
 
-### 3. Canonicity (KEY)
+### 3. Canonicity (KEY): done 2026-12-01
 
 Read a net as a coalgebra `X → F X` of a step functor
 `F X = 𝒫_fin(Label × X)`. Each transition fires deterministically, so the LTS
@@ -127,6 +127,25 @@ is image-finite.
   tense: the kernel of the unique map to the final coalgebra (future), the
   kernel of the unique monoid homomorphism (past), and isomorphism (present).
   This layer turns the thesis into a theorem.
+
+**As proved (2026-12-01, `Tense/Canonicity.lean`, `Tense/Tropical.lean`).**
+`Z` (`Final`) is the limit of the terminal sequence of depth-n behaviours.
+`unfoldω` is a coalgebra morphism into `Z` for every image-finite coalgebra
+(`unfoldω_isHom`), and it is the only one for *any* coalgebra
+(`final_unique`). Bisimilarity is exactly equality in `Z` for nets with a
+finite list of transitions (`Conf.bisimilar_iff_unfoldω_eq`; the roadmap's
+`bisimilar_iff_unfold_eq`). Hennessy–Milner (`hbisimilar_iff_forall_approx`)
+needs image-finiteness, and `InfBranch` shows it fails without it: every
+`~ₙ` holds and bisimilarity does not. Past: `Trace` is the unique monoid
+homomorphism from the free monoid to relations (`path_unique`), and
+`TraceEq` is its kernel (`traceEq_iff_trace_eq`). The tropical summary
+factors through the trace set and is a semiring homomorphism on finite
+languages (`sigma_*`). Present: `isomorphic_iff_relabel` (the relabelling
+groupoid). All three are collected in `canonical_equalities`.
+**Honest scope:** `Z` is not itself image-finite. The claim proved is "every
+image-finite coalgebra has exactly one morphism into Z", not "Z is the final
+𝒫_fin-coalgebra". The latter takes ω+ω steps of the terminal sequence
+(Worrell); it is cited, not formalized.
 
 ### 4. Zipper as a type
 
