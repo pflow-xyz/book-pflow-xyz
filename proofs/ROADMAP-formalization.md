@@ -50,8 +50,8 @@ Ordering: iso ⇒ bisim ⇒ trace, and neither converse holds.
 | 1 | Core semantics | `Tense/Net.lean`, `Tense/Tropical.lean` | **done** 2026-12-01: labelled P/T nets, ℕ markings, enabling/firing, `Conf.Step`, inductive `Trace`, bridge `LNet.toNet` (layer 2); tropical semiring `Trop` (ℕ ∪ {−∞}) with its laws and the past summary as a semiring homomorphism on finite trace sets: `sigma_union`, `sigma_cat`, `sigma_unit`, `sigma_nil`, `sigma_eq_fin_iff`; infinite sets where sups exist (`IsTropSup.union`/`.cat`, `no_tropSup_of_unbounded`) (layer 3 run) | `feat/tense-equalities` @ c8fd843, `feat/tense-canonicity` @ 11c6c60 |
 | 2 | The three equalities | `Tense/Equalities.lean`, `Tense/Counterexample.lean` | **done** 2026-12-01 (run 17cb00be), no `sorry`: `Isomorphic.bisimilar`, `Bisimilar.traceEq`, `Bisimilar.equivalence`, `Bisimilar.isBisim` / `.greatest`, `Isomorphic.equivalence`, `TraceEq.isTropSup_iff`, `traceEq_not_bisimilar`, `IsBisim.restrict_reach`. Decidability by partition refinement is not formalized (moves to layer 7) | `feat/tense-equalities` @ c8fd843 |
 | 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: Z is terminal for image-finite coalgebras, not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
-| 6a | Gluing (KEY) | `Tense/Composition.lean` | **in progress** (run 0c6eff4f) | `feat/tense-composition` |
-| 6b | Nesting (KEY) | `Tense/Nesting.lean` | planned (priority 3) | `feat/tense-nesting` |
+| 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`. **Open:** L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
+| 6b | Nesting (KEY) | `Tense/Nesting.lean` | **next** (priority 3; builds on 6a's `OpenBisimilar`) | `feat/tense-nesting` |
 | 7 | Codegen correctness | `Tense/Codegen.lean` | planned (priority 4) | — |
 | 4 | Zipper as a type | `Tense/Zipper.lean` | planned (priority 5) | — |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (priority 6) | — |
@@ -168,7 +168,7 @@ layers 3 and 4 first.
 
 ### 6. Composition (KEY), split into two layers (Matt, 2026-12-01)
 
-#### 6a. Gluing
+#### 6a. Gluing: done 2026-12-01
 
 Open nets as cospans `A → N ← B` of place sets; composition glues them along
 the shared boundary places (the pushout; `glue` in `InvariantLift.lean` is
@@ -178,6 +178,21 @@ give `N₁ ;ₚ N₂ ~ N₁' ;ₚ N₂'`, for a boundary-respecting bisimulation
 boundary's interaction steps are observable). The snap-together views in
 pflow bundles rest on this. Relates to `LEAN-ROADMAP.md` L4–L6 (what
 survives gluing) and L16 (glue is the pushout).
+
+**As proved (2026-12-01, `Tense/Composition.lean`).** An open net over a
+boundary `B` (`ONet Λ B`) has places `B ⊕ X`. Gluing along `B` gives places
+`B ⊕ (X₁ ⊕ X₂)` (the pushout, `gluePlaces_pushout`) and transitions
+`T₁ ⊕ T₂`; it agrees with `InvariantLift`'s `glue` (`ONet.toNet_glue`), so
+`invariant_lift` applies (`ONet.glue_invariant`). **Open bisimilarity**
+(`IsOpenBisim`) quantifies over every boundary marking at each related pair,
+and matched steps must leave the same boundary marking. It is a congruence
+for gluing (`OpenBisimilar.glue`) and closes to plain `Bisimilar` under any
+boundary marking (`OpenBisimilar.glue_bisimilar`). Plain `Bisimilar` is not
+a congruence (`bisimilar_not_congruence`: an idle component and a drain are
+bisimilar on an empty boundary, but not once glued to a source). Neither is
+"bisimilar from every boundary marking" (`bisimilar_everywhere_not_congruence`),
+because the environment acts *between* steps; so open bisimilarity is
+strictly stronger (`openBisimilar_strict`).
 
 #### 6b. Nesting
 
