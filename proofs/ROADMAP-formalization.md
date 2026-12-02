@@ -78,7 +78,7 @@ before it goes into the book.
 | 3 | Canonicity (KEY) | `Tense/Canonicity.lean` | **done** 2026-12-01 (run fc41df55), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `canonical_equalities`, `Conf.bisimilar_iff_unfoldω_eq`, `final_unique`, `unfoldω_isHom`, `hbisimilar_iff_forall_approx`, `InfBranch.not_bisimilar`, `traceEq_iff_trace_eq`, `path_unique`, `isomorphic_iff_relabel`. Scope: every image-finite coalgebra has exactly one morphism into Z; Z is not proved the final 𝒫_fin-coalgebra (see layer 3) | `feat/tense-canonicity` @ 11c6c60 |
 | 6a | Gluing (KEY) | `Tense/Composition.lean` | **done** 2026-12-01 (run 0c6eff4f), no `sorry`: `OpenBisimilar.glue` (congruence), `OpenBisimilar.bisimilar` / `.glue_bisimilar` (closes to `Bisimilar`), `OpenBisimilar.equivalence`, `bisimilar_not_congruence`, `bisimilar_everywhere_not_congruence`, `openBisimilar_strict`, `OIso.glue`, `gluePlaces_pushout`, `ONet.toNet_glue`, `ONet.glue_invariant`; 2026-12-02 (run d4596b8a, `fix/tense-review` @ 8db1209): `OpenBisimilar.closePart` (closing part of the boundary, cf. BCEHK Prop 5.1), `OpenBisimilar.lift`, `OpenBisimilar.compose` and **cospan congruence** `OpenBisimilar.seq` (N over I⊕J, M over J⊕K, J closed). **Open:** associativity and identity laws for `seq`; L16 proper (pushout universal property in a category of nets), glue associativity/commutativity up to `OIso` | `feat/tense-composition` @ 209a993 |
 | 6b | Nesting (KEY) | `Tense/Nesting.lean` | **done** 2026-12-01 (run 16449609), no `sorry` (axioms: propext, Classical.choice, Quot.sound): `NBisim.spec` / `.equivalence`, `NBisim.congr`, `NBisim.replace` (congruence for nesting), `NBisim.zero_iff`, `NBisim.one_iff` (depth 1 = `Bisimilar`), `NBisim.restrict_reach`, `NBisim.finite_witness`, `depth_bounded_not_finiteReach`. `NBisim` is bisimilarity of the flattened depth-d LTS; the token-wise congruence is `TokEq ⊆ NBisim` (review 2026-12-02, M1); structural `NEq ⊆ NBisim` (`NEq.nbisim`), strictly (`NBisim.not_tokenwise`). **Open:** 6a gluing at the system level; congruence for replacing a template token; "bounded depth + bounded tokens (instances and black tokens) per place ⇒ `FiniteReach`" is a remark, not a theorem | `feat/tense-nesting` @ bf302f9 |
-| 7 | Codegen correctness | `Tense/Codegen.lean` | **in progress** 2026-12-02 (run 832213a9). It builds on layers 2–3, which the review found sound | `feat/tense-codegen` |
+| 7 | Codegen correctness | `Tense/Codegen.lean` | **done** 2026-12-02 (run 832213a9), no `sorry`, no new axioms: `Backend.Correct` (an observational bisimulation that reads back the marking), `Backend.Correct.accepts_iff_guard`, `.safety_iff`, `.invariant` (P-invariants), `Backend.correct_iff_local`, `HTraceEq.hBisimilar_of_det`, and the **finite decision** `bisimilar_iff_decideBisim` / `Backend.correct_iff_decideCorrect` (sound and complete given finite transitions and places and a list covering the reachable states; `covers_of_closed` checks the cover). **Open:** guards over transaction bindings (modelled as labels), the link to the tokenmodel schema, computing the reachable list, and removing `Classical.choice` from `relIter_stable` | `feat/tense-codegen` @ 89542a4 |
 | 4 | Zipper as a type | `Tense/PflowQTT.lean` (foundation), then `Tense/Zipper.lean` | **`Zipper.lean` in progress** 2026-12-02 (run 40556422, `feat/tense-zipper`, alongside layer 7; also bundles layer 1's semiring and homomorphism). **Foundation done** 2026-12-01 (run 04316cb4), no `sorry` (key theorems use only propext, Quot.sound): `Ty.mark` primitive, `Has.subst`, `Has.preserve`, `Has.weaken`, `future_erases`, `no_use_counting`, `past_grade`, `past_sound`, `past_complete`, `Zip.focus_step`, `Zip.step_typed`. **Open:** dependent QTT and Atkey's QCwF semantics; a standalone `Zipper.lean` with the coinductive right context (layer 3's Z) | `feat/tense-qtt` @ 6d87c15 |
 | 8 | Identity (CIDs name iso classes) | `Tense/Canonical.lean` | planned (queue 3) | — |
 | 5 | Quantities | `Tense/Graded.lean` | deferred (hardest); Atkey's side conditions for `Trop` now **proved** in `PflowQTT.lean` | — |
@@ -207,6 +207,35 @@ the full powerset 𝒫 (`Beh (n+1) = Λ → Beh n → Prop`); it coincides with
 `PRIOR-WORK.md`), and Hennessy–Milner already exists in Lean in the
 mathlib-based CSLib. What is new here is only the core-Lean packaging for
 Petri nets.
+
+**As proved (2026-12-02, `Tense/Codegen.lean`, run 832213a9).**
+A backend is an LTS with an encoding `enc` from markings and a read-back
+`read` to markings. `Backend.Correct B g m₀` holds when some bisimulation
+between the guarded net (`LNet.GStep`: arc-enabled, the guard `g t m = true`
+in Bool, CEL-shaped, and fire) and the backend relates `m₀` to `enc m₀`, and
+reads back the marking exactly on related pairs. On every backend-reachable
+state, a correct backend:
+- accepts a label exactly when some enabled transition with that label passes
+  its guard (`accepts_iff_guard`);
+- satisfies a state predicate exactly when the net does on its reachable
+  markings (`safety_iff`);
+- keeps every P-invariant's weighted sum (`invariant`).
+
+Correctness is local (`correct_iff_local`): read-back at the start, every
+backend step is a net step, and every net step is matched. **Bounded nets:**
+the refinement iteration over a finite cover stabilises after `n₁n₂+1` rounds
+(`relIter_stable`). It equals layer 3's `~ₖ` on reachable pairs
+(`mem_relIter_iff_approx`). The resulting Bool check is sound and complete
+for `Bisimilar` and for `Correct` (`bisimilar_iff_decideBisim`,
+`correct_iff_decideCorrect`). The hypotheses are explicit: complete lists of
+transitions and places, a backend successor list, and lists covering the
+reachable states. `covers_of_closed` checks a cover with a Bool closure test.
+**Oracle tie-in** (pflow-rs `docs/conformance-v6.md`): v6 trace replay checks
+the clauses of `correct_iff_local` at the states and labels a trace visits.
+The gap to exactness is the quantifier over *all* reachable states and labels,
+and the decision procedure closes it on bounded nets. The branching gap closes
+when both sides are deterministic (`hBisimilar_of_det`), which the oracle
+assumes and does not test.
 
 ### 4. Zipper as a type
 
