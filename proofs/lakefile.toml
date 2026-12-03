@@ -1,5 +1,12 @@
-name = "PflowProofs"
-defaultTargets = ["PflowProofs"]
+name = "BookProofs"
+defaultTargets = ["BookProofs"]
+
+# The book's Lean lives in pflow-lean, pinned to a release tag. Chapter links
+# point at the same tag; bump both together.
+[[require]]
+name = "PflowLean"
+git = "https://github.com/pflow-xyz/pflow-lean"
+rev = "v0.1.0"
 
 [[lean_lib]]
-name = "PflowProofs"
+name = "BookProofs"
