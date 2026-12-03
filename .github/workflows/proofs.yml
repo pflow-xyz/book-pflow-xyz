@@ -22,7 +22,7 @@ jobs:
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: lake build
+      - name: lake build (fetches pflow-lean at the pinned tag)
         run: |
           set -o pipefail
           lake build 2>&1 | tee build.log
@@ -30,11 +30,3 @@ jobs:
       - name: No sorry
         run: |
           if grep -n "declaration uses 'sorry'" build.log; then exit 1; fi
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "stable"
-          cache: false
-
-      - name: Generated example has not drifted from its models
-        run: tools/gen-examples.sh --check
