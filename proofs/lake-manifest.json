@@ -1,6 +1,16 @@
 {"version": "1.2.0",
  "packagesDir": ".lake/packages",
- "packages": [],
- "name": "PflowProofs",
+ "packages":
+ [{"url": "https://github.com/pflow-xyz/pflow-lean",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "d02cf584c8097a92e312b5eb31f84a29a3675ed9",
+   "name": "PflowLean",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "v0.1.0",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "BookProofs",
  "lakeDir": ".lake",
  "fixedToolchain": false}

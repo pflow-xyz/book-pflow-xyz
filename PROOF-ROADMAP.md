@@ -59,7 +59,7 @@ the statement every compositionality claim in the book rests on.
 
 ### Lean
 The Lean-specific plan — which claims become G (general) vs D (per-model,
-generated) theorems, in what order — is [`proofs/LEAN-ROADMAP.md`](proofs/LEAN-ROADMAP.md).
+generated) theorems, in what order — is [`LEAN-ROADMAP.md` in pflow-lean](https://github.com/pflow-xyz/pflow-lean/blob/v0.1.0/LEAN-ROADMAP.md).
 
 ### Later
 - Appendix E wording: "P-invariants of a component are still derivable from the composite's incidence matrix" — P2 shows this holds by *restriction* (composite → part), not by zero-extension (part → composite). Reword.
@@ -72,3 +72,4 @@ generated) theorems, in what order — is [`proofs/LEAN-ROADMAP.md`](proofs/LEAN
 ## Log
 - 2026-08-22 — roadmap created; P1–P4 launched as one multi-agent run (8 agents: implementer + adversarial verifier per track; all four verified on the first round, minor defects fixed by hand afterwards).
 - 2026-08-23 — `proofs/LEAN-ROADMAP.md` added: L2–L15 sequenced, L16–L19 parked.
+- 2026-12-03 — The Lean moved to its own repository, [pflow-lean](https://github.com/pflow-xyz/pflow-lean), with its history: `PflowLean.Core` (nets, P-invariants, finite reachability, certificate lemmas) and `PflowLean.Tense` on top; the examples became its tests. `proofs/` now requires it at `v0.1.0`.

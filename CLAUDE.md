@@ -40,7 +40,7 @@ sake — the comonad/coKleisli material went this way and stays cut. The
 tense-logic material, cut on the same date, is reinstated as its own chapter
 (Chapter 24, *Past, Present, Future — One Equality per Tense*, in Part VIII
 *What Is Proved*; Matt, 2026-12-02), because its equalities are now Lean
-theorems in `proofs/PflowProofs/Tense/` that serve the Metamodel claim. ZK is
+theorems in pflow-lean's `PflowLean/Tense/` (github.com/pflow-xyz/pflow-lean, which `proofs/` requires at a tag) that serve the Metamodel claim. ZK is
 presented as a derived artifact, not a headline.
 
 **Refocus (2026-12):** the book now serves two products on one foundation —
