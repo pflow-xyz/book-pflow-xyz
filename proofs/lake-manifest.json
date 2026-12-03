@@ -5,7 +5,7 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "cd6f76d460e8fa991599347a858387d5b31875bd",
+   "rev": "6e14fd5f43d99d8726ce65e7549c050867f19f3c",
    "name": "PflowLean",
    "manifestFile": "lake-manifest.json",
    "inputRev": "v0.1.0",
