@@ -84,6 +84,7 @@ before it goes into the book.
 | 5 | Quantities | `Tense/Graded.lean` | **done** 2026-12-02 (run 07d34c3c), no `sorry`, no new axioms. Partly positive, partly a precise negative. Proved: the tropical balance equation (`grade_balance`), and the grade as a peak-cost bound (`past_grade_peak`, `runs_deficit_le_grade`). **Negative:** max-plus grades cannot give an exact count (`no_total_count`; the cause is that `⊞` is idempotent). The exact count is given by the dual numbers `ℕ[ε]/ε²` (`past_count`), at the price of a zero divisor. Graded bisimulation is an equivalence and strictly finer than plain bisimilarity (`gbisimilar_strict`). It is characterised in Z (`gbisimilar_iff_beh_eq`) and preserves cost bounds exactly (`IsGBisim.costBound_iff`). **Open:** PflowQTT over a general `SemiringStr`; a graded `Backend.Correct`. **Out of scope:** the ODE relaxation, which needs reals | `feat/tense-graded` @ 5d72430 |
 | 9 | Book revision | chapters (on top of `refocus-2026-12`) | **done 2026-12-02** (Matt ungated it with his answers): Ch 15 states the iso-class CID as the target and that today's sealer hashes names (serialiser unchanged); Ch 20 *Three Witnesses and a Fourth* (wording as proposed); new Ch 24 *Past, Present, Future: One Equality per Tense* in Part VIII; Epilogue to Ch 25 with a redirect; Appendix E's tense section moved; `CLAUDE.md` rule amended. Lands together with the `refocus-2026-12` merge | `book/tense-identity-witnesses`, `book/tense-chapter` → `land/tense-book` |
 | E1 | Worked example: an elementary net, end to end | `Examples/Finite.lean`, `Examples/MutexNets.lean` (generated), `Examples/Elementary.lean` | **done** 2026-12-02 (run 629250e8), no `sorry`, no new axioms: a two-process mutex authored as a pflow.xyz model, sealed by pflow-xyz's sealer, analysed by go-pflow's `pflow verify`, exported by `tools/pflow2lean.py`; proved 1-safe, P/T = elementary-net semantics, invariants conserved (`wsum_reach`, and lifted by `invariant_lift`), mutual exclusion from the invariant, deadlock-free, reversible, live; a 3-state backend decided `Backend.Correct`; not bisimilar to the lock-free net (decided); a renamed copy has another pflow CID and the same `canon`, which proves it isomorphic. Also closes layer 7's "computing the reachable list" for finite nets (`FinNet.reach_iff`). See README, *Examples* | `feat/elementary-example` |
+| E2 | Worked example: tic-tac-toe, with win detection | `Examples/BitNet.lean`, `Examples/GameNets.lean` (generated), `Examples/TicTacToe.lean` | **done** 2026-12-03 (run e10d6322), no `sorry`, no `native_decide`, no new axioms: pflow-xyz's own tic-tac-toe model (31 places, 34 transitions), exported with `pflow2lean.py --bits`; reachability by kernel-checked certificates in chunks (`BitNet.reach_iff`). Win detection sound and complete (`x_win_detect`, `o_win_detect`, `auto_x_win_exact`); alternation, one winner, no move after a win, 1-safety from pflow's P-invariants (`wsum_reach`); as authored 7,144 markings including illegal boards (`authored_reaches_illegal`); with pflow's `auto` win claims as a priority guard, 6,420 markings whose boards are exactly the 5,478 legal positions (`auto_boards_iff_legal`, `legal_count`). See README, *tic-tac-toe* | `feat/tictactoe-example` |
 
 **Queue (Matt, 2026-12-02), in order.** Layers 1–3, 6a, 6b and the layer 4
 foundation are on `main` at `1cdb981`.
@@ -475,6 +476,34 @@ this net is proved never to reach them); guards; layer 6a/6b congruences;
 that a pflow-rs-generated backend is correct (the backend here is written by
 hand). `canon` is brute force: the 5-place, 4-transition net costs about 4 s
 of kernel time, and a 7-place net would not be practical.
+
+### E2. Worked example: tic-tac-toe, with win detection (done 2026-12-03)
+
+The second example is a net too large for E1's machinery: pflow-xyz's own
+tic-tac-toe model (pinned `91e78dfa`, MIT), with 7,144 reachable markings.
+`FinNet.reach` compares markings as functions against a list, and one
+`decide` over a few thousand states runs out of kernel memory (measured: over
+6 GB), because the kernel holds a declaration's terms until it is done.
+`BitNet.lean` therefore changes who searches. The exporter searches, in
+Python, and emits a certificate: a search tree of markings as bit sets, each
+with its depth, parent and transition. The kernel checks it node by node, in
+64 chunks that are separate declarations (`Cert.check_of_cut`), and
+`reach_iff` makes the certified set exactly the reachable set. The same
+chunking, as the commands `#decide_range` and `#decide_count`, carries the
+board checks over all 3^9 boards.
+
+The model needs one reading that pflow supplies outside the net. Win claims
+are not forced, so as authored the net plays on past a win and reaches
+illegal boards. pflow's game search marks them `auto` ("fire as soon as they
+are enabled, before anyone chooses"). That is recorded in
+`models/tic-tac-toe.auto.json` and modelled as a priority guard on layer 7's
+`GStep`. Both readings are proved. Only the priority reading has exactly the
+legal positions (5,478 boards, 6,420 markings with the post-claim ones).
+**What it does not show:** that pflow's search, which fires the
+lowest-numbered enabled claim, reaches the same set as the
+any-enabled-claim guard (it does, since one player's claims lead to the same
+marking, but that is stated, not proved); anything about game values or
+strategy; `canon` (brute force, not attempted).
 
 ### 8. Identity
 

@@ -1,0 +1,4 @@
+{
+  "auto": ["x_win_", "o_win_"],
+  "source": "pflow-xyz internal/gamesearch (auto: transition-id prefixes that fire as soon as they are enabled, before anyone chooses), with the tic-tac-toe configuration of its tests and MCP tool description, at 91e78dfa"
+}

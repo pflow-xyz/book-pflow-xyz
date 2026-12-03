@@ -1,0 +1,2 @@
+# pflow proves this one structurally, from the turn/win P-invariant
+win_x + win_o <= 1

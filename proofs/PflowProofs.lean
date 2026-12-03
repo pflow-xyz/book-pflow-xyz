@@ -14,3 +14,6 @@ import PflowProofs.Tense.Graded
 import PflowProofs.Examples.Finite
 import PflowProofs.Examples.MutexNets
 import PflowProofs.Examples.Elementary
+import PflowProofs.Examples.BitNet
+import PflowProofs.Examples.GameNets
+import PflowProofs.Examples.TicTacToe

@@ -1,0 +1,478 @@
+{
+  "verdicts": [
+    {
+      "property": {
+        "kind": "bounded",
+        "name": "bounded"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "every place is covered by a P-invariant, so the net is bounded for any initial marking",
+      "evidence": "P-invariants: 2*o00 + 2*o01 + 2*o02 + 2*o10 + 2*o11 + 2*o12 + 2*o20 + 2*o21 + 2*o22 + o_turn + p00 + p01 + p02 + p10 + p11 + p12 + p20 + p21 + p22 + win_x == 9; o00 + p00 + x00 == 1; o01 + p01 + x01 == 1; o02 + p02 + x02 == 1; o10 + p10 + x10 == 1; o11 + p11 + x11 == 1; o12 + p12 + x12 == 1; o20 + p20 + x20 == 1; o21 + p21 + x21 == 1; o22 + p22 + x22 == 1; o_turn + win_o + win_x + x_turn == 1; p00 + p01 + p02 + p10 + p11 + p12 + p20 + p21 + p22 + win_o + 2*x00 + 2*x01 + 2*x02 + 2*x10 + 2*x11 + 2*x12 + 2*x20 + 2*x21 + 2*x22 + x_turn == 10"
+    },
+    {
+      "property": {
+        "kind": "deadlock-free",
+        "name": "deadlock-free"
+      },
+      "status": "refuted",
+      "method": "exhaustive",
+      "detail": "1126 deadlock state(s) reachable",
+      "counterexample": {
+        "trace": [
+          "x_play_00",
+          "o_play_01",
+          "x_play_10",
+          "o_play_02",
+          "x_play_20",
+          "x_win_col0"
+        ],
+        "marking": {
+          "o00": 0,
+          "o01": 1,
+          "o02": 1,
+          "o10": 0,
+          "o11": 0,
+          "o12": 0,
+          "o20": 0,
+          "o21": 0,
+          "o22": 0,
+          "o_turn": 0,
+          "p00": 0,
+          "p01": 0,
+          "p02": 0,
+          "p10": 0,
+          "p11": 1,
+          "p12": 1,
+          "p20": 0,
+          "p21": 1,
+          "p22": 1,
+          "win_o": 0,
+          "win_x": 1,
+          "x00": 1,
+          "x01": 0,
+          "x02": 0,
+          "x10": 1,
+          "x11": 0,
+          "x12": 0,
+          "x20": 1,
+          "x21": 0,
+          "x22": 0,
+          "x_turn": 0
+        },
+        "explanation": "no transition is enabled in this marking"
+      }
+    },
+    {
+      "property": {
+        "kind": "l4-live",
+        "name": "l4-live"
+      },
+      "status": "refuted",
+      "method": "exhaustive",
+      "detail": "not L4-live: o_play_00, o_play_01, o_play_02, o_play_10, o_play_11, o_play_12, o_play_20, o_play_21, o_play_22, o_win_anti, o_win_col0, o_win_col1, o_win_col2, o_win_diag, o_win_row0, o_win_row1, o_win_row2, x_play_00, x_play_01, x_play_02, x_play_10, x_play_11, x_play_12, x_play_20, x_play_21, x_play_22, x_win_anti, x_win_col0, x_win_col1, x_win_col2, x_win_diag, x_win_row0, x_win_row1, x_win_row2",
+      "counterexample": {
+        "trace": [
+          "x_play_00",
+          "o_play_01",
+          "x_play_10",
+          "o_play_02",
+          "x_play_20",
+          "x_win_col0"
+        ],
+        "marking": {
+          "o00": 0,
+          "o01": 1,
+          "o02": 1,
+          "o10": 0,
+          "o11": 0,
+          "o12": 0,
+          "o20": 0,
+          "o21": 0,
+          "o22": 0,
+          "o_turn": 0,
+          "p00": 0,
+          "p01": 0,
+          "p02": 0,
+          "p10": 0,
+          "p11": 1,
+          "p12": 1,
+          "p20": 0,
+          "p21": 1,
+          "p22": 1,
+          "win_o": 0,
+          "win_x": 1,
+          "x00": 1,
+          "x01": 0,
+          "x02": 0,
+          "x10": 1,
+          "x11": 0,
+          "x12": 0,
+          "x20": 1,
+          "x21": 0,
+          "x22": 0,
+          "x_turn": 0
+        },
+        "explanation": "o_play_00, o_play_01, o_play_02, o_play_10, o_play_11, o_play_12, o_play_20, o_play_21, o_play_22, o_win_anti, o_win_col0, o_win_col1, o_win_col2, o_win_diag, o_win_row0, o_win_row1, o_win_row2, x_play_00, x_play_01, x_play_02, x_play_10, x_play_11, x_play_12, x_play_20, x_play_21, x_play_22, x_win_anti, x_win_col0, x_win_col1, x_win_col2, x_win_diag, x_win_row0, x_win_row1, x_win_row2 can never fire again once this marking is reached"
+      }
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o00 \u003c= 1",
+        "expr": "o00 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o00 is bounded by the P-invariant o00 + p00 + x00 == 1",
+      "evidence": "P-invariant o00 + p00 + x00 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o01 \u003c= 1",
+        "expr": "o01 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o01 is bounded by the P-invariant o01 + p01 + x01 == 1",
+      "evidence": "P-invariant o01 + p01 + x01 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o02 \u003c= 1",
+        "expr": "o02 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o02 is bounded by the P-invariant o02 + p02 + x02 == 1",
+      "evidence": "P-invariant o02 + p02 + x02 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o10 \u003c= 1",
+        "expr": "o10 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o10 is bounded by the P-invariant o10 + p10 + x10 == 1",
+      "evidence": "P-invariant o10 + p10 + x10 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o11 \u003c= 1",
+        "expr": "o11 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o11 is bounded by the P-invariant o11 + p11 + x11 == 1",
+      "evidence": "P-invariant o11 + p11 + x11 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o12 \u003c= 1",
+        "expr": "o12 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o12 is bounded by the P-invariant o12 + p12 + x12 == 1",
+      "evidence": "P-invariant o12 + p12 + x12 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o20 \u003c= 1",
+        "expr": "o20 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o20 is bounded by the P-invariant o20 + p20 + x20 == 1",
+      "evidence": "P-invariant o20 + p20 + x20 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o21 \u003c= 1",
+        "expr": "o21 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o21 is bounded by the P-invariant o21 + p21 + x21 == 1",
+      "evidence": "P-invariant o21 + p21 + x21 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o22 \u003c= 1",
+        "expr": "o22 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o22 is bounded by the P-invariant o22 + p22 + x22 == 1",
+      "evidence": "P-invariant o22 + p22 + x22 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "o_turn \u003c= 1",
+        "expr": "o_turn \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "o_turn is bounded by the P-invariant o_turn + win_o + win_x + x_turn == 1",
+      "evidence": "P-invariant o_turn + win_o + win_x + x_turn == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p00 \u003c= 1",
+        "expr": "p00 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p00 is bounded by the P-invariant o00 + p00 + x00 == 1",
+      "evidence": "P-invariant o00 + p00 + x00 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p01 \u003c= 1",
+        "expr": "p01 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p01 is bounded by the P-invariant o01 + p01 + x01 == 1",
+      "evidence": "P-invariant o01 + p01 + x01 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p02 \u003c= 1",
+        "expr": "p02 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p02 is bounded by the P-invariant o02 + p02 + x02 == 1",
+      "evidence": "P-invariant o02 + p02 + x02 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p10 \u003c= 1",
+        "expr": "p10 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p10 is bounded by the P-invariant o10 + p10 + x10 == 1",
+      "evidence": "P-invariant o10 + p10 + x10 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p11 \u003c= 1",
+        "expr": "p11 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p11 is bounded by the P-invariant o11 + p11 + x11 == 1",
+      "evidence": "P-invariant o11 + p11 + x11 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p12 \u003c= 1",
+        "expr": "p12 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p12 is bounded by the P-invariant o12 + p12 + x12 == 1",
+      "evidence": "P-invariant o12 + p12 + x12 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p20 \u003c= 1",
+        "expr": "p20 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p20 is bounded by the P-invariant o20 + p20 + x20 == 1",
+      "evidence": "P-invariant o20 + p20 + x20 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p21 \u003c= 1",
+        "expr": "p21 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p21 is bounded by the P-invariant o21 + p21 + x21 == 1",
+      "evidence": "P-invariant o21 + p21 + x21 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "p22 \u003c= 1",
+        "expr": "p22 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "p22 is bounded by the P-invariant o22 + p22 + x22 == 1",
+      "evidence": "P-invariant o22 + p22 + x22 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "win_o \u003c= 1",
+        "expr": "win_o \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "win_o is bounded by the P-invariant o_turn + win_o + win_x + x_turn == 1",
+      "evidence": "P-invariant o_turn + win_o + win_x + x_turn == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "win_x \u003c= 1",
+        "expr": "win_x \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "win_x is bounded by the P-invariant o_turn + win_o + win_x + x_turn == 1",
+      "evidence": "P-invariant o_turn + win_o + win_x + x_turn == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x00 \u003c= 1",
+        "expr": "x00 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x00 is bounded by the P-invariant o00 + p00 + x00 == 1",
+      "evidence": "P-invariant o00 + p00 + x00 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x01 \u003c= 1",
+        "expr": "x01 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x01 is bounded by the P-invariant o01 + p01 + x01 == 1",
+      "evidence": "P-invariant o01 + p01 + x01 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x02 \u003c= 1",
+        "expr": "x02 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x02 is bounded by the P-invariant o02 + p02 + x02 == 1",
+      "evidence": "P-invariant o02 + p02 + x02 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x10 \u003c= 1",
+        "expr": "x10 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x10 is bounded by the P-invariant o10 + p10 + x10 == 1",
+      "evidence": "P-invariant o10 + p10 + x10 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x11 \u003c= 1",
+        "expr": "x11 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x11 is bounded by the P-invariant o11 + p11 + x11 == 1",
+      "evidence": "P-invariant o11 + p11 + x11 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x12 \u003c= 1",
+        "expr": "x12 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x12 is bounded by the P-invariant o12 + p12 + x12 == 1",
+      "evidence": "P-invariant o12 + p12 + x12 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x20 \u003c= 1",
+        "expr": "x20 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x20 is bounded by the P-invariant o20 + p20 + x20 == 1",
+      "evidence": "P-invariant o20 + p20 + x20 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x21 \u003c= 1",
+        "expr": "x21 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x21 is bounded by the P-invariant o21 + p21 + x21 == 1",
+      "evidence": "P-invariant o21 + p21 + x21 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x22 \u003c= 1",
+        "expr": "x22 \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x22 is bounded by the P-invariant o22 + p22 + x22 == 1",
+      "evidence": "P-invariant o22 + p22 + x22 == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "x_turn \u003c= 1",
+        "expr": "x_turn \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "x_turn is bounded by the P-invariant o_turn + win_o + win_x + x_turn == 1",
+      "evidence": "P-invariant o_turn + win_o + win_x + x_turn == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    },
+    {
+      "property": {
+        "kind": "invariant",
+        "name": "win_x + win_o \u003c= 1",
+        "expr": "win_x + win_o \u003c= 1"
+      },
+      "status": "proved",
+      "method": "structural",
+      "detail": "win_o + win_x is bounded by the P-invariant o_turn + win_o + win_x + x_turn == 1",
+      "evidence": "P-invariant o_turn + win_o + win_x + x_turn == 1 dominates the asserted expression, and its constant is 1 \u003c= 1"
+    }
+  ],
+  "proved": 33,
+  "refuted": 2,
+  "unknown": 0,
+  "ok": false,
+  "state_count": 7144,
+  "truncated": false
+}

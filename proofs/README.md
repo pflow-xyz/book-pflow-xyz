@@ -107,7 +107,7 @@ JSON-LD model and carried into Lean by a generator, not by hand.
 | `models/*.props` | extra `pflow verify` properties per model (the mutex claim) |
 | `models/*.verify.json` | go-pflow's `pflow verify --json` report for each model, committed as a receipt |
 | `tools/gen-examples.sh` | the pipeline: seal → verify → export; `--check` fails on drift, `--seal` writes a new CID into `@id` |
-| `tools/pflow2lean.py` | the exporter (Python stdlib); refuses anything not elementary: colours, inhibitor arcs, weights ≠ 1, capacity ≠ 1 |
+| `tools/pflow2lean.py` | the exporter (Python stdlib); refuses anything not elementary: colours, inhibitor arcs, weights ≠ 1, a capacity other than 1 or unset; `--bits` emits the certificate form used for tic-tac-toe |
 | `PflowProofs/Examples/Finite.lean` | hand-written, general: `FinNet`, BFS with a soundness proof, reachability from a closed cover, 1-safety, home state, liveness, and P/T = elementary-net semantics on 1-safe nets |
 | `PflowProofs/Examples/MutexNets.lean` | **generated, do not edit**: the three nets and their per-model `decide` checks |
 | `PflowProofs/Examples/Elementary.lean` | hand-written: the library's general theorems applied to the mutex |
@@ -168,3 +168,75 @@ Not covered, as the module docstring explains: pflow's CID is not `canon`;
 capacities are outside `LNet` (this net is proved never to reach them);
 guards; layer 6a/6b composition beyond L1's invariant lift; the backend is
 hand-written, not emitted by a pflow-rs code generator.
+
+## `PflowProofs/Examples/` — tic-tac-toe, with win detection
+
+The second worked example is pflow.xyz's own tic-tac-toe model: 31 places
+(per cell `pij` empty, `xij`, `oij`; `x_turn`, `o_turn`; `win_x`, `win_o`),
+34 transitions (18 moves, 16 win claims), 200 arcs, all of weight 1, no
+inhibitor arcs, no capacities, one colour. A win claim reads its line's three
+cells and consumes the turn token.
+
+| File | What it is |
+|---|---|
+| `models/tic-tac-toe.jsonld` | the model, from pflow-xyz `examples/landing/tic-tac-toe.jsonld` at `91e78dfa` (MIT); `@id` is its sealed CID `z4EBG9j1YQFZEQBpCn3ZjdpAuXpPnrKSDF5YXsW3q86znPztEoh`, which pflow.xyz's `pflow_get` also serves. The upstream file also carries an `author` record added when it was saved; the committed copy drops that one field, because the CID was sealed without it (with it, the sealer gives `z4EBG9j9Vonu…`) |
+| `models/tic-tac-toe.auto.json` | which transitions pflow's game search fires first: `x_win_`, `o_win_` (pflow-xyz `internal/gamesearch`, option `auto`, at `91e78dfa`) |
+| `PflowProofs/Examples/BitNet.lean` | hand-written, general: 1-safe nets as bit masks, kernel-checked reachability **certificates** (`BitNet.certOK`, `reach_iff`), the priority guard for `auto` transitions, and `#decide_range` / `#decide_count`, which split a big kernel check into one declaration per chunk |
+| `PflowProofs/Examples/GameNets.lean` | **generated, do not edit** (`pflow2lean.py --bits`): the net, its certificate as authored (7,144 markings) and with `auto` priority (6,420), each checked in 64 chunks, and pflow's 12 P-invariants |
+| `PflowProofs/Examples/TicTacToe.lean` | hand-written: the board, the legal positions, and the theorems below |
+
+### Two readings, and what the net counts
+
+As authored, nothing forces a win claim: the player to move may play on.
+That net reaches **7,144 markings** (pflow's count; the kernel re-checks it,
+`authored_reach`), and some are not tic-tac-toe positions: X completes a row,
+O plays on, and O completes a row too (`authored_reaches_illegal`). pflow's
+own game search reads the model with the claims as `auto` transitions, which
+fire before anyone moves; here that is a priority guard on layer 7's
+`GStep`. That reading reaches **6,420 markings**, and their boards are
+**exactly the 5,478 legal positions** (`auto_boards_iff_legal`, with the
+count `legal_count`). The other 942 markings are the won positions after
+their claim has fired: the same board, `win_x` or `win_o` marked, no turn
+token. pflow's search fires the lowest-numbered enabled claim, while the guard
+here lets any enabled claim fire; claims of one player lead to the same
+marking, so the reachable sets agree, but that is an observation, not a
+theorem here.
+
+### What is proved
+
+- **Win detection, sound and complete** (any guard, so both readings): at a
+  reachable marking some X claim is enabled iff the board has an X line and
+  it is O's turn (`x_win_detect`, `o_win_detect`); at any marking, claim `L`
+  is enabled iff its three cells and the turn place are marked
+  (`x_win_enabled_iff`, `o_win_enabled_iff`). In the game-search reading,
+  before a win, the turn condition is automatic: a claim is enabled iff
+  there is a line (`auto_x_win_exact`, `auto_o_win_exact`).
+- **Turns alternate and the game stops** (any guard, from pflow's
+  P-invariants via `LNet.wsum_reach`, no enumeration): `one_safe`,
+  `x_moves_alternate`, `o_moves_alternate`, `o_cannot_open`, `one_winner`,
+  `no_move_after_win`.
+- **Legal positions**: `legal` is the textbook rule on boards, independent
+  of the net; `legal_count` (5,478, counted by the kernel over all 3^9
+  boards); `auto_legal` (every reached board is legal), `auto_complete`
+  (every legal board is reached), `auto_boards_iff_legal`, `auto_reach`
+  (6,420).
+
+No `sorry`, no `native_decide`, no new axioms: `#print axioms` on every headline
+theorem reports `propext` and `Quot.sound`, plus `Classical.choice` for
+`auto_x_win_exact`, `auto_o_win_exact`, `legal_count`, `auto_complete` and
+`auto_boards_iff_legal` (from `simp`/`omega` lemmas). Build cost, cold, on
+valoper: `GameNets.lean` about 200 s, `TicTacToe.lean` about 490 s (mostly
+the 81 + 27 board chunks and 64 certificate chunks); peak memory about
+2.2 GB, of which about 1.6 GB is loading `import Lean` (for the chunking
+commands).
+
+### How it scales
+
+`Finite.lean`'s list search and one `decide` over everything do not reach
+this net: kernel memory is held per declaration, and a single declaration
+over a few thousand states ran out of 6 GB. So the exporter searches and
+emits a certificate (each marking with its depth, parent and transition), the
+kernel checks it in chunks that are separate declarations, and
+`Cert.check_of_cut` joins them. The board checks split the same way
+(`#decide_count`, `#decide_range`). `FNet.canon` is brute force and is not
+attempted on this net.

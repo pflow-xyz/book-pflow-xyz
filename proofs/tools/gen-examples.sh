@@ -16,8 +16,10 @@
 #   2. verify go-pflow `pflow verify --json`: reachability, boundedness,
 #             1-safety per place, deadlock-freedom, liveness, P-invariants,
 #             plus any properties listed in models/<stem>.props.
-#   3. export tools/pflow2lean.py writes PflowProofs/Examples/MutexNets.lean,
-#             in which the kernel re-checks what step 2 reported.
+#   3. export tools/pflow2lean.py writes PflowProofs/Examples/MutexNets.lean
+#             (elementary nets, list search) and PflowProofs/Examples/GameNets.lean
+#             (bit-encoded nets with a reachability certificate, --bits), in
+#             which the kernel re-checks what step 2 reported.
 set -euo pipefail
 
 GO_PFLOW_VERSION=${GO_PFLOW_VERSION:-v0.36.0}
@@ -26,8 +28,11 @@ PFLOW="github.com/pflow-xyz/go-pflow/cmd/pflow@${GO_PFLOW_VERSION}"
 CIDPROBE="github.com/pflow-xyz/pflow-xyz/cmd/cidprobe@${PFLOW_XYZ_REV}"
 
 cd "$(dirname "$0")/.."
-MODELS=(models/mutex.jsonld models/mutex-renamed.jsonld models/mutex-nolock.jsonld)
+MUTEX=(models/mutex.jsonld models/mutex-renamed.jsonld models/mutex-nolock.jsonld)
 OUT=PflowProofs/Examples/MutexNets.lean
+GAMES=(models/tic-tac-toe.jsonld)
+GAMES_OUT=PflowProofs/Examples/GameNets.lean
+MODELS=("${MUTEX[@]}" "${GAMES[@]}")
 
 mode=write
 case "${1:-}" in
@@ -88,19 +93,29 @@ PY
 done
 
 # 3. export
-provenance="Generated from ${MODELS[*]}
-with go-pflow ${GO_PFLOW_VERSION} (\`pflow verify\`) and pflow-xyz @ ${PFLOW_XYZ_REV:0:12} (\`cmd/cidprobe\`)."
+provenance() { echo "Generated from $*
+with go-pflow ${GO_PFLOW_VERSION} (\`pflow verify\`) and pflow-xyz @ ${PFLOW_XYZ_REV:0:12} (\`cmd/cidprobe\`)."; }
+export_all() {  # $1: directory the models are read from; $2, $3: output files
+  python3 tools/pflow2lean.py --out "$2" --provenance "$(provenance "${MUTEX[@]}")" \
+    "${MUTEX[@]/#/$1/}"
+  python3 tools/pflow2lean.py --bits --namespace Games --out "$3" \
+    --provenance "$(provenance "${GAMES[@]}")" "${GAMES[@]/#/$1/}"
+}
 if [ "$mode" = check ]; then
-  for m in "${MODELS[@]}"; do cp "$m" "$work/models/"; done
-  python3 tools/pflow2lean.py --out "$work/out.lean" --provenance "$provenance" \
-    "${MODELS[@]/#/$work/}"
+  for m in "${MODELS[@]}"; do
+    cp "$m" "$work/models/"
+    stem=${m%.jsonld}
+    [ -f "$stem.auto.json" ] && cp "$stem.auto.json" "$work/models/"
+  done
+  export_all "$work" "$work/out.lean" "$work/games.lean"
   for m in "${MODELS[@]}"; do
     stem=${m%.jsonld}
     diff -u "$stem.verify.json" "$work/$stem.verify.json" || status=1
   done
   diff -u "$OUT" "$work/out.lean" || status=1
+  diff -u "$GAMES_OUT" "$work/games.lean" || status=1
   [ $status = 0 ] && echo "no drift"
   exit $status
 fi
-python3 tools/pflow2lean.py --out "$OUT" --provenance "$provenance" "${MODELS[@]}"
-echo "wrote    $OUT"
+export_all . "$OUT" "$GAMES_OUT"
+echo "wrote    $OUT $GAMES_OUT"
