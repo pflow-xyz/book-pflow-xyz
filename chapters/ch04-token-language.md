@@ -384,3 +384,11 @@ The notations of this book write the same kind of net by different routes, and t
 | use weights or inhibitor arcs, or exchange a model between tools | the JSON model format | [Appendix C](appendix-c-json-schema.md) |
 | build or run a net from Go code | go-pflow's `petri` package and its builder | [Chapter 19](ch19-go-pflow-library.md); [Chapter 5](ch05-resource-modeling.md) builds the coffee shop with it |
 | state guards, typed data and constraints as text | the token language | this chapter; [Appendix B](appendix-b-token-grammar.md) |
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Circuit breaker](https://pflow.xyz/?cid=z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt): [Contextual arc](https://ontology.pflow.xyz/term/contextual-arc)
+
+<!-- /Try it -->

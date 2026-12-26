@@ -461,3 +461,12 @@ The GameNet label of [Chapter 4: The Token Language](ch04-token-language.md) com
 To try it, give the tournament net's JSON-LD ([`examples/ch06-ttt-tournament/tournament-net.jsonld`](https://github.com/pflow-xyz/book-pflow-xyz/blob/main/examples/ch06-ttt-tournament/tournament-net.jsonld)) to `pflow_game_value`, `pflow_invariants` and `pflow_simulate` at [pflow.xyz/mcp](https://pflow.xyz/mcp.html), changing the marking to the position you want to ask about; the exact values quoted in this chapter came from calls of that shape.
 
 The next chapter writes Sudoku's rules as arcs, so that a rule-breaking move cannot fire, and argues from go-pflow's generator that its collector encoding, which the relaxation would have to rank, never fires. [Chapter 13: Rates from Topology, and What Belongs in the Marking](ch13-topology-driven-verification.md) returns to the integer reduction from a different angle, deriving rate constants from graph connectivity.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Breakfast order](https://pflow.xyz/?cid=z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE): [Write-once place](https://ontology.pflow.xyz/term/write-once-place)
+> - [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ): [Compression ratio](https://ontology.pflow.xyz/term/compression-ratio)
+
+<!-- /Try it -->

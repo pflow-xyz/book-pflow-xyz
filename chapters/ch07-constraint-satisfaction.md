@@ -106,3 +106,11 @@ The arcs net suggests a layering for constraints of the all-different kind, whic
 A rule of the other kind, "some cell holds X", is a disjunction and needs an intermediate place to be enabled on, as `Done` does for "some digit". N-queens has the first kind: a queen at (r, c) would consume a token for its row, its column and its two diagonals. We have not built it. Whether a continuous relaxation of the arcs net separates 2 from 4 at (0,1) is untested; on the collector net every score is 0.
 
 The collector net kept the rule in a check that had to fire, and its wiring let that check fail silently: `solved` stayed at 0, which is also what an unsolved puzzle looks like. The arcs net keeps the rule in the enabling condition of every move, where the 48 sums can be read off the arcs without a run, and the run we did make tests only that the net can still reach a solution. [Chapter 22: One Grammar, Many Views — The Syntax Graph and Its Cut](ch22-grammar-syntax-graph-cut.md#why-the-cut-is-structural) draws the same line for the slots of a block editor, between a constraint the structure holds and a check someone can skip.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Breakfast order](https://pflow.xyz/?cid=z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE): [Write-once place](https://ontology.pflow.xyz/term/write-once-place)
+
+<!-- /Try it -->

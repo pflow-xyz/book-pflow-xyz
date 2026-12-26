@@ -164,6 +164,38 @@ factory that builds both. The full text in one file is at
   the structure the book stands on, what composition keeps and loses, the
   evidence for the composition claim, and the shapes BeatScript shares with it
 
+## Try it
+
+Small nets on pflow.xyz, each with the terms it shows and the chapters that work through them.
+
+- [Approval desk](https://pflow.xyz/?cid=z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX):
+  Chapter 12
+- [Bounded queue](https://pflow.xyz/?cid=z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz):
+  Bounded, Enabled; Chapters 1, 2
+- [Breakfast order](https://pflow.xyz/?cid=z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE):
+  Language of a net, Write-once place; Chapters 2, 6, 7, 11
+- [Circuit breaker](https://pflow.xyz/?cid=z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt):
+  Contextual arc; Chapters 3, 4
+- [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ):
+  Arc, Compression ratio, Firing rule, Incidence matrix, P-invariant, Weight;
+  Chapters 1, 2, 5, 6
+- [Lock](https://pflow.xyz/?cid=z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj):
+  Chapter 1
+- [Resource pool](https://pflow.xyz/?cid=z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh):
+  Chapters 2, 18
+- [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x):
+  Continuous relaxation, Mass-action kinetics, ODE, SDE, SSA; Chapters 3, 19
+- [Stock with reordering](https://pflow.xyz/?cid=z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR):
+  Chapter 5
+- [Traffic light](https://pflow.xyz/?cid=z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b):
+  Conservation law, Equilibrium, Liveness; Chapters 1, 2, 3
+- [Two philosophers](https://pflow.xyz/?cid=z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf):
+  Deadlock, Reachability graph; Chapters 1, 2
+- [Vending machine](https://pflow.xyz/?cid=z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW):
+  Marking, Petri net, State equation, Token; Chapters 1, 2
+- [WIP-limited stage](https://pflow.xyz/?cid=z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa):
+  Bipartite graph, Place, Transition; Chapters 1, 2
+
 ## Related
 
 - [pflow.xyz](https://pflow.xyz): the editor and browser ODE library

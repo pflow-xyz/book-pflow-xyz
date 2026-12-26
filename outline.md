@@ -219,6 +219,7 @@ Sections:
 
 Sections:
 - What a Content ID Names
+- What a Model's Name Is Meant to Name
 - How pflow Seals a Model
 - How BeatScript Names a Program
 - What the Name Does Not Promise
@@ -300,6 +301,7 @@ Sections:
 - What Parity Proves
 - From Two to Thirty-Nine
 - The Ecosystem View
+- Three Witnesses and a Fourth
 
 ---
 

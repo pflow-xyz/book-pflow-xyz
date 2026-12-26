@@ -1,0 +1,7 @@
+# tryit.lock: the part of the pflow ontology's release that tryit.nt carries.
+#
+# DO NOT EDIT THE COPY. Change the ontology, release it, and run python3 trylinks.py sync.
+# release_ns_nt_sha256 is the release's ns.nt, as https://ontology.pflow.xyz/release/manifest.json states it.
+release 0.8.0
+release_ns_nt_sha256 288c650642634bec15f8640586b73403cc717267fe1d275e588face1193f5a34
+copy_sha256 f557c66c9a8d083f4a22f138c1ad0feb658d900fbc5013aa6a3112df2f24e9ed

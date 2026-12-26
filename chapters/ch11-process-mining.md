@@ -329,3 +329,11 @@ The generator runs the same correspondence forward, from a declared structure to
 BeatScript gives the pair a second instance in which the generator is deterministic, so the recognizer's answer can be checked exactly and not graded. A program renders to audio through a deterministic renderer, and a search over programs scored by re-rendering recovered a program from the audio alone. Whether the recovered program is the same song is then a question for `check` with `same_as` (the same compiled nets) and for the content ID, not for a fitness score. The round-trip document ([`docs/ROUNDTRIP.md`](https://github.com/stackdump/beatscript/blob/main/docs/ROUNDTRIP.md)) records that comparison closing on one fixture, with the recovered text carrying the original's own content ID, and limits its claim to that: the claim is "rung 1 closes", not "round trips work". [Chapter 21: BeatScript — A Language on the Same Nets](ch21-beatscript-language-on-nets.md#what-is-built-and-what-is-designed) says what is built.
 
 Any system that writes timestamped events per case can be fed to this pipeline. How far its predictions can be trusted depends on the log: the hospital log here has four cases, enough to show every step and too few to support any of the numbers.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Breakfast order](https://pflow.xyz/?cid=z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE): [Language of a net](https://ontology.pflow.xyz/term/language-of-a-net)
+
+<!-- /Try it -->

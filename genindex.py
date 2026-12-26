@@ -3,7 +3,8 @@
 
 Every chapter's `**Learning objective**:` line is the one source for how the
 chapter is described: seo-postprocess.py turns it into the page description,
-and this script copies it into outline.md and into llms.txt. Nothing else in
+and this script copies it into outline.md and into llms.txt. The "Try it"
+section of llms.txt lists the nets the chapters link (trylinks.py). Nothing else in
 those two files is generated: llms.txt keeps its hand-written head (before
 "## Front matter") and its Related section (from "## Related"). Chapters
 without an objective (the preface and the appendices) use the descriptions in
@@ -19,6 +20,8 @@ import re
 import sys
 import textwrap
 import pathlib
+
+import trylinks
 
 ROOT = pathlib.Path(__file__).resolve().parent
 BASE = "https://book.pflow.xyz"
@@ -90,6 +93,9 @@ def build():
         outline += [f"### {lab}{title}", "", f"**Learning objective**: {desc}", ""]
         if h2:
             outline += ["Sections:"] + [f"- {h}" for h in h2] + [""]
+    llms += ["", "## Try it", "", "Small nets on pflow.xyz, each with the terms it shows and the chapters that work through them.", ""]
+    for link, said in trylinks.llms_section():
+        llms += [f"- {link}:", wrap(said)] if said else [f"- {link}"]
     return "\n".join(llms) + "\n", "\n".join(outline)
 
 

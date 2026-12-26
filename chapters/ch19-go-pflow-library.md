@@ -328,3 +328,11 @@ Four of the other packages are toured where they are used. `sensitivity` is in [
 ## Which Type Each Package Reads
 
 The shared `*petri.PetriNet` type is what lets the simulation and analysis packages compose: the builder, the miners, and the statechart and workflow compilers produce it, and the solver, the reachability analyzer, `verify`, the evaluators and the renderer consume it. The stochastic engines, `Bundle` and the composite tools read a `metamodel.Model` instead, with `metapetri.Convert` as the bridge to the analysis net and the losses it records. The token-model packages of [Chapter 4: The Token Language](ch04-token-language.md) carry a third representation for the declarative schemas, with a bridge of its own (`tokenmodel/petri` converts to a `petri.PetriNet`). So "one type everywhere" holds for the builder, solver and reachability sections of this chapter, not for the whole library.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x)
+
+<!-- /Try it -->

@@ -3,11 +3,15 @@
 **Arc**
 : A directed connection between a place and a transition (input arc) or a transition and a place (output arc). Arcs define the flow relation of the net. Each arc has a weight (default 1) specifying how many tokens are consumed or produced.
 
+  *Try it:* [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ)
+
 **BeatScript**
 : The repository describes it as "a small, total, deterministic language for writing whole music tracks as text: one line per deck, 16 steps a bar, sections and an arrange". Total means no recursion and every count written out; deterministic means that chance is a hash of the text and the bar. A program is canonical text with a content ID; its pattern lines compile to nets, and the program as a whole is not a net. Code is MIT, and programs and documentation are CC0 (Chapter 21; beatscript.app).
 
 **Bipartite graph**
 : A graph whose nodes divide into two disjoint sets, with edges only between sets, never within. Petri nets are bipartite: places connect to transitions, transitions connect to places, but places never connect directly to places.
+
+  *Try it:* [WIP-limited stage](https://pflow.xyz/?cid=z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa)
 
 **bitwrap**
 : The music side of the ecosystem: apps for people who want to play and not produce, whose tracks come from seeded randomness, Euclidean rhythms, music-theory rules and hand-weighted Markov chains, so that, the site states, the same genre and seed give the same track. By its own description a track's arrangement is a net. BeatScript is its language and djrust its engine. bitwrap.io states CC BY 4.0 for its DJ sets, and the CC0 of BeatScript programs is not extended to them (Chapter 21).
@@ -17,6 +21,8 @@
 
 **Bounded**
 : A net is bounded if every place has a finite maximum token count across all reachable markings. A net is $k$-bounded if no place ever exceeds $k$ tokens. Boundedness is a safety property of the net as written: the model cannot accumulate unbounded tokens, whatever the system it describes can do.
+
+  *Try it:* [Bounded queue](https://pflow.xyz/?cid=z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz)
 
 **Bundle (ports and typed links)**
 : A composition of nets. In go-pflow a bundle holds subnets, the ports on each subnet's boundary and typed links between ports, and flattening validates the links and merges them into one net. The link kinds are EventLink (joins transitions), DataLink (read-only observation of a place), TokenLink (couples resources across a boundary) and GuardLink (gates a transition on a place in another net) (Chapters 4 and 19).
@@ -30,14 +36,22 @@
 **Compression ratio ($\rho$)**
 : For a transition, tokens consumed divided by tokens produced. $\rho = 1$ is the core; $\rho > 1$ is an algebraic observer that destroys state to produce a verdict. It is read from the transition's input and output arc weights, its columns of $C^-$ and $C^+$, so it lies inside the incidence structure, where every analysis of $C$ can see it. See *Core–observer boundary*.
 
+  *Try it:* [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ)
+
 **Conservation law**
 : An equation $y^T C = \vec{0}$ where $y$ is a vector of weights and $C$ is the incidence matrix. Conservation laws prove that weighted sums of token counts remain constant across all firings. Example: in the traffic light of Chapter 1 one token moves among Green, Yellow and Red, so Green + Yellow + Red = 1 in every reachable marking. A law read off the arcs holds whether or not anyone checks, which is the difference between a constraint and a check (Chapter 2).
+
+  *Try it:* [Traffic light](https://pflow.xyz/?cid=z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b)
 
 **Contextual arc**
 : A read arc (fires only if a place holds a token, without consuming it) or an inhibitor arc (fires only if it holds none). Neither appears in the incidence matrix, since neither changes the marking. Nets with contextual arcs do not generate the free symmetric monoidal category of ordinary nets (contextual nets are Montanari and Rossi's, 1995; that they do not generate it is Appendix E's reading); they are the categorical half of the core–observer boundary, and the natural home of guards.
 
+  *Try it:* [Circuit breaker](https://pflow.xyz/?cid=z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt)
+
 **Continuous relaxation**
 : Replacing discrete token counts with continuous concentrations and firing rules with differential equations. The Petri net becomes a system of ODEs via mass-action kinetics, enabling simulation with numerical solvers (Chapter 3).
+
+  *Try it:* [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x)
 
 **Core–observer boundary**
 : Two distinct boundaries that older material treated as one. The *algebraic* boundary ($\rho$) lies inside $C$ and separates transitions the tropical eigenvalue can handle from those it cannot; it does not affect composition. Whether it costs anything in a circuit is not measured here (Chapter 12 reads the generator's code and notes one scratch run, not kept). The *contextual* boundary (read/inhibitor arcs) lies outside $C$ and breaks free composition; it does not affect $\rho$. Canonical statement in Appendix E.
@@ -51,6 +65,8 @@
 **Deadlock**
 : A marking where no transition is enabled. The system is stuck — no further computation is possible. go-pflow's `reachability` analyzer reports every such marking it explores as `DeadMarkings`; its narrower `Deadlocks` list is a heuristic for "stuck, not finished" that skips a marking which drained to empty ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)).
 
+  *Try it:* [Two philosophers](https://pflow.xyz/?cid=z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf)
+
 **Derives**
 : A production derives another when the second can be reached from the first by walking unit edges, counting the empty walk, so every production derives itself. A slot in a block editor accepts a piece exactly when the slot's production derives the production the piece stands for (Chapter 22). See *Unit edge*.
 
@@ -60,14 +76,20 @@
 **Enabled**
 : A transition is enabled at a marking $M$ if every input place has at least as many tokens as the corresponding arc weight: $M(p) \geq W(p, t)$ for all input places $p$, where $W$ is read as 0 outside the flow relation. An enabled transition may fire; a disabled one cannot.
 
+  *Try it:* [Bounded queue](https://pflow.xyz/?cid=z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz)
+
 **Equilibrium**
 : A state where all derivatives are approximately zero — the system has stopped changing. go-pflow's `SolveUntilEquilibrium` stops early once the largest absolute derivative stays below a tolerance (default $10^{-6}$) for several consecutive checks (`solver/equilibrium.go`; Appendix A).
+
+  *Try it:* [Traffic light](https://pflow.xyz/?cid=z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b)
 
 **Event sourcing**
 : A state management pattern where state is computed by replaying an immutable log of events from the initial state: $\text{State}(t) = \text{fold}(\text{apply}, \text{initialState}, \text{events}[0..t])$. In Petri net terms, events are transition firings and state is the marking (Chapter 20).
 
 **Firing rule**
 : The execution semantics of Petri nets. When a transition fires, it atomically removes tokens from input places and adds tokens to output places according to arc weights: $M'(p) = M(p) - W(p, t) + W(t, p)$ for every place $p$. In matrix form $M' = M + C \cdot \vec{\sigma}$, where $\vec{\sigma}$ counts the firings, the unit vector of $t$ for one firing (Chapter 2).
+
+  *Try it:* [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ)
 
 **Golden file**
 : A stored expected output that implementations are held to, so that a divergence is a diff. The pflow-xyz repository's golden file pairs a set of fixture models with the CIDs they must seal to, and both of its sealers must reproduce every one (Chapter 15); the polyglot's is the six-line golden trace (see *Golden trace*; Chapter 20). Like a pin, it fixes what the tools do today and catches change, not wrongness (Chapters 15 and 23).
@@ -81,6 +103,8 @@
 **Incidence matrix**
 : The matrix $C = C^+ - C^-$ where $C^+$ is the output matrix (tokens produced) and $C^-$ is the input matrix (tokens consumed). Each column represents a transition and each row a place. The entry $C[i, j]$ is the net change in place $i$ when transition $j$ fires, and column $j$ of $C^-$ and of $C^+$ is the $\text{pre}(t_j)$ and $\text{post}(t_j)$ of Appendix E. The difference forgets a self-loop, so two different nets can share a $C$; the pair $C^-$ and $C^+$ carries the net (Chapter 2).
 
+  *Try it:* [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ)
+
 **Interleaving vs. partial-order semantics**
 : Two readings of concurrent behavior. Interleaving semantics considers one firing at a time and asks which markings are reachable; partial-order (unfolding) semantics additionally records which firings were independent. Encoding a read arc as a consume-then-restore self-loop is exact under the first and inequivalent under the second (Vogler, Semenov & Yakovlev, 1998). A single-transition ZK proof has only interleaving semantics.
 
@@ -90,14 +114,22 @@
 **Language of a net**
 : The set of firing sequences a net accepts from its initial marking, each read as a word over the transitions; the set is closed under taking prefixes. A log of events samples it, and process mining recovers a net from such a sample (Chapters 2 and 11). Chapter 11 works with the complete traces, from start to end, of the workflow-shaped nets its miners produce; the prefix-closed set defined here is the larger language.
 
+  *Try it:* [Breakfast order](https://pflow.xyz/?cid=z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE)
+
 **Liveness**
 : A transition is live if it can eventually fire from every reachable marking (possibly after other transitions fire first). A net is live if all transitions are live. Liveness means the system never permanently loses capability. go-pflow reports this as `Live`, and the weaker *quasi-liveness* — every transition fires in some reachable marking — as `QuasiLive`; a quasi-live net can still deadlock ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)). Its `verify` package names the weaker check `live` and the textbook one `l4-live` ([`verify/property.go`](https://github.com/pflow-xyz/go-pflow/blob/main/verify/property.go); Chapter 1).
+
+  *Try it:* [Traffic light](https://pflow.xyz/?cid=z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b)
 
 **Marking**
 : The distribution of tokens across all places at a given moment; the state of the Petri net. Written as a vector $M$ where $M(p)$ is the token count at place $p$. The initial marking $M_0$ is the starting state.
 
+  *Try it:* [Vending machine](https://pflow.xyz/?cid=z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW)
+
 **Mass-action kinetics**
 : A rate law from chemistry where the rate of a reaction is proportional to the product of reactant concentrations. As go-pflow implements it, the continuous firing rate of transition $t$ is $v(t, M) = k(t) \prod_{p \in \bullet t} M(p)$, where $k(t)$ is the rate constant: first order in every input place, whatever the arc weight. The weight $W(p, t)$ enters only the stoichiometry, so place $p$ drains at $W(p, t)$ times the flux ([`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go); Chapter 3).
+
+  *Try it:* [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x)
 
 **MCP (Model Context Protocol)**
 : The protocol by which an assistant calls the tools a server lists. pflow.xyz serves its tools at `https://pflow.xyz/mcp` (Chapter 18).
@@ -114,17 +146,25 @@
 **ODE (Ordinary Differential Equation)**
 : An equation relating a function to its derivatives. The continuous relaxation of a Petri net produces a system of ODEs: $\frac{dM}{dt} = C \cdot v(M)$ where $v(M)$ is the rate vector (Chapter 3).
 
+  *Try it:* [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x)
+
 **Open net**
 : A net with a boundary of places left open for gluing. Two open nets compose by identifying places of their boundaries. In the cospan presentation of Baez and Master (2020), an open net is a morphism between two boundaries and composition is the gluing along the shared boundary (the Preface; Appendix E).
 
 **P-invariant**
 : A non-zero vector $y \geq 0$ such that $y^T C = \vec{0}$. The weighted sum $y^T M$ is constant for all reachable markings. P-invariants prove conservation laws — they identify quantities that are preserved by every transition firing (Chapter 2).
 
+  *Try it:* [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ)
+
 **Petri net**
 : A mathematical modeling language consisting of places, transitions, arcs, and tokens. Formally, a tuple $(P, T, F, W, M_0)$ where $P$ is a set of places, $T$ is a set of transitions, $F \subseteq (P \times T) \cup (T \times P)$ is the flow relation, $W: F \to \mathbb{N}^+$ is the weight function (read as 0 outside $F$), and $M_0$ is the initial marking (Chapter 2).
 
+  *Try it:* [Vending machine](https://pflow.xyz/?cid=z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW)
+
 **Place**
 : A node in a Petri net representing a condition, resource, or state. Places hold tokens. Drawn as circles. In the continuous relaxation, token counts become continuous concentrations.
+
+  *Try it:* [WIP-limited stage](https://pflow.xyz/?cid=z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa)
 
 **Production**
 : A rule of a grammar, which names a thing and says what it can be made of. `statement = setting | headed | let | ...` says that a statement is one of the listed things. BeatScript's grammar is one file, `grammar.ebnf`, from which the Grammar page, the reference's grammar block and the cheat sheet are generated (Chapter 22).
@@ -138,11 +178,15 @@
 **Reachability graph**
 : The graph of all markings reachable from the initial marking through sequences of transition firings. Each node is a marking, each edge is a transition firing. The reachability graph may be infinite for unbounded nets.
 
+  *Try it:* [Two philosophers](https://pflow.xyz/?cid=z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf)
+
 **same_as (levels of sameness)**
 : BeatScript's test of whether two programs compile to the same deck net CIDs and share song-level settings (tempo, key, swing, length, end and loop), whatever their text. It is one of three levels of sameness: the program CID names the canonical text, so two spellings of one song are two programs; `same_as` names notes and settings but not control lines, so two programs with different filter sweeps are the same song to it; and neither says the sound is the same, which the book reports for two fixtures and did not repeat (Chapter 21).
 
 **SDE (Stochastic Differential Equation)**
 : Here, specifically the chemical Langevin equation: continuous state evolving under the same propensities SSA uses, but with intrinsic firing noise built into the diffusion term rather than sampled as discrete events. Cheap to sweep like the ODE, with an honest variance band like SSA — the regime between them. Distinct from a layer of exogenous Brownian motion added to an ODE for external uncertainty (a price feed, say), which answers a different question (Chapter 3).
+
+  *Try it:* [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x)
 
 **Sealing contract version**
 : The version of the recipe that seals a pflow model to its CID. Version 2, dated 2026-11-24 in the repository, keeps a `null` that comes before a value in a list term, so that `capacity: [null, 3]` and `capacity: [3]` no longer share a CID; the sealer keeps a version 1 entry point so an older CID can still be checked. A CID does not say which version made it (Chapter 15).
@@ -150,8 +194,12 @@
 **SSA (Stochastic Simulation Algorithm)**
 : The discrete engine's execution method (Gillespie's direct method): pick the next transition to fire and the time until it fires, both drawn from the model's own propensities, then repeat. Produces one exact discrete sample path, or an ensemble of them, rather than a mean-field trajectory — the right tool when small counts or gating (read arcs, inhibitors, reachable capacities, guards) make the continuous relaxation inapplicable (Chapter 3).
 
+  *Try it:* [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x)
+
 **State equation**
 : The algebraic relation $M = M_0 + C \cdot \vec{\sigma}$ for a marking $M$ reached from $M_0$, where $\vec{\sigma}$ is the firing count vector (how many times each transition has fired). A necessary but not sufficient condition for reachability — the actual firing sequence must also be valid.
+
+  *Try it:* [Vending machine](https://pflow.xyz/?cid=z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW)
 
 **State root**
 : A hash that stands for a state. In the gnark circuits of Chapters 12 and 14 it is the MiMC hash of a marking, a public commitment to a private state; it carries no salt, so it hides the marking only when the candidate markings are too many to enumerate. The Hold'em example of Chapter 14 uses Poseidon roots in arkworks instead. What Chapter 20 compares exactly is not a state root but the model's content ID (see *CID*); simulated trajectories are compared within a tolerance.
@@ -165,8 +213,12 @@
 **Token**
 : A marker in a place. Tokens represent the presence of a resource, the truth of a condition, or a unit of something being processed. In the discrete model, tokens are non-negative integers. In the continuous relaxation, they become non-negative real numbers.
 
+  *Try it:* [Vending machine](https://pflow.xyz/?cid=z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW)
+
 **Transition**
 : A node in a Petri net representing an event, action, or chemical reaction. Transitions consume tokens from input places and produce tokens in output places. Drawn as rectangles. In the continuous relaxation, transitions have firing rates.
+
+  *Try it:* [WIP-limited stage](https://pflow.xyz/?cid=z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa)
 
 **Tsit5**
 : Tsitouras 5th-order Runge-Kutta method with embedded 4th-order error estimator. The default ODE solver in go-pflow (`solver.Solve` uses it when no method is given, [`solver/ode.go`](https://github.com/pflow-xyz/go-pflow/blob/main/solver/ode.go)) and in pflow.xyz (`petri-solver.js`). Steps adaptively, rejecting a step whose embedded error estimate exceeds the `Abstol`/`Reltol` tolerance (Appendix A).
@@ -182,6 +234,8 @@
 
 **Weight**
 : The number of tokens consumed or produced by an arc when its transition fires. A weight of $k$ on an input arc means the transition requires at least $k$ tokens in the source place and removes $k$ tokens when firing. Default weight is 1.
+
+  *Try it:* [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ)
 
 **Zero-knowledge proof**
 : A cryptographic protocol where a prover convinces a verifier that a statement is true without revealing any information beyond the truth of the statement. In pflow, a proof shows that one named transition fired validly between two committed markings. The transition ID is public; the marking stays hidden only as far as the verifier cannot reconstruct it from public data (Chapter 12, "What ZK Doesn't Hide").
@@ -247,3 +301,5 @@ Terms coined in this book and the blog it grew from, rather than inherited from 
 
 **Write-once place**
 : A place that no move takes a token back from: once a token arrives, the transitions that wrote it never consume it. History places are the canonical case — `X11` and `O02` in the tic-tac-toe net of Chapter 6, `_D2_01` in go-pflow's committed Sudoku net (Chapter 7). Their only downstream transitions are the pattern and constraint collectors that turn a completed pattern into a verdict. The smallest instance of tropical accumulation (Appendix E).
+
+  *Try it:* [Breakfast order](https://pflow.xyz/?cid=z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE)
