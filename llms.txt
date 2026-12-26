@@ -84,8 +84,8 @@ factory that builds both. The full text in one file is at
   decide whether a number belongs in the net's marking or outside it.
 - [On-Chain Verification](https://book.pflow.xyz/ch14-on-chain-verification.html):
   Read how guards, invariants and a Merkle tree become ZK constraints and what
-  a contract compares on-chain, and see where the generated Go source does not
-  build.
+  a contract compares on-chain, see where the generated code does not build,
+  and find the contract path that is checked against shared vectors.
 
 ## Part IV: Models as Values
 

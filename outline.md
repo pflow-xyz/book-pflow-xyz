@@ -199,13 +199,14 @@ Sections:
 
 ### Chapter 14: On-Chain Verification
 
-**Learning objective**: Read how guards, invariants and a Merkle tree become ZK constraints and what a contract compares on-chain, and see where the generated Go source does not build.
+**Learning objective**: Read how guards, invariants and a Merkle tree become ZK constraints and what a contract compares on-chain, see where the generated code does not build, and find the contract path that is checked against shared vectors.
 
 Sections:
 - Guard Compilation
 - Merkle State Commitment
 - State Invariants in Circuits
 - What the Chain Checks
+- The Contract Path That Is Checked
 - ZK Hold'em: Topology-Derived Payouts
 - Two Games, Two Sources of Value
 
