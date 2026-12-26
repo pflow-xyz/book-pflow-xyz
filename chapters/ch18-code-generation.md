@@ -166,3 +166,11 @@ What the connector carries over is narrower. The ROADMAP's triage found that, as
 > 2. *Ask.* Give the assistant the chapter's sentence and the questions that follow it: "Customers queue at a lunch counter. Two cooks; a free cook takes the next customer, makes the order, and is free again. Use pflow to build this as a net, check whether it is bounded and deadlock-free, and tell me which reading of 'customers queue' each answer depends on." We did not run this prompt in an assistant for this chapter; it asks for what the calls above did.
 > 3. *Check next.* Read each verdict's method before its status: a `partial` or an `unknown` is a budget that ran out, not a pass. Then ask for the closed reading, three customers who come back, and compare. The assistant's CID will match ours only if it builds the same document, which the same edits in the same order do, because the layout is sealed with the rest of the document ([Chapter 15](ch15-identity-content-ids.md#how-pflow-seals-a-model)).
 > 4. *Go on.* [Chapter 19: The go-pflow Library](ch19-go-pflow-library.md) covers the Go library whose engines these tools run.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Resource pool](https://pflow.xyz/?cid=z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh)
+
+<!-- /Try it -->

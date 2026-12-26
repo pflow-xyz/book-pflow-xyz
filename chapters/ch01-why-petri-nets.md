@@ -146,3 +146,17 @@ A model of this kind is also a document, and a document can be hashed: the same 
 The rest of the book writes models in these terms, from a coffee shop inventory to chemistry, and then reads the same net several other ways: as an event log, as a proof, and as a document with a content ID.
 
 > **Try it live:** Build the traffic light in the browser editor at [pflow.xyz](https://pflow.xyz/) ([Chapter 17: The Visual Editor — pflow.xyz](ch17-visual-editor.md)): three places, three transitions, one token in `Green`. The editor fills enabled transitions green; click one to fire it and watch the token move. The page's HTML on 2026-11-30 linked six example models and no empty canvas, and we did not drive the editor, so if the page opens on an example, delete its nodes first.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Bounded queue](https://pflow.xyz/?cid=z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz): [Bounded](https://ontology.pflow.xyz/term/bounded)
+> - [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ): [Arc](https://ontology.pflow.xyz/term/arc)
+> - [Lock](https://pflow.xyz/?cid=z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj)
+> - [Traffic light](https://pflow.xyz/?cid=z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b): [Conservation law](https://ontology.pflow.xyz/term/conservation-law), [Liveness](https://ontology.pflow.xyz/term/liveness)
+> - [Two philosophers](https://pflow.xyz/?cid=z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf): [Deadlock](https://ontology.pflow.xyz/term/deadlock)
+> - [Vending machine](https://pflow.xyz/?cid=z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW): [Token](https://ontology.pflow.xyz/term/token)
+> - [WIP-limited stage](https://pflow.xyz/?cid=z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa): [Place](https://ontology.pflow.xyz/term/place), [Transition](https://ontology.pflow.xyz/term/transition)
+
+<!-- /Try it -->

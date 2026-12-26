@@ -293,3 +293,18 @@ The 5-tuple, the incidence matrix, the state equation and the P-invariants are t
 Deadlock is different. It depends on which markings are reachable, so it is found by building the reachability graph: a marking is dead when no transition is enabled in it, which is the definition used here, and by that definition the chain's final marking $[0, 0, 1]^T$ is dead. go-pflow's `Analyzer.BuildGraph` ([`reachability/analyzer.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/analyzer.go)) collects every explored marking of that kind in `Result.DeadMarkings`. The separate `Result.Deadlocks` list is a heuristic for "stuck, not finished" that leaves out a marking drained to empty; `TestEmptyDeadMarkingCounts` in [`reachability/liveness_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/liveness_test.go) pins the case where the two disagree, and `TestGraphDeadlock` in [`reachability/reachability_test.go`](https://github.com/pflow-xyz/go-pflow/blob/main/reachability/reachability_test.go) checks the heuristic on a net that stalls for want of a second resource token.
 
 That exploration is where discrete nets run into their limit. They track individual tokens and individual firings, and for large systems — thousands of tokens, complex topologies — the reachability set can be enormous. The next chapter trades exactness for scale by letting tokens be real numbers and transitions fire continuously, turning the state equation into a differential equation.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Bounded queue](https://pflow.xyz/?cid=z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz): [Enabled](https://ontology.pflow.xyz/term/enabled)
+> - [Breakfast order](https://pflow.xyz/?cid=z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE): [Language of a net](https://ontology.pflow.xyz/term/language-of-a-net)
+> - [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ): [Firing rule](https://ontology.pflow.xyz/term/firing-rule), [Incidence matrix](https://ontology.pflow.xyz/term/incidence-matrix), [P-invariant](https://ontology.pflow.xyz/term/p-invariant)
+> - [Resource pool](https://pflow.xyz/?cid=z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh)
+> - [Traffic light](https://pflow.xyz/?cid=z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b): [Conservation law](https://ontology.pflow.xyz/term/conservation-law)
+> - [Two philosophers](https://pflow.xyz/?cid=z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf): [Reachability graph](https://ontology.pflow.xyz/term/reachability-graph)
+> - [Vending machine](https://pflow.xyz/?cid=z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW): [Marking](https://ontology.pflow.xyz/term/marking), [Petri net](https://ontology.pflow.xyz/term/petri-net), [State equation](https://ontology.pflow.xyz/term/state-equation)
+> - [WIP-limited stage](https://pflow.xyz/?cid=z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa): [Bipartite graph](https://ontology.pflow.xyz/term/bipartite-graph)
+
+<!-- /Try it -->

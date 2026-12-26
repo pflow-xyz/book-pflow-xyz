@@ -199,3 +199,13 @@ A third engine sits between the two. The chemical Langevin equation — a stocha
 The incidence matrix and every P-invariant carry over to the continuous form unchanged, because the relaxation changes how fast transitions flow and not what a firing does. What does not carry over is whatever $C$ cannot see. Read arcs, inhibitors and guards are the contextual constructs that [Appendix E](appendix-e-categorical-foundations.md#where-the-free-structure-stops-two-boundaries) puts outside the free structure, and a declared capacity is a bound that $C$ does not record either ([Chapter 4: The Token Language](ch04-token-language.md) shows the complementary-place form that does). That is why `Forecast` and `SimulateSDE` refuse nets that use them, and the relaxation fits the nets whose behavior $C$ describes in full. Where it applies, the continuous form is cheaper to simulate at large populations and opens the way to equilibrium analysis, sensitivity analysis and gradient-based optimization.
 
 The remaining chapters use it where it applies. The coffee shop in [Chapter 5](ch05-resource-modeling.md) uses equilibrium analysis for capacity planning, the knapsack problem in [Chapter 8](ch08-optimization.md) reads what a continuous relaxation settles at (35.71 against the integer optimum 38), and the enzyme kinetics in [Chapter 9](ch09-enzyme-kinetics.md) recover classical biochemistry equations directly from the net's structure.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Circuit breaker](https://pflow.xyz/?cid=z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt): [Contextual arc](https://ontology.pflow.xyz/term/contextual-arc)
+> - [SIR epidemic](https://pflow.xyz/?cid=z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x): [Continuous relaxation](https://ontology.pflow.xyz/term/continuous-relaxation), [Mass-action kinetics](https://ontology.pflow.xyz/term/mass-action-kinetics), [ODE](https://ontology.pflow.xyz/term/ode), [SDE](https://ontology.pflow.xyz/term/sde), [SSA](https://ontology.pflow.xyz/term/ssa)
+> - [Traffic light](https://pflow.xyz/?cid=z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b): [Equilibrium](https://ontology.pflow.xyz/term/equilibrium)
+
+<!-- /Try it -->

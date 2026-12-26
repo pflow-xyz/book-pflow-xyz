@@ -70,6 +70,13 @@ grammar, cut and drift test (Chapter 22). House rules that follow:
   entries of `llms.txt`, and `TestIndexesCarryObjectives` fails when either
   departs from a chapter; `TestInternalLinksResolve` does the same for links
   and anchors.
+- The "Try it" blocks at the end of chapters, the "Try it" lines of the
+  glossary and that section of `llms.txt` are generated: never edit one by
+  hand. Which net shows which term, and in which chapter, comes from the pflow
+  ontology; `tryit.nt` is the slice of its release this repo carries, held by
+  `tryit.lock`. After an ontology release: `python3 trylinks.py sync && make
+  tryit`. To change a link, change the ontology. `TestTryItLinksAreCurrent`
+  fails on a link that is not what the triples say.
 - A chapter number in prose must match the sidebar number, which is the
   position in `SUMMARY.md`; filenames carry the same number. When chapters
   move, add `redirects.json` entries (no chains) and update the two tests that

@@ -1,4 +1,4 @@
-.PHONY: build build-web book epub pdf run serve test clean index
+.PHONY: build build-web book epub pdf run serve test clean index tryit
 
 # Chapter source files in SUMMARY.md order (for Pandoc)
 CHAPTERS = chapters/preface.md \
@@ -100,8 +100,16 @@ toolchain:
 index:
 	python3 genindex.py
 
+# Rewrite the Try it links from tryit.nt (the ontology's triples), then the index that lists them.
+# After an ontology release: python3 trylinks.py sync && make tryit
+tryit:
+	python3 trylinks.py
+	python3 genindex.py
+
 test:
 	mdbook test 2>/dev/null || true
+	python3 trylinks.py --check
+	python3 genindex.py --check
 	go vet ./...
 
 clean:

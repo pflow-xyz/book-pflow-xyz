@@ -1,0 +1,228 @@
+<https://ontology.pflow.xyz/lesson/bounded> <http://www.w3.org/2000/01/rdf-schema#label> "Can it overflow?"@en .
+<https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/position> "6"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/bounded> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/bounded> .
+<https://ontology.pflow.xyz/lesson/conserved> <http://www.w3.org/2000/01/rdf-schema#label> "What never changes"@en .
+<https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/position> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/conserved> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/conservation-law> .
+<https://ontology.pflow.xyz/lesson/enabled> <http://www.w3.org/2000/01/rdf-schema#label> "What can happen next"@en .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/position> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/enabled> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/enabled> .
+<https://ontology.pflow.xyz/lesson/rates> <http://www.w3.org/2000/01/rdf-schema#label> "How fast"@en .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/rates> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/position> "7"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/rates> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/mass-action-kinetics> .
+<https://ontology.pflow.xyz/lesson/stuck> <http://www.w3.org/2000/01/rdf-schema#label> "Can it get stuck?"@en .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/position> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/stuck> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/deadlock> .
+<https://ontology.pflow.xyz/lesson/tokens> <http://www.w3.org/2000/01/rdf-schema#label> "Counting what is there"@en .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/position> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/tokens> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/token> .
+<https://ontology.pflow.xyz/lesson/weights> <http://www.w3.org/2000/01/rdf-schema#label> "Recipes"@en .
+<https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#coveredInChapter> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/weights> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/lesson/weights> <https://schema.org/position> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/weights> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/weight> .
+<https://ontology.pflow.xyz/lesson/yours> <http://www.w3.org/2000/01/rdf-schema#label> "Your own system"@en .
+<https://ontology.pflow.xyz/lesson/yours> <https://ontology.pflow.xyz/ns#coveredInChapter> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/position> "8"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/lesson/yours> <https://schema.org/teaches> <https://ontology.pflow.xyz/term/petri-net> .
+<https://ontology.pflow.xyz/part/approval> <http://www.w3.org/2004/02/skos/core#prefLabel> "Approval desk"@en .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#coveredInChapter> "12"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/approval> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> .
+<https://ontology.pflow.xyz/part/batcher> <http://www.w3.org/2004/02/skos/core#prefLabel> "Batcher"@en .
+<https://ontology.pflow.xyz/part/batcher> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> .
+<https://ontology.pflow.xyz/part/circuit-breaker> <http://www.w3.org/2004/02/skos/core#prefLabel> "Circuit breaker"@en .
+<https://ontology.pflow.xyz/part/circuit-breaker> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> .
+<https://ontology.pflow.xyz/part/failover> <http://www.w3.org/2004/02/skos/core#prefLabel> "Machines that fail"@en .
+<https://ontology.pflow.xyz/part/failover> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> .
+<https://ontology.pflow.xyz/part/inventory> <http://www.w3.org/2004/02/skos/core#prefLabel> "Stock with reordering"@en .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#coveredInChapter> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/inventory> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR> .
+<https://ontology.pflow.xyz/part/kanban> <http://www.w3.org/2004/02/skos/core#prefLabel> "WIP-limited stage"@en .
+<https://ontology.pflow.xyz/part/kanban> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> .
+<https://ontology.pflow.xyz/part/mutex> <http://www.w3.org/2004/02/skos/core#prefLabel> "Lock"@en .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/mutex> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj> .
+<https://ontology.pflow.xyz/part/queue> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bounded queue"@en .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/queue> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/part/resource-pool> <http://www.w3.org/2004/02/skos/core#prefLabel> "Resource pool"@en .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#coveredInChapter> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/resource-pool> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> .
+<https://ontology.pflow.xyz/part/saga> <http://www.w3.org/2004/02/skos/core#prefLabel> "Two-step saga"@en .
+<https://ontology.pflow.xyz/part/saga> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> .
+<https://ontology.pflow.xyz/part/sir> <http://www.w3.org/2004/02/skos/core#prefLabel> "SIR epidemic"@en .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#coveredInChapter> "19"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/sir> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/part/token-bucket> <http://www.w3.org/2004/02/skos/core#prefLabel> "Token bucket"@en .
+<https://ontology.pflow.xyz/part/token-bucket> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> .
+<https://ontology.pflow.xyz/part/traffic-light> <http://www.w3.org/2004/02/skos/core#prefLabel> "Traffic light"@en .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/part/traffic-light> <https://ontology.pflow.xyz/ns#defaultInstance> <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> .
+<https://ontology.pflow.xyz/term/arc> <http://www.w3.org/2004/02/skos/core#prefLabel> "Arc"@en .
+<https://ontology.pflow.xyz/term/arc> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/arc> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/term/bipartite-graph> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bipartite graph"@en .
+<https://ontology.pflow.xyz/term/bipartite-graph> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/bipartite-graph> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> .
+<https://ontology.pflow.xyz/term/bounded> <http://www.w3.org/2004/02/skos/core#prefLabel> "Bounded"@en .
+<https://ontology.pflow.xyz/term/bounded> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/term/compression-ratio> <http://www.w3.org/2004/02/skos/core#prefLabel> "Compression ratio"@en .
+<https://ontology.pflow.xyz/term/compression-ratio> <https://ontology.pflow.xyz/ns#coveredInChapter> "6"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/compression-ratio> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/term/conservation-law> <http://www.w3.org/2004/02/skos/core#prefLabel> "Conservation law"@en .
+<https://ontology.pflow.xyz/term/conservation-law> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/conservation-law> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/conservation-law> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> .
+<https://ontology.pflow.xyz/term/contextual-arc> <http://www.w3.org/2004/02/skos/core#prefLabel> "Contextual arc"@en .
+<https://ontology.pflow.xyz/term/contextual-arc> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/contextual-arc> <https://ontology.pflow.xyz/ns#coveredInChapter> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/contextual-arc> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> .
+<https://ontology.pflow.xyz/term/continuous-relaxation> <http://www.w3.org/2004/02/skos/core#prefLabel> "Continuous relaxation"@en .
+<https://ontology.pflow.xyz/term/continuous-relaxation> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/continuous-relaxation> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/term/deadlock> <http://www.w3.org/2004/02/skos/core#prefLabel> "Deadlock"@en .
+<https://ontology.pflow.xyz/term/deadlock> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> .
+<https://ontology.pflow.xyz/term/enabled> <http://www.w3.org/2004/02/skos/core#prefLabel> "Enabled"@en .
+<https://ontology.pflow.xyz/term/enabled> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> .
+<https://ontology.pflow.xyz/term/equilibrium> <http://www.w3.org/2004/02/skos/core#prefLabel> "Equilibrium"@en .
+<https://ontology.pflow.xyz/term/equilibrium> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/equilibrium> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> .
+<https://ontology.pflow.xyz/term/firing-rule> <http://www.w3.org/2004/02/skos/core#prefLabel> "Firing rule"@en .
+<https://ontology.pflow.xyz/term/firing-rule> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/firing-rule> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/term/incidence-matrix> <http://www.w3.org/2004/02/skos/core#prefLabel> "Incidence matrix"@en .
+<https://ontology.pflow.xyz/term/incidence-matrix> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/incidence-matrix> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/term/language-of-a-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Language of a net"@en .
+<https://ontology.pflow.xyz/term/language-of-a-net> <https://ontology.pflow.xyz/ns#coveredInChapter> "11"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/language-of-a-net> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/language-of-a-net> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE> .
+<https://ontology.pflow.xyz/term/liveness> <http://www.w3.org/2004/02/skos/core#prefLabel> "Liveness"@en .
+<https://ontology.pflow.xyz/term/liveness> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/liveness> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> .
+<https://ontology.pflow.xyz/term/marking> <http://www.w3.org/2004/02/skos/core#prefLabel> "Marking"@en .
+<https://ontology.pflow.xyz/term/marking> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/marking> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> .
+<https://ontology.pflow.xyz/term/mass-action-kinetics> <http://www.w3.org/2004/02/skos/core#prefLabel> "Mass-action kinetics"@en .
+<https://ontology.pflow.xyz/term/mass-action-kinetics> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/mass-action-kinetics> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/term/ode> <http://www.w3.org/2004/02/skos/core#prefLabel> "ODE"@en .
+<https://ontology.pflow.xyz/term/ode> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/ode> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/term/p-invariant> <http://www.w3.org/2004/02/skos/core#prefLabel> "P-invariant"@en .
+<https://ontology.pflow.xyz/term/p-invariant> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/p-invariant> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/term/petri-net> <http://www.w3.org/2004/02/skos/core#prefLabel> "Petri net"@en .
+<https://ontology.pflow.xyz/term/petri-net> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/petri-net> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> .
+<https://ontology.pflow.xyz/term/place> <http://www.w3.org/2004/02/skos/core#prefLabel> "Place"@en .
+<https://ontology.pflow.xyz/term/place> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/place> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> .
+<https://ontology.pflow.xyz/term/reachability-graph> <http://www.w3.org/2004/02/skos/core#prefLabel> "Reachability graph"@en .
+<https://ontology.pflow.xyz/term/reachability-graph> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/reachability-graph> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> .
+<https://ontology.pflow.xyz/term/sde> <http://www.w3.org/2004/02/skos/core#prefLabel> "SDE"@en .
+<https://ontology.pflow.xyz/term/sde> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/sde> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/term/ssa> <http://www.w3.org/2004/02/skos/core#prefLabel> "SSA"@en .
+<https://ontology.pflow.xyz/term/ssa> <https://ontology.pflow.xyz/ns#coveredInChapter> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/ssa> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> .
+<https://ontology.pflow.xyz/term/state-equation> <http://www.w3.org/2004/02/skos/core#prefLabel> "State equation"@en .
+<https://ontology.pflow.xyz/term/state-equation> <https://ontology.pflow.xyz/ns#coveredInChapter> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/state-equation> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> .
+<https://ontology.pflow.xyz/term/token> <http://www.w3.org/2004/02/skos/core#prefLabel> "Token"@en .
+<https://ontology.pflow.xyz/term/token> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> .
+<https://ontology.pflow.xyz/term/transition> <http://www.w3.org/2004/02/skos/core#prefLabel> "Transition"@en .
+<https://ontology.pflow.xyz/term/transition> <https://ontology.pflow.xyz/ns#coveredInChapter> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/transition> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> .
+<https://ontology.pflow.xyz/term/weight> <http://www.w3.org/2004/02/skos/core#prefLabel> "Weight"@en .
+<https://ontology.pflow.xyz/term/weight> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> .
+<https://ontology.pflow.xyz/term/write-once-place> <http://www.w3.org/2004/02/skos/core#prefLabel> "Write-once place"@en .
+<https://ontology.pflow.xyz/term/write-once-place> <https://ontology.pflow.xyz/ns#coveredInChapter> "6"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/write-once-place> <https://ontology.pflow.xyz/ns#coveredInChapter> "7"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/term/write-once-place> <https://ontology.pflow.xyz/ns#exampleNet> <https://pflow.xyz/o/z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE> .
+<https://ontology.pflow.xyz/work/book/ch01-why-petri-nets> <https://schema.org/position> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch01-why-petri-nets> <https://schema.org/url> <https://book.pflow.xyz/ch01-why-petri-nets.html> .
+<https://ontology.pflow.xyz/work/book/ch02-mathematics-of-flow> <https://schema.org/position> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch02-mathematics-of-flow> <https://schema.org/url> <https://book.pflow.xyz/ch02-mathematics-of-flow.html> .
+<https://ontology.pflow.xyz/work/book/ch03-discrete-to-continuous> <https://schema.org/position> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch03-discrete-to-continuous> <https://schema.org/url> <https://book.pflow.xyz/ch03-discrete-to-continuous.html> .
+<https://ontology.pflow.xyz/work/book/ch04-token-language> <https://schema.org/position> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch04-token-language> <https://schema.org/url> <https://book.pflow.xyz/ch04-token-language.html> .
+<https://ontology.pflow.xyz/work/book/ch05-resource-modeling> <https://schema.org/position> "5"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch05-resource-modeling> <https://schema.org/url> <https://book.pflow.xyz/ch05-resource-modeling.html> .
+<https://ontology.pflow.xyz/work/book/ch06-game-mechanics> <https://schema.org/position> "6"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch06-game-mechanics> <https://schema.org/url> <https://book.pflow.xyz/ch06-game-mechanics.html> .
+<https://ontology.pflow.xyz/work/book/ch07-constraint-satisfaction> <https://schema.org/position> "7"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch07-constraint-satisfaction> <https://schema.org/url> <https://book.pflow.xyz/ch07-constraint-satisfaction.html> .
+<https://ontology.pflow.xyz/work/book/ch08-optimization> <https://schema.org/position> "8"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch08-optimization> <https://schema.org/url> <https://book.pflow.xyz/ch08-optimization.html> .
+<https://ontology.pflow.xyz/work/book/ch09-enzyme-kinetics> <https://schema.org/position> "9"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch09-enzyme-kinetics> <https://schema.org/url> <https://book.pflow.xyz/ch09-enzyme-kinetics.html> .
+<https://ontology.pflow.xyz/work/book/ch10-complex-state-machines> <https://schema.org/position> "10"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch10-complex-state-machines> <https://schema.org/url> <https://book.pflow.xyz/ch10-complex-state-machines.html> .
+<https://ontology.pflow.xyz/work/book/ch11-process-mining> <https://schema.org/position> "11"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch11-process-mining> <https://schema.org/url> <https://book.pflow.xyz/ch11-process-mining.html> .
+<https://ontology.pflow.xyz/work/book/ch12-zero-knowledge-proofs> <https://schema.org/position> "12"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch12-zero-knowledge-proofs> <https://schema.org/url> <https://book.pflow.xyz/ch12-zero-knowledge-proofs.html> .
+<https://ontology.pflow.xyz/work/book/ch13-topology-driven-verification> <https://schema.org/position> "13"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch13-topology-driven-verification> <https://schema.org/url> <https://book.pflow.xyz/ch13-topology-driven-verification.html> .
+<https://ontology.pflow.xyz/work/book/ch14-on-chain-verification> <https://schema.org/position> "14"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch14-on-chain-verification> <https://schema.org/url> <https://book.pflow.xyz/ch14-on-chain-verification.html> .
+<https://ontology.pflow.xyz/work/book/ch15-exponential-weights> <http://purl.org/dc/terms/isReplacedBy> <https://ontology.pflow.xyz/work/book/ch13-topology-driven-verification> .
+<https://ontology.pflow.xyz/work/book/ch15-exponential-weights> <https://schema.org/url> <https://book.pflow.xyz/ch15-exponential-weights.html> .
+<https://ontology.pflow.xyz/work/book/ch15-identity-content-ids> <https://schema.org/position> "15"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch15-identity-content-ids> <https://schema.org/url> <https://book.pflow.xyz/ch15-identity-content-ids.html> .
+<https://ontology.pflow.xyz/work/book/ch16-declarative-infrastructure> <https://schema.org/position> "16"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch16-declarative-infrastructure> <https://schema.org/url> <https://book.pflow.xyz/ch16-declarative-infrastructure.html> .
+<https://ontology.pflow.xyz/work/book/ch17-visual-editor> <https://schema.org/position> "17"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch17-visual-editor> <https://schema.org/url> <https://book.pflow.xyz/ch17-visual-editor.html> .
+<https://ontology.pflow.xyz/work/book/ch18-code-generation> <https://schema.org/position> "18"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch18-code-generation> <https://schema.org/url> <https://book.pflow.xyz/ch18-code-generation.html> .
+<https://ontology.pflow.xyz/work/book/ch19-go-pflow-library> <https://schema.org/position> "19"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch19-go-pflow-library> <https://schema.org/url> <https://book.pflow.xyz/ch19-go-pflow-library.html> .
+<https://ontology.pflow.xyz/work/book/ch20-dual-implementation> <https://schema.org/position> "20"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch20-dual-implementation> <https://schema.org/url> <https://book.pflow.xyz/ch20-dual-implementation.html> .
+<https://ontology.pflow.xyz/work/book/ch21-beatscript-language-on-nets> <https://schema.org/position> "21"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch21-beatscript-language-on-nets> <https://schema.org/url> <https://book.pflow.xyz/ch21-beatscript-language-on-nets.html> .
+<https://ontology.pflow.xyz/work/book/ch21-epilogue> <http://purl.org/dc/terms/isReplacedBy> <https://ontology.pflow.xyz/work/book/ch25-epilogue> .
+<https://ontology.pflow.xyz/work/book/ch21-epilogue> <https://schema.org/url> <https://book.pflow.xyz/ch21-epilogue.html> .
+<https://ontology.pflow.xyz/work/book/ch22-grammar-syntax-graph-cut> <https://schema.org/position> "22"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch22-grammar-syntax-graph-cut> <https://schema.org/url> <https://book.pflow.xyz/ch22-grammar-syntax-graph-cut.html> .
+<https://ontology.pflow.xyz/work/book/ch23-the-factory> <https://schema.org/position> "23"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch23-the-factory> <https://schema.org/url> <https://book.pflow.xyz/ch23-the-factory.html> .
+<https://ontology.pflow.xyz/work/book/ch24-one-equality-per-tense> <https://schema.org/position> "24"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch24-one-equality-per-tense> <https://schema.org/url> <https://book.pflow.xyz/ch24-one-equality-per-tense.html> .
+<https://ontology.pflow.xyz/work/book/ch25-epilogue> <https://schema.org/position> "25"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://ontology.pflow.xyz/work/book/ch25-epilogue> <https://schema.org/url> <https://book.pflow.xyz/ch25-epilogue.html> .
+<https://pflow.xyz/o/z4EBG9izQLd9Aae1XqPe1ZbemWVsmJEWcBvzY9KCt38qozo1k4b> <http://www.w3.org/2000/01/rdf-schema#label> "Traffic light"@en .
+<https://pflow.xyz/o/z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ> <http://www.w3.org/2000/01/rdf-schema#label> "Coffee recipe"@en .
+<https://pflow.xyz/o/z4EBG9j2nKF5WKCwc9dicDaHgmV56TKdzsFKrwDgJokdr7yXsi5> <http://www.w3.org/2000/01/rdf-schema#label> "Machines that fail"@en .
+<https://pflow.xyz/o/z4EBG9j5JYp1XR8paBuTFMwFswR3AF78NFQhgGwZCWncQRQNDfE> <http://www.w3.org/2000/01/rdf-schema#label> "Breakfast order"@en .
+<https://pflow.xyz/o/z4EBG9j5Wqs7Dp1yDURGYRQbiAPzJyBLXu7f3BPAxZymmqyyDjX> <http://www.w3.org/2000/01/rdf-schema#label> "Approval desk"@en .
+<https://pflow.xyz/o/z4EBG9j6kgXmy8dWKAbyEQmfa9zP7zbV7Gdu3vrPJ8EJJWV7KCQ> <http://www.w3.org/2000/01/rdf-schema#label> "Two-step saga"@en .
+<https://pflow.xyz/o/z4EBG9j7oV6PPveaRnhmytyTyMNYBLX1L64o8r3EzBWKtF1viDW> <http://www.w3.org/2000/01/rdf-schema#label> "Vending machine"@en .
+<https://pflow.xyz/o/z4EBG9j86zmCW6FvhPkqJzLmowthj3bN8QBczwfum272SDWJvCh> <http://www.w3.org/2000/01/rdf-schema#label> "Resource pool"@en .
+<https://pflow.xyz/o/z4EBG9j8V9c5wScKwgoRKKysF7Ea1TfdV8drjMwHNh344jKWNkj> <http://www.w3.org/2000/01/rdf-schema#label> "Lock"@en .
+<https://pflow.xyz/o/z4EBG9jAAbsCosB9H8GfF9L17d38eDqXEsYSdB5ocGJS4B5Kkwa> <http://www.w3.org/2000/01/rdf-schema#label> "WIP-limited stage"@en .
+<https://pflow.xyz/o/z4EBG9jAm3DcxudzihLabaN5mr5wj7nfmzNbbbpjANwEVy3Bx2J> <http://www.w3.org/2000/01/rdf-schema#label> "Token bucket"@en .
+<https://pflow.xyz/o/z4EBG9jBUJuK3JKicWuChjYLcw1LTYcVAiiLBcH4XpuPtxzVSmt> <http://www.w3.org/2000/01/rdf-schema#label> "Circuit breaker"@en .
+<https://pflow.xyz/o/z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR> <http://www.w3.org/2000/01/rdf-schema#label> "Stock with reordering"@en .
+<https://pflow.xyz/o/z4EBG9jCPCvLajA8Wsndp6kksaSNHsNDVfmbPnHoCn4Q5UmFoSf> <http://www.w3.org/2000/01/rdf-schema#label> "Two philosophers"@en .
+<https://pflow.xyz/o/z4EBG9jCeWp5kkt7ybWbaQUKx5BiKHUwZjNqc84x6u9D8sxtt6f> <http://www.w3.org/2000/01/rdf-schema#label> "Batcher"@en .
+<https://pflow.xyz/o/z4EBG9jEDV8cLrLKtgrikBNHzrR9gdruUvxocdyXrK63SnJ322x> <http://www.w3.org/2000/01/rdf-schema#label> "SIR epidemic"@en .
+<https://pflow.xyz/o/z4EBG9jEwvL7DqFsavgsvY74VhbVZZsAAo1y7zwC5TrW54f8Jrz> <http://www.w3.org/2000/01/rdf-schema#label> "Bounded queue"@en .

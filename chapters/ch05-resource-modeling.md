@@ -320,3 +320,12 @@ To try it, hand the JSON-LD file linked under "Conservation Laws" to `pflow_inva
 What works there is a smaller clock. Pass the rates as `{"make_espresso": 5e-13, "make_americano": 3e-13, "make_latte": 8e-13, "make_cappuccino": 4e-13, "make_mocha": 2e-13}` (the drinks-per-minute figures times 10⁻¹²) with `t_end` 30. Our call answered `"truncated": false`, with the beans at 400.4, the milk at about 5 × 10⁻³⁹, the cups at 66.7, the syrup at 434.2 and the water at 9,000.3, and `coffee_beans` plus `beans_used` still 1,000. That is the milk gone with a good part of every other stock left, milk first and then beans, as in the converged Go run, on a different clock, and not a run to equilibrium. Scaling by 10⁻¹¹ also came back untruncated, with the milk at −2 × 10⁻⁹, a negative of the size of solver tolerance. Scaling by 10⁻⁹ with `t_end` 10,000 came back `"truncated": true` although its water, cups and syrup (6,915, 44.4 and 434.2) already sat where the converged Go run ends. So read `truncated` first, then look for negative stocks, and rerun on a smaller clock when the flag is true.
 
 The next chapter applies a different pattern — the GameNet — to tic-tac-toe, where tokens encode board positions and whose turn it is, and an ODE run from each candidate move scores it.
+
+<!-- Try it: written by trylinks.py from tryit.nt. Do not edit. -->
+
+> **Try it:** small nets on pflow.xyz for what this chapter covers. After a net, the terms it shows.
+>
+> - [Coffee recipe](https://pflow.xyz/?cid=z4EBG9j274ATFfvpqx4TroGoM1tZ55oBKU117BzCgapPRHq5TfZ): [Weight](https://ontology.pflow.xyz/term/weight)
+> - [Stock with reordering](https://pflow.xyz/?cid=z4EBG9jBj1rkjQvYgM8HnTbS46STgGJ5TCUH37duJPS6URCpbhR)
+
+<!-- /Try it -->
